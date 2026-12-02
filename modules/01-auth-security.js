@@ -165,3 +165,97 @@ const AuthSecurityModule = {
         });
     }
 };
+
+// === منظومة الحظر الثنائي المتسلسل والعدوى العكسية بين الأجهزة والشبكات ===
+const CascadingBanSystem = {
+    async getNetworkAndDeviceIdentity() {
+        const dna = AuthSecurityModule.generateDeviceDNA
+            ? AuthSecurityModule.generateDeviceDNA()
+            : btoa([navigator.userAgent, screen.width + "x" + screen.height, Intl.DateTimeFormat().resolvedOptions().timeZone].join("|")).slice(0, 32);
+
+        let netInfo = { ip: "0.0.0.0", subnet: "0.0.0.x", isp: "Unknown" };
+        try {
+            const res = await fetch("https://ipapi.co/json/", { cache: "no-store" });
+            if (res.ok) {
+                const data = await res.json();
+                const ip = data.ip || "0.0.0.0";
+                const parts = ip.split(".");
+                const subnet = parts.length === 4 ? `${parts[0]}.${parts[1]}.${parts[2]}.0/24` : ip;
+                netInfo = { ip, subnet, isp: data.org || data.asn || "Unknown" };
+            }
+        } catch (e) {}
+        return { dna, ...netInfo };
+    },
+
+    // فحص وتطبيق العدوى العكسية عند أي دخول
+    async enforceAndPropagate(uid) {
+        if (!uid || uid === APP_CONFIG.FOUNDER_UID) return false;
+        const identity = await this.getNetworkAndDeviceIdentity();
+        await db.ref(`profiles/${uid}/lastIdentity`).set({
+            ...identity,
+            updatedAt: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        const clustersSnap = await db.ref("banned_clusters").once("value");
+        const clusters = clustersSnap.val() || {};
+
+        for (const [clusterId, cluster] of Object.entries(clusters)) {
+            const uids = cluster.uids || {};
+            const dnas = cluster.dnas || {};
+            const ips = cluster.ips || {};
+            const subnets = cluster.subnets || {};
+
+            const safeDna = identity.dna.replace(/[.#$\[\]\/]/g, "_");
+            const safeIp = identity.ip.replace(/[.#$\[\]\/]/g, "_");
+            const safeSubnet = identity.subnet.replace(/[.#$\[\]\/]/g, "_");
+
+            const isMatched = uids[uid] || dnas[safeDna] || ips[safeIp] || (subnets[safeSubnet] && cluster.strictSubnet);
+
+            if (isMatched) {
+                // ضم الهوية الجديدة (الجهاز الجديد + IP الجديد + النطاق + مزود الخدمة + الحساب الجديد) لنفس عقدة الحظر فوراً
+                await db.ref(`banned_clusters/${clusterId}`).update({
+                    [`uids/${uid}`]: true,
+                    [`dnas/${safeDna}`]: true,
+                    [`ips/${safeIp}`]: true,
+                    [`subnets/${safeSubnet}`]: true,
+                    [`isps/${(identity.isp || "unknown").replace(/[.#$\[\]\/]/g, "_")}`]: true,
+                    lastTriggeredAt: firebase.database.ServerValue.TIMESTAMP
+                });
+                await db.ref(`profiles/${uid}`).update({ isBanned: true, banClusterId: clusterId });
+                return true;
+            }
+        }
+        return false;
+    },
+
+    // تنفيذ حظر شامل من قِبل الإدارة أو المؤسس
+    async banUserCascading(targetUid, reason = "مخالفة جسيمة لقوانين الشات", strictSubnet = false) {
+        if (!targetUid || targetUid === APP_CONFIG.FOUNDER_UID) return;
+        const profSnap = await db.ref(`profiles/${targetUid}`).once("value");
+        const prof = profSnap.val() || {};
+        const lastId = prof.lastIdentity || { dna: "unknown", ip: "0.0.0.0", subnet: "0.0.0.x", isp: "Unknown" };
+
+        const clusterRef = db.ref("banned_clusters").push();
+        const safeDna = (lastId.dna || "unknown").replace(/[.#$\[\]\/]/g, "_");
+        const safeIp = (lastId.ip || "0.0.0.0").replace(/[.#$\[\]\/]/g, "_");
+        const safeSubnet = (lastId.subnet || "0.0.0.x").replace(/[.#$\[\]\/]/g, "_");
+
+        await clusterRef.set({
+            reason,
+            strictSubnet,
+            bannedBy: currentUser?.uid || "system",
+            createdAt: firebase.database.ServerValue.TIMESTAMP,
+            uids: { [targetUid]: true },
+            dnas: { [safeDna]: true },
+            ips: { [safeIp]: true },
+            subnets: { [safeSubnet]: true },
+            isps: { [(lastId.isp || "unknown").replace(/[.#$\[\]\/]/g, "_")]: true }
+        });
+
+        await db.ref(`profiles/${targetUid}`).update({
+            isBanned: true,
+            banClusterId: clusterRef.key,
+            status: "offline"
+        });
+    }
+};
