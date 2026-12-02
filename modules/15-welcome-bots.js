@@ -1,5 +1,12 @@
 // وحدة البوتات الترحيبية الـ 10 (إداري ذكي - Smart Admin) مع التحكم الكامل من لوحة الإدارة
 const WelcomeBotsModule = {
+    async triggerWelcomeSequence(user, roomId) {
+        try {
+            if (typeof this.welcomeNewUser === "function") return await this.welcomeNewUser(user, roomId);
+            if (typeof this.triggerAutoWelcome === "function") return await this.triggerAutoWelcome(user, roomId);
+            if (typeof this.sendWelcome === "function") return await this.sendWelcome(user, roomId);
+        } catch (e) { console.warn("Welcome bot skipped:", e); }
+    },
     enabled: true,
     customWelcomeTemplate: "أهلاً وسهلاً بك يا {name} في {room}! نتمنى لك أوقاتاً سعيدة ✨🌹",
 
