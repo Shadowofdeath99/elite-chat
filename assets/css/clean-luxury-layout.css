@@ -1,134 +1,137 @@
-/* === هوية VIP الهادئة والمنظمة (Clean Dark Luxury) === */
+/* === المرحلة 1: هوية CodyChat Clean الهادئة والمنظمة === */
 :root {
-    --bg-main: #090d16;
-    --bg-panel: #111827;
-    --bg-card: rgba(255, 255, 255, 0.04);
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --accent-gold: #d4af37;
-    --text-primary: #f1f5f9;
-    --text-muted: #94a3b8;
+    --cc-header-bg: #546e86;
+    --cc-body-bg: #eef2f6;
+    --cc-panel-bg: #ffffff;
+    --cc-border: #dce3ec;
+    --cc-text: #1e293b;
+    --cc-muted: #64748b;
+    --cc-blue: #3b99d8;
+    --cc-orange: #f58220;
+    --cc-green: #22c55e;
 }
 
-body, #chat-screen {
-    background: var(--bg-main) !important;
-    color: var(--text-primary) !important;
+body.dark-theme {
+    --cc-header-bg: #162032;
+    --cc-body-bg: #0b1120;
+    --cc-panel-bg: #1e293b;
+    --cc-border: #334155;
+    --cc-text: #f1f5f9;
+    --cc-muted: #94a3b8;
+}
+
+* {
+    box-sizing: border-box;
     font-family: 'Cairo', 'Tajawal', sans-serif !important;
 }
 
-/* إزالة البهرجة والظلال المبالغ فيها */
-* {
-    box-shadow: none !important;
+body {
+    margin: 0;
+    background: var(--cc-body-bg) !important;
+    color: var(--cc-text) !important;
 }
 
-/* الشريط العلوي المدمج */
-.top-navbar, header {
-    background: var(--bg-panel) !important;
-    border-bottom: 1px solid var(--border-subtle) !important;
-    padding: 8px 14px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-}
-
-/* تنسيق القوائم القابلة للطي (Collapsible Drawers) */
-.elite-drawer {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-subtle);
-    transition: width 0.25s ease, transform 0.25s ease;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-.elite-drawer.collapsed {
-    width: 0 !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    overflow: hidden !important;
-}
-
-/* أقسام الأكورديون القابلة للطي داخل القوائم */
-.elite-accordion {
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.elite-accordion-header {
-    width: 100%;
-    background: transparent;
-    color: var(--text-primary);
-    border: none;
-    padding: 12px 14px;
+/* === صفحة الدخول والهبوط (مطابقة للصور 1 - 4) === */
+#auth-screen {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #4b6cb7 0%, #6b7aa1 50%, #8e7f7f 100%) !important;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.cc-landing-header {
+    text-align: center;
+    color: #fff;
+    max-width: 680px;
+    margin-bottom: 18px;
+}
+
+.cc-auth-card {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    width: 100%;
+    max-width: 430px;
+    border-radius: 20px !important;
+    padding: 26px 24px !important;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16) !important;
+    text-align: center;
+}
+
+.cc-auth-tabs {
+    display: flex;
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 4px;
+    margin: 16px 0;
+    gap: 4px;
+}
+
+.cc-auth-tab {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #475569;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.cc-auth-tab.active {
+    background: var(--cc-blue) !important;
+    color: #ffffff !important;
+}
+
+.cc-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 14px;
+    margin-bottom: 10px;
+    text-align: right;
+}
+
+.cc-btn-primary {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 12px;
+    background: var(--cc-blue) !important;
+    color: #fff !important;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+.cc-btn-orange {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 12px;
+    background: var(--cc-orange) !important;
+    color: #fff !important;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.2s;
 }
 
-.elite-accordion-header:hover {
-    background: var(--bg-card);
-}
-
-.elite-accordion-header .arrow {
-    color: var(--accent-gold);
-    font-size: 11px;
-    transition: transform 0.2s;
-}
-
-.elite-accordion.open .elite-accordion-header .arrow {
-    transform: rotate(180deg);
-}
-
-.elite-accordion-body {
-    display: none;
-    padding: 8px 14px 14px;
-    background: rgba(0, 0, 0, 0.2);
-}
-
-.elite-accordion.open .elite-accordion-body {
-    display: block;
-}
-
-/* أزرار التحكم بالطي في الشريط العلوي */
-.drawer-toggle-btn {
-    background: var(--bg-card);
-    color: var(--text-primary);
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.drawer-toggle-btn:hover {
-    border-color: var(--accent-gold);
-    color: var(--accent-gold);
-}
-
-/* منطقة الرسائل الصافية */
-#messages-container, .chat-messages {
-    background: var(--bg-main) !important;
-    padding: 14px !important;
-}
-
-.message-item, .chat-msg {
-    background: var(--bg-card) !important;
-    border: 1px solid var(--border-subtle) !important;
-    border-radius: 12px !important;
-    padding: 10px 14px !important;
-    margin-bottom: 8px !important;
-}
-
-/* شريط الإدخال السفلي النظيف */
-.chat-input-bar, footer {
-    background: var(--bg-panel) !important;
-    border-top: 1px solid var(--border-subtle) !important;
-    padding: 10px 14px !important;
+.cc-rooms-preview {
+    width: 100%;
+    max-width: 560px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 18px;
+    color: #fff;
 }
