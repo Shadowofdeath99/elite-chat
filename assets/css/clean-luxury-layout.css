@@ -414,3 +414,68 @@ header {
     80%  { opacity: 1; }
     100% { opacity: 0; }
 }
+
+/* === تحسين منطقة إدخال النص وإزالة الفراغ السفلي === */
+#center-chat {
+  display: flex !important;
+  flex-direction: column !important;
+  height: calc(100vh - 96px) !important;
+  max-height: calc(100vh - 96px) !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+  overflow: hidden !important;
+}
+
+#messages-container {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding-bottom: 10px !important;
+}
+
+/* تلوين شريط أدوات الخط ومنطقة الإدخال باللبني الفاتح المتناسق */
+body:not(.dark-theme) #center-chat form,
+body:not(.dark-theme) #chat-form,
+body:not(.dark-theme) .chat-input-area,
+body:not(.dark-theme) #chat-controls-bar,
+body:not(.dark-theme) #center-chat > div:has(#chat-msg-input) {
+  background: linear-gradient(180deg, #eef7fd 0%, #e1f0fa 100%) !important;
+  border-top: 1px solid #bae0f7 !important;
+  color: #1e293b !important;
+  margin-bottom: 0 !important;
+  padding: 8px 12px !important;
+  flex-shrink: 0 !important;
+}
+
+body:not(.dark-theme) #center-chat select,
+body:not(.dark-theme) #center-chat > div:has(#chat-msg-input) select,
+body:not(.dark-theme) #center-chat > div:has(#chat-msg-input) label,
+body:not(.dark-theme) #center-chat > div:has(#chat-msg-input) span {
+  color: #1e3a5f !important;
+  font-weight: 700 !important;
+}
+
+body:not(.dark-theme) #center-chat select {
+  background-color: #ffffff !important;
+  border: 1px solid #93c5fd !important;
+  border-radius: 8px !important;
+  padding: 3px 8px !important;
+}
+
+body:not(.dark-theme) #chat-msg-input {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border: 1.5px solid #93c5fd !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 6px rgba(59, 153, 216, 0.08) !important;
+}
+
+body:not(.dark-theme) #chat-msg-input::placeholder {
+  color: #64748b !important;
+}
+
+/* إخفاء أي حاوية فارغة أسفل شريط الإدخال */
+#center-chat > div:empty,
+#center-chat > footer:empty {
+  display: none !important;
+}
