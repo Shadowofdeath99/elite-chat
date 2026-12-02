@@ -119,6 +119,24 @@ const UIOrganizerModule = {
             }
 
             // 3. شريط الدوائر العلوي + شريط التنقل السفلي الواحد
+            
+        // نقل شريط القصص والمايكات داخل #center-chat وطي المايكات افتراضياً
+        const stories = document.getElementById("stories-bar");
+        const mics = document.getElementById("voice-mics-bar");
+        const envs = document.getElementById("envelopes-bar");
+        if (mics) {
+            mics.classList.add("collapsed");
+            centerChat.prepend(mics);
+        }
+        if (envs) centerChat.prepend(envs);
+        if (stories) centerChat.prepend(stories);
+
+        // ترتيب الأعمدة في الـ DOM: المتصلون على اليمين ثم الشات بعرض كامل على اليسار
+        if (grid && usersCol && usersCol !== grid) {
+            grid.prepend(centerChat);
+            grid.prepend(usersCol);
+        }
+
             this.renderTopCirclesBar(centerChat);
             this.injectSingleBottomDock();
         }, 300);
@@ -168,6 +186,7 @@ const UIOrganizerModule = {
             <button class="cc-dock-btn" onclick="UIOrganizerModule.showCenterSection('shop')"><span>🏪</span><span>المتجر</span></button>
             <button class="cc-dock-btn" onclick="if(typeof openGamesHub==='function') openGamesHub()"><span>🎮</span><span>الألعاب</span></button>
             <button class="cc-dock-btn" onclick="UIOrganizerModule.toggleTheme()"><span>🌓</span><span>السمات</span></button>
+            <button class="cc-dock-btn" onclick="document.getElementById('voice-mics-bar')?.classList.toggle('collapsed')"><span>🎙️</span><span>المايكات</span></button>
             <button class="cc-dock-btn settings-highlight" onclick="if(typeof openProfileModal==='function' && currentUser) openProfileModal(currentUser.uid)"><span>👤</span><span>ملفي</span></button>
         `;
         document.body.appendChild(dock);

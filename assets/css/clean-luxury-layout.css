@@ -315,3 +315,45 @@ header {
         box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
     }
 }
+
+/* === إصلاح موضع المايكات والقصص وتوسيع الشات بالكامل === */
+#voice-mics-bar.collapsed {
+    display: none !important;
+}
+
+#voice-mics-bar, #stories-bar, #envelopes-bar {
+    width: 100% !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    background: var(--cc-panel-bg) !important;
+    border-bottom: 1px solid var(--cc-border) !important;
+}
+
+#cc-main-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    height: calc(100vh - 102px) !important;
+    overflow: hidden !important;
+}
+
+#cc-right-users-col {
+    width: 270px !important;
+    min-width: 270px !important;
+    max-width: 270px !important;
+    flex-shrink: 0 !important;
+    border-left: 1px solid var(--cc-border) !important;
+    background: var(--cc-panel-bg) !important;
+}
+
+#center-chat {
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
