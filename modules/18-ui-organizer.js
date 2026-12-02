@@ -145,3 +145,56 @@ const UIOrganizerModule = {
 };
 
 UIOrganizerModule.init();
+
+// === معالج دخول مباشر ومستقل يضمن عمل الأزرار بنسبة 100% ===
+Object.assign(UIOrganizerModule, {
+    async directMemberLogin() {
+        const email = document.getElementById("login-email")?.value.trim();
+        const pass = document.getElementById("login-pass")?.value;
+        if (!email || !pass) return alert("⚠️ أدخل البريد الإلكتروني وكلمة المرور.");
+
+        try {
+            if (typeof handleMemberLogin === "function") {
+                await handleMemberLogin();
+            } else {
+                await auth.signInWithEmailAndPassword(email, pass);
+            }
+        } catch (err) {
+            alert("❌ خطأ في تسجيل الدخول: " + (err.message || err));
+        }
+    },
+
+    async directGuestLogin() {
+        const name = document.getElementById("guest-name")?.value.trim();
+        if (!name) return alert("⚠️ اكتب اسماً مستعاراً للدخول.");
+        try {
+            if (typeof handleGuestEntry === "function") {
+                await handleGuestEntry();
+            } else {
+                const cred = await auth.signInAnonymously();
+                await db.ref(`profiles/${cred.user.uid}`).update({
+                    uid: cred.user.uid,
+                    name,
+                    rank: "guest",
+                    coins: 100,
+                    rubies: 0,
+                    status: "online"
+                });
+            }
+        } catch (err) {
+            alert("❌ خطأ في دخول الزائر: " + (err.message || err));
+        }
+    }
+});
+
+// ربط النماذج بالمعالج المباشر عند تحميل الصفحة
+setTimeout(() => {
+    const loginForm = document.getElementById("form-login");
+    if (loginForm) {
+        loginForm.onsubmit = (e) => { e.preventDefault(); UIOrganizerModule.directMemberLogin(); };
+    }
+    const guestForm = document.getElementById("form-guest");
+    if (guestForm) {
+        guestForm.onsubmit = (e) => { e.preventDefault(); UIOrganizerModule.directGuestLogin(); };
+    }
+}, 500);
