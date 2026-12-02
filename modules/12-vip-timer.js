@@ -1,16 +1,37 @@
-// وحدة إهداء البريميوم / VIP الموقوت (7، 15، 30 يوم) والعداد التنازلي اللحظي
-const VipTimerModule = {
-    async grantTimedVip(targetUid, targetName, rankKey, days = 30) {
-        const expiresAt = Date.now() + (days * 24 * 60 * 60 * 1000);
-        await db.ref(`profiles/${targetUid}`).update({ rank: rankKey, vipExpiresAt: expiresAt });
-    },
-    formatCountdown(expiresAt) {
-        const diff = expiresAt - Date.now();
-        if (diff <= 0) return "منتهي";
-        const d = Math.floor(diff / 86400000);
-        const h = Math.floor((diff % 86400000) / 3600000);
-        const m = Math.floor((diff % 3600000) / 60000);
-        const s = Math.floor((diff % 60000) / 1000);
-        return `${d} يوم : ${h} ساعة : ${m} د : ${s} ث`;
+/**
+ * الوحدة 12: مؤقت اشتراك VIP ومتابعة صلاحية العضويات المميزة
+ */
+(function () {
+  function formatTimeLeft(expiresAt) {
+    const diff = Number(expiresAt || 0) - Date.now();
+    if (diff <= 0) return "منتهي";
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    if (days > 0) return `${days} يوم و ${hours} ساعة`;
+    return `${hours} ساعة و ${mins} دقيقة`;
+  }
+
+  function checkVipExpiration() {
+    if (typeof firebase === "undefined" || !firebase.database) return;
+    const p = window.currentUserProfile;
+    if (!p || !p.uid || !p.vipExpiresAt) return;
+
+    const rank = String(p.rank || "").toLowerCase();
+    if (!rank.startsWith("vip_")) return;
+
+    if (Date.now() > Number(p.vipExpiresAt)) {
+      firebase.database().ref(`profiles/${p.uid}`).update({
+        rank: "member",
+        vipExpiresAt: null
+      });
     }
-};
+  }
+
+  setInterval(checkVipExpiration, 30000);
+
+  window.VipTimerModule = {
+    formatTimeLeft,
+    checkVipExpiration
+  };
+})();
