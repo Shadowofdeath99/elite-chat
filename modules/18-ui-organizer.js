@@ -155,7 +155,7 @@ Object.assign(UIOrganizerModule, {
 
         try {
             if (typeof handleMemberLogin === "function") {
-                await handleMemberLogin();
+                await handleMemberLogin({ preventDefault: () => {} });
             } else {
                 await auth.signInWithEmailAndPassword(email, pass);
             }
@@ -169,7 +169,7 @@ Object.assign(UIOrganizerModule, {
         if (!name) return alert("⚠️ اكتب اسماً مستعاراً للدخول.");
         try {
             if (typeof handleGuestEntry === "function") {
-                await handleGuestEntry();
+                await handleGuestEntry({ preventDefault: () => {} });
             } else {
                 const cred = await auth.signInAnonymously();
                 await db.ref(`profiles/${cred.user.uid}`).update({
