@@ -147,9 +147,24 @@ async function handleMemberLogin(e) {
 
 async function handleGoogleLogin() {
     try {
-        const profile = await AuthSecurityModule.signInWithGoogle();
+        const res = await AuthSecurityModule.signInWithGoogle();
+        const u = (res && res.user) ? res.user : res;
+        if (!u || !u.uid) {
+            throw new Error("لم يتم استلام معرف الحساب من Google.");
+        }
+        const profSnap = await db.ref(`profiles/${u.uid}`).once("value");
+        const saved = profSnap.val() || {};
         currentUser = {
-            ...profile,
+            ...saved,
+            ...u,
+            uid: u.uid,
+            name: saved.name || u.name || u.displayName || "عضو جوجل",
+            rank: u.uid === APP_CONFIG.FOUNDER_UID ? "founder" : (saved.rank || u.rank || "member"),
+            coins: saved.coins ?? u.coins ?? 1000,
+            rubies: saved.rubies ?? u.rubies ?? 30,
+            xp: saved.xp ?? u.xp ?? 100,
+            avatarUrl: saved.avatarUrl || u.avatarUrl || u.photoURL || "",
+            bio: saved.bio || u.bio || "مسجل عبر حساب Google ✨",
             status: "online",
             room: currentRoom
         };
