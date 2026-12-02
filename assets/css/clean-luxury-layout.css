@@ -31,22 +31,27 @@ body {
     color: var(--cc-text) !important;
 }
 
-/* === صفحة الدخول والهبوط (مطابقة للصور 1 - 4) === */
-#auth-screen {
-    min-height: 100vh;
+/* === صفحة الدخول والهبوط #login-screen (مطابقة للصور 1 - 4) === */
+#login-screen {
+    min-height: 100vh !important;
     background: linear-gradient(135deg, #4b6cb7 0%, #6b7aa1 50%, #8e7f7f 100%) !important;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px !important;
+}
+
+#login-screen[style*="display: none"],
+#login-screen[style*="display:none"] {
+    display: none !important;
 }
 
 .cc-landing-header {
     text-align: center;
-    color: #fff;
+    color: #ffffff;
     max-width: 680px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .cc-auth-card {
@@ -55,8 +60,8 @@ body {
     width: 100%;
     max-width: 430px;
     border-radius: 20px !important;
-    padding: 26px 24px !important;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16) !important;
+    padding: 24px 22px !important;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18) !important;
     text-align: center;
 }
 
@@ -65,13 +70,13 @@ body {
     background: #f1f5f9;
     border-radius: 12px;
     padding: 4px;
-    margin: 16px 0;
+    margin: 14px 0;
     gap: 4px;
 }
 
 .cc-auth-tab {
     flex: 1;
-    padding: 9px;
+    padding: 8px 6px;
     border: none;
     border-radius: 10px;
     background: transparent;
@@ -88,40 +93,40 @@ body {
 }
 
 .cc-input {
-    width: 100%;
-    padding: 11px 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 12px;
-    background: #f8fafc;
-    color: #0f172a;
-    font-size: 14px;
-    margin-bottom: 10px;
+    width: 100% !important;
+    padding: 10px 14px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 12px !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    font-size: 13px !important;
+    margin-bottom: 9px !important;
     text-align: right;
 }
 
 .cc-btn-primary {
-    width: 100%;
-    padding: 11px;
-    border: none;
-    border-radius: 12px;
+    width: 100% !important;
+    padding: 11px !important;
+    border: none !important;
+    border-radius: 12px !important;
     background: var(--cc-blue) !important;
-    color: #fff !important;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 4px;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    margin-top: 4px !important;
 }
 
 .cc-btn-orange {
     flex: 1;
-    padding: 10px;
-    border: none;
-    border-radius: 12px;
+    padding: 10px !important;
+    border: none !important;
+    border-radius: 12px !important;
     background: var(--cc-orange) !important;
-    color: #fff !important;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
 }
 
 .cc-rooms-preview {
@@ -132,6 +137,6 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 16px;
     padding: 14px;
-    margin-top: 18px;
-    color: #fff;
+    margin-top: 16px;
+    color: #ffffff;
 }
