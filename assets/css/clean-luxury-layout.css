@@ -479,3 +479,30 @@ body:not(.dark-theme) #chat-msg-input::placeholder {
 #center-chat > footer:empty {
   display: none !important;
 }
+
+/* === تثبيت قائمة الأعضاء المتواجدين على اليمين (RTL عربي أصيل) === */
+html, body {
+  direction: rtl !important;
+}
+
+#cc-main-grid {
+  display: flex !important;
+  flex-direction: row !important;
+  direction: rtl !important;
+  width: 100% !important;
+}
+
+#cc-right-users-col {
+  order: 1 !important;
+  flex: 0 0 270px !important;
+  width: 270px !important;
+  max-width: 270px !important;
+  border-left: 1px solid rgba(148, 163, 184, 0.25) !important;
+  border-right: none !important;
+}
+
+#center-chat {
+  order: 2 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
