@@ -1,7 +1,7 @@
 # 🏗️ المرجع الهندسي الشامل لمشروع: شات النخبة VIP (Elite Chat / CodyChat Clean)
 
 > **تاريخ التحديث والنسخة الاحتياطية:** 2026-12-02  
-> **وسم الاستقرار (Git Tag):** `v2.0-stable`  
+> **وسم الاستقرار (Git Tag):** `v2.2-stable`  
 > **النسخة الاحتياطية المحلية:** `/home/mina/Desktop/elite-chat-backup-2026-12-02.tar.gz`  
 > **رابط النشر المباشر (Vercel):** `https://elite-chat-kappa.vercel.app`  
 > **رابط قراءة هذا الملف مباشرة للذكاء الاصطناعي:** `https://elite-chat-kappa.vercel.app/PROJECT_BLUEPRINT.md`
@@ -190,7 +190,7 @@
 1. اقرأ هذا الملف بالكامل لفهم البنية الحالية وعدم تكرار أي كود أو كسر التنسيق.
 2. نفّذ جميع التعديلات عبر أوامر `node` / `bash` داخل `/home/mina/Desktop/elite-chat` ثم ارفع التحديثات بـ `git add . && git commit && git push`.
 3. حافظ على التوافق التام مع الاتجاه العربي (`RTL`) ومعرفات `index.html` الأصلية.
-4. للعودة إلى هذه النسخة المستقرة في أي وقت: `git checkout v2.0-stable` أو فك ضغط `~/Desktop/elite-chat-backup-2026-12-02.tar.gz`.
+4. للعودة إلى هذه النسخة المستقرة في أي وقت: `git checkout v2.2-stable` أو فك ضغط `~/Desktop/elite-chat-backup-2026-12-02.tar.gz`.
 
 
 ---
