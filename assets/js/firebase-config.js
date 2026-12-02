@@ -8,7 +8,8 @@ const firebaseConfig = {
   appId: "1:971554000127:web:84c1ed883e761bf5cb90ca"
 };
 
-// تهيئة التطبيق وقاعدة البيانات والمصادقة
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
 const auth = firebase.auth();
 const db = firebase.database();
