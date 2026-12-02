@@ -147,19 +147,9 @@ async function handleMemberLogin(e) {
 
 async function handleGoogleLogin() {
     try {
-        const res = await AuthSecurityModule.signInWithGoogle();
-        const u = res.user;
-        const profSnap = await db.ref(`profiles/${u.uid}`).once("value");
-        const saved = profSnap.val() || {};
+        const profile = await AuthSecurityModule.signInWithGoogle();
         currentUser = {
-            uid: u.uid,
-            name: saved.name || u.displayName || "عضو جوجل",
-            rank: u.uid === APP_CONFIG.FOUNDER_UID ? "founder" : (saved.rank || "member"),
-            coins: saved.coins ?? 1000,
-            rubies: saved.rubies ?? 30,
-            xp: saved.xp ?? 100,
-            avatarUrl: saved.avatarUrl || u.photoURL || "",
-            bio: saved.bio || "مسجل عبر حساب Google ✨",
+            ...profile,
             status: "online",
             room: currentRoom
         };
