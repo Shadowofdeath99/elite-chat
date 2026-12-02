@@ -316,7 +316,7 @@
 
     const overlay = document.createElement("div");
     overlay.id = "cc-full-acp-overlay";
-    overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:10150;padding:14px;direction:rtl;";
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.78);display:flex;align-items:center;justify-content:center;z-index:10150;padding:14px;direction:rtl;";
 
     overlay.innerHTML = `
       <div style="background:var(--cc-panel-bg,#ffffff);color:inherit;width:100%;max-width:760px;max-height:88vh;display:flex;flex-direction:column;border-radius:18px;box-shadow:0 25px 60px rgba(0,0,0,0.4);border:1px solid rgba(59,153,216,0.35);overflow:hidden;">
@@ -378,54 +378,78 @@
       const memberCoins = Number(target.coins || 0);
       const memberRubies = Number(target.rubies || 0);
       const memberTitle = target.specialTitle || "";
+      const memberXp = Number(target.xp || 0);
 
       const overlay = document.createElement("div");
       overlay.id = "cc-direct-member-admin-overlay";
-      overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:10160;padding:14px;direction:rtl;";
+      overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.75);display:flex;align-items:center;justify-content:center;z-index:10160;padding:12px;direction:rtl;box-sizing:border-box;";
 
       overlay.innerHTML = `
-        <div style="background:var(--cc-panel-bg,#ffffff);color:inherit;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:18px;box-shadow:0 25px 60px rgba(0,0,0,0.45);border:1px solid rgba(59,153,216,0.35);">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff;border-radius:18px 18px 0 0;">
-            <div>
-              <div style="font-size:15px;font-weight:900;">⚙️ الإدارة الكاملة للعضو: ${memberName}</div>
-              <div style="font-size:11px;opacity:0.85;">الرتبة: ${memberRank} | 🪙 ${memberCoins} ذهب | 💎 ${memberRubies} روبي</div>
+        <div style="background:var(--cc-panel-bg,#ffffff);color:#0f172a;width:95vw;max-width:780px;max-height:84vh;display:flex;flex-direction:column;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,0.4);border:1px solid #cbd5e1;overflow:hidden;">
+          <!-- رأس النافذة المدمج -->
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff;flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span style="font-size:20px;">⚙️</span>
+              <div style="min-width:0;">
+                <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">إدارة العضو: ${memberName}</div>
+                <div style="font-size:11px;color:#cbd5e1;">الرتبة: <strong style="color:#38bdf8;">${memberRank}</strong> • 🪙 ${memberCoins} ذهب • 💎 ${memberRubies} روبي • ⭐ ${memberXp} XP</div>
+              </div>
             </div>
-            <button type="button" id="cc-dma-close" style="background:rgba(255,255,255,0.15);border:none;color:#fff;width:30px;height:30px;border-radius:8px;font-size:20px;cursor:pointer;">&times;</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <button type="button" id="cc-dma-back-acp" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.12);color:#fff;font-size:11px;font-weight:700;cursor:pointer;">↩️ لوحة ACP</button>
+              <button type="button" id="cc-dma-close" style="background:#ef4444;border:none;color:#fff;width:28px;height:28px;border-radius:8px;font-size:18px;line-height:1;cursor:pointer;">&times;</button>
+            </div>
           </div>
 
-          <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
-            <!-- قسم العقوبات الزمنية -->
-            <div style="padding:12px;border-radius:12px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.28);">
-              <div style="font-weight:900;font-size:13px;color:#dc2626;margin-bottom:8px;">🛡️ العقوبات الزمنية والطرد والباند</div>
-              <div style="display:flex;gap:6px;margin-bottom:8px;">
-                <select id="cc-dma-duration" style="flex:1;padding:7px 8px;border-radius:8px;border:1px solid #fca5a5;background:#fff;color:#0f172a;font-size:12px;font-weight:700;">
-                  ${DURATION_OPTIONS.map(d => `<option value="${d.ms}">${d.label}</option>`).join("")}
-                </select>
-                <input type="text" id="cc-dma-reason" placeholder="سبب الإجراء..." style="flex:1.4;padding:7px 8px;border-radius:8px;border:1px solid #fca5a5;background:#fff;color:#0f172a;font-size:12px;">
+          <!-- جسم النافذة المتزن من عمودين -->
+          <div style="padding:14px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px;align-items:start;">
+            
+            <!-- العمود الأيمن: الرقابة والعقوبات الزمنية -->
+            <div style="padding:12px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;">
+              <div style="font-weight:900;font-size:13px;color:#b91c1c;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+                <span>🛡️ الرقابة والعقوبات الزمنية</span>
               </div>
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-                <button type="button" data-dma-punish="warn" style="padding:8px;border-radius:8px;border:none;background:#eab308;color:#0f172a;font-weight:800;font-size:11px;cursor:pointer;">⚠️ تحذير رسمي</button>
-                <button type="button" data-dma-punish="mute" style="padding:8px;border-radius:8px;border:none;background:#f97316;color:#fff;font-weight:800;font-size:11px;cursor:pointer;">🔇 كتم بالمدة</button>
-                <button type="button" data-dma-punish="kick" style="padding:8px;border-radius:8px;border:none;background:#e11d48;color:#fff;font-weight:800;font-size:11px;cursor:pointer;">👢 طرد فوري</button>
-                <button type="button" data-dma-punish="ban" style="padding:8px;border-radius:8px;border:none;background:#991b1b;color:#fff;font-weight:800;font-size:11px;cursor:pointer;">⛔ باند بالمدة</button>
-                <button type="button" data-dma-punish="unban" style="padding:8px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:800;font-size:11px;cursor:pointer;">✅ فك الحظر/الكتم</button>
-                <button type="button" id="cc-dma-back-acp" style="padding:8px;border-radius:8px;border:none;background:#475569;color:#fff;font-weight:800;font-size:11px;cursor:pointer;">↩️ رجوع لـ ACP</button>
+
+              <label style="display:block;font-size:11px;font-weight:700;color:#7f1d1d;margin-bottom:4px;">المدة الزمنية للعقوبة:</label>
+              <select id="cc-dma-duration" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid #fca5a5;background:#fff;color:#0f172a;font-size:12px;font-weight:700;margin-bottom:8px;">
+                ${DURATION_OPTIONS.map(d => `<option value="${d.ms}">${d.label}</option>`).join("")}
+              </select>
+
+              <label style="display:block;font-size:11px;font-weight:700;color:#7f1d1d;margin-bottom:4px;">سبب الإجراء الإداري:</label>
+              <input type="text" id="cc-dma-reason" placeholder="اكتب السبب (يظهر في السجل وللعضو)..." style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid #fca5a5;background:#fff;color:#0f172a;font-size:12px;margin-bottom:10px;box-sizing:border-box;">
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button type="button" data-dma-punish="warn" style="padding:8px;border-radius:8px;border:none;background:#facc15;color:#0f172a;font-weight:800;font-size:12px;cursor:pointer;">⚠️ تحذير رسمي</button>
+                <button type="button" data-dma-punish="mute" style="padding:8px;border-radius:8px;border:none;background:#f97316;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">🔇 كتم بالمدة</button>
+                <button type="button" data-dma-punish="kick" style="padding:8px;border-radius:8px;border:none;background:#e11d48;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">👢 طرد فوري</button>
+                <button type="button" data-dma-punish="ban" style="padding:8px;border-radius:8px;border:none;background:#991b1b;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">⛔ باند بالمدة</button>
+                <button type="button" data-dma-punish="unban" style="grid-column:span 2;padding:8px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">✅ فك الباند والكتم فوراً</button>
               </div>
             </div>
 
-            <!-- قسم الترقيات الخاصة والأوسمة -->
-            <div style="padding:12px;border-radius:12px;background:rgba(59,153,216,0.08);border:1px solid rgba(59,153,216,0.28);">
-              <div style="font-weight:900;font-size:13px;color:#2563eb;margin-bottom:8px;">👑 ترقية خاصة ومنح وسام استثنائي أو ذهب</div>
-              <select id="cc-dma-rank" style="width:100%;padding:7px 8px;border-radius:8px;border:1px solid #93c5fd;margin-bottom:6px;background:#fff;color:#0f172a;font-size:12px;font-weight:700;">
-                <option value="">-- اختر الرتبة الخاصة (الحالية: ${memberRank}) --</option>
+            <!-- العمود الأيسر: الترقيات الخاصة والأوسمة والرصيد -->
+            <div style="padding:12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;">
+              <div style="font-weight:900;font-size:13px;color:#1d4ed8;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+                <span>👑 الترقيات الخاصة والأوسمة والرصيد</span>
+              </div>
+
+              <label style="display:block;font-size:11px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">تعيين الرتبة:</label>
+              <select id="cc-dma-rank" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid #93c5fd;margin-bottom:8px;background:#fff;color:#0f172a;font-size:12px;font-weight:700;">
+                <option value="">-- الإبقاء على الرتبة الحالية (${memberRank}) --</option>
                 ${SPECIAL_RANKS.map(r => `<option value="${r.value}" ${r.value === memberRank ? "selected" : ""}>${r.label}</option>`).join("")}
               </select>
-              <input type="text" id="cc-dma-title" value="${memberTitle}" placeholder="وسام أو لقب خاص (مثال: سفير النخبة 🎖️)" style="width:100%;padding:7px 8px;border-radius:8px;border:1px solid #93c5fd;margin-bottom:6px;background:#fff;color:#0f172a;font-size:12px;">
-              <div style="display:flex;gap:6px;">
-                <input type="number" id="cc-dma-coins" placeholder="إضافة/خصم ذهب (+/-)" style="width:140px;padding:7px 8px;border-radius:8px;border:1px solid #93c5fd;background:#fff;color:#0f172a;font-size:12px;">
-                <button type="button" id="cc-dma-apply-up" style="flex:1;padding:8px;border-radius:8px;border:none;background:#22c55e;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">✅ حفظ الترقية والتعديلات</button>
-              </div>
+
+              <label style="display:block;font-size:11px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">الوسام أو اللقب الخاص:</label>
+              <input type="text" id="cc-dma-title" value="${memberTitle}" placeholder="مثال: سفير النخبة 🎖️" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid #93c5fd;margin-bottom:8px;background:#fff;color:#0f172a;font-size:12px;box-sizing:border-box;">
+
+              <label style="display:block;font-size:11px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">تعديل رصيد الذهب (+/-):</label>
+              <input type="number" id="cc-dma-coins" placeholder="مثال: 500 أو -200" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid #93c5fd;margin-bottom:10px;background:#fff;color:#0f172a;font-size:12px;box-sizing:border-box;">
+
+              <button type="button" id="cc-dma-apply-up" style="width:100%;padding:9px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">
+                ✅ حفظ الترقية والتعديلات فوراً
+              </button>
             </div>
+
           </div>
         </div>
       `;
@@ -745,7 +769,7 @@
     };
   }
 
-  setInterval(enhanceAdminTabInProfile, 650);
+  setInterval(enhanceAdminTabInProfile, 2500);
   setInterval(startModerationEnforcementGuard, 2500);
 
   window.AdminSpecialUpgrades = {
