@@ -357,3 +357,60 @@ header {
     display: flex !important;
     flex-direction: column !important;
 }
+
+/* === تأثير الهدية العملاقة بملء الشاشة في المنتصف === */
+#cc-gift-fullscreen-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(15, 23, 42, 0.55) 0%, rgba(15, 23, 42, 0.15) 60%, transparent 100%);
+    animation: ccGiftFadeBg 3.6s ease-in-out forwards;
+}
+
+.cc-gift-hero-icon {
+    font-size: 150px;
+    line-height: 1;
+    filter: drop-shadow(0 0 35px rgba(251, 191, 36, 0.9));
+    animation: ccGiftZoomBurst 3.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cc-gift-hero-banner {
+    margin-top: 18px;
+    padding: 12px 28px;
+    border-radius: 99px;
+    background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    text-align: center;
+    animation: ccGiftBannerPop 3.6s ease-in-out forwards;
+}
+
+@keyframes ccGiftZoomBurst {
+    0%   { transform: scale(0.15) rotate(-12deg); opacity: 0; }
+    20%  { transform: scale(1.25) rotate(6deg); opacity: 1; }
+    45%  { transform: scale(1.65) rotate(-3deg); opacity: 1; }
+    75%  { transform: scale(1.85) rotate(0deg); opacity: 1; }
+    100% { transform: scale(2.2) rotate(0deg); opacity: 0; }
+}
+
+@keyframes ccGiftBannerPop {
+    0%   { transform: translateY(30px) scale(0.8); opacity: 0; }
+    20%  { transform: translateY(0) scale(1); opacity: 1; }
+    80%  { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-20px) scale(0.95); opacity: 0; }
+}
+
+@keyframes ccGiftFadeBg {
+    0%   { opacity: 0; }
+    15%  { opacity: 1; }
+    80%  { opacity: 1; }
+    100% { opacity: 0; }
+}

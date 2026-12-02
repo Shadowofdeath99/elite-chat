@@ -580,3 +580,77 @@ document.addEventListener("click", (e) => {
         CodyModalsSuite.openExtendedProfile(uid, "about");
     }
 }, true);
+
+// === تطوير إرسال الهدايا: إعلان على العام + ظهور الهدية بملء الشاشة بالمنتصف وتكبر للجميع ===
+Object.assign(CodyModalsSuite, {
+    triggerFullscreenGiftAnimation(icon, senderName, receiverName, giftName) {
+        document.getElementById("cc-gift-fullscreen-overlay")?.remove();
+        const overlay = document.createElement("div");
+        overlay.id = "cc-gift-fullscreen-overlay";
+        overlay.innerHTML = `
+            <div class="cc-gift-hero-icon">${icon}</div>
+            <div class="cc-gift-hero-banner">🎁 أرسل <b>${senderName}</b> هدية <b>${giftName}</b> إلى <b>${receiverName}</b>! ✨</div>
+        `;
+        document.body.appendChild(overlay);
+        setTimeout(() => overlay.remove(), 3700);
+    },
+
+    async sendQuickGift(targetUid, targetName, giftLabel, price) {
+        if (!currentUser) return;
+        if ((currentUser.coins || 0) < price) return alert("رصيدك الذهبي لا يكفي.");
+
+        const roomId = typeof currentRoom !== "undefined" ? currentRoom : "general";
+        const icon = giftLabel.trim().split(" ")[0] || "🎁";
+        const cleanName = giftLabel.replace(icon, "").trim() || giftLabel;
+
+        // 1. خصم الذهب من المُرسل
+        const newCoins = currentUser.coins - price;
+        await db.ref(`profiles/${currentUser.uid}`).update({ coins: newCoins });
+        currentUser.coins = newCoins;
+
+        // 2. إعلان الهدية على العام في الغرفة
+        await db.ref(`rooms/${roomId}/messages`).push({
+            uid: currentUser.uid,
+            name: currentUser.name,
+            text: `🎁 أرسل ${currentUser.name} هدية (${giftLabel}) بقيمة ${price} 🪙 إلى ${targetName}!`,
+            isSystem: true,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        // 3. بث أنيميشن الهدية بملء الشاشة لكل المتواجدين في الغرفة
+        await db.ref(`rooms/${roomId}/gift_broadcast`).set({
+            id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            icon,
+            giftName: cleanName,
+            senderName: currentUser.name,
+            receiverName: targetName,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        this.close();
+    },
+
+    listenRoomGiftBroadcast() {
+        let lastId = null;
+        setInterval(() => {
+            if (typeof db === "undefined") return;
+            const roomId = typeof currentRoom !== "undefined" ? currentRoom : "general";
+            if (this._boundGiftRoom === roomId) return;
+            this._boundGiftRoom = roomId;
+
+            db.ref(`rooms/${roomId}/gift_broadcast`).on("value", (snap) => {
+                const g = snap.val();
+                if (!g || !g.id || g.id === lastId) return;
+                // تجاهل الهدايا القديمة التي مر عليها أكثر من 8 ثوانٍ عند دخول الغرفة
+                if (g.timestamp && Date.now() - g.timestamp > 8000) {
+                    lastId = g.id;
+                    return;
+                }
+                lastId = g.id;
+                this.triggerFullscreenGiftAnimation(g.icon || "🎁", g.senderName, g.receiverName, g.giftName);
+            });
+        }, 1200);
+    }
+});
+
+CodyModalsSuite.listenRoomGiftBroadcast();
