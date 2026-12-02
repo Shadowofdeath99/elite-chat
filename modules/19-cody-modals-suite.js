@@ -560,3 +560,23 @@ setTimeout(() => {
         `;
     }
 }, 1000);
+
+// === ربط كل ضغطة على أي عضو (في قائمة المتصلين أو الشات أو الدوائر) بالبروفايل الموسّع ===
+window.openProfileModal = function(uid) {
+    if (typeof CodyModalsSuite !== "undefined" && CodyModalsSuite.openExtendedProfile) {
+        CodyModalsSuite.openExtendedProfile(uid, "about");
+    }
+};
+
+// مراقبة الضغط على أي عنصر داخل قائمة المتواجدين أو الرسائل يحمل معرف عضو
+document.addEventListener("click", (e) => {
+    const userCard = e.target.closest("#online-users-list [data-uid], #online-users-list > div, #messages-container [data-uid]");
+    if (!userCard) return;
+
+    const uid = userCard.getAttribute("data-uid") || userCard.dataset?.uid;
+    if (uid) {
+        e.preventDefault();
+        e.stopPropagation();
+        CodyModalsSuite.openExtendedProfile(uid, "about");
+    }
+}, true);
