@@ -217,3 +217,31 @@ if (typeof auth !== "undefined" && auth.onAuthStateChanged) {
         }
     });
 }
+
+// === تنظيف العمود الأيمن وإزالة أي عناصر قديمة متبقية تحته أو بجانبه ===
+setTimeout(() => {
+    const grid = document.getElementById("cc-main-grid");
+    const usersCol = document.getElementById("cc-right-users-col");
+    const centerChat = document.getElementById("center-chat");
+    if (!grid || !usersCol || !centerChat) return;
+
+    // 1. إخفاء أي عمود ثالث قديم داخل الشبكة الرئيسية (مثل عمود الغرف القديم)
+    Array.from(grid.children).forEach(child => {
+        if (child !== usersCol && child !== centerChat && child.id !== "center-wall" && child.id !== "center-shop") {
+            child.style.setProperty("display", "none", "important");
+        }
+    });
+
+    // 2. إخفاء أي عناصر قديمة تحت قائمة المتواجدين داخل العمود الأيمن
+    const onlineList = document.getElementById("online-users-list");
+    if (onlineList) {
+        let foundList = false;
+        Array.from(usersCol.children).forEach(el => {
+            if (el === onlineList || el.contains(onlineList)) {
+                foundList = true;
+            } else if (foundList) {
+                el.style.setProperty("display", "none", "important");
+            }
+        });
+    }
+}, 900);
