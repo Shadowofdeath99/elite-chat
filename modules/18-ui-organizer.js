@@ -198,3 +198,18 @@ setTimeout(() => {
         guestForm.onsubmit = (e) => { e.preventDefault(); UIOrganizerModule.directGuestLogin(); };
     }
 }, 500);
+
+// مراقبة حالة الدخول لإخفاء شاشة الدخول وإظهار الشات فوراً
+setTimeout(() => {
+    if (typeof auth !== "undefined" && auth.onAuthStateChanged) {
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                const ls = document.getElementById("login-screen");
+                if (ls) {
+                    ls.classList.add("hidden");
+                    ls.style.setProperty("display", "none", "important");
+                }
+            }
+        });
+    }
+}, 300);

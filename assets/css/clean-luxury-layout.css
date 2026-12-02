@@ -35,7 +35,7 @@ body {
 #login-screen {
     min-height: 100vh !important;
     background: linear-gradient(135deg, #4b6cb7 0%, #6b7aa1 50%, #8e7f7f 100%) !important;
-    display: flex !important;
+    display: flex;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
@@ -139,4 +139,9 @@ body {
     padding: 14px;
     margin-top: 16px;
     color: #ffffff;
+}
+
+#login-screen.hidden,
+#login-screen[style*="none"] {
+    display: none !important;
 }
