@@ -273,3 +273,73 @@ Object.assign(UIOrganizerModule, {
 });
 
 UIOrganizerModule.initChatOrganizer();
+
+// === ضبط التوزيع العربي RTL (الأعضاء يمين، الشات وسط، الغرف/الأخبار يسار) + شريط الدوائر العلوي ===
+Object.assign(UIOrganizerModule, {
+    applyArabicRTLLayout() {
+        document.documentElement.setAttribute("dir", "rtl");
+        document.body.setAttribute("dir", "rtl");
+
+        const centerChat = document.getElementById("center-chat");
+        if (!centerChat) return;
+
+        // وضع علامة على الحاوية الأم لتفعيل ترتيب Flexbox RTL
+        const mainParent = centerChat.parentElement;
+        if (mainParent) {
+            mainParent.id = "chat-workspace-rtl";
+        }
+
+        // تحديد قائمة الأعضاء (يمين) وقائمة الغرف/المنشورات (يسار)
+        const usersList = document.getElementById("online-users-list");
+        const usersDrawer = usersList ? usersList.closest("aside, div[class*='w-']") : null;
+        if (usersDrawer && usersDrawer !== mainParent && usersDrawer !== centerChat) {
+            usersDrawer.id = "cc-users-drawer";
+            usersDrawer.classList.remove("cc-collapsed-panel"); // مفتوحة على اليمين افتراضياً
+        }
+
+        const roomsList = document.getElementById("rooms-list-container");
+        const roomsDrawer = roomsList ? roomsList.closest("aside, div[class*='w-']") : null;
+        if (roomsDrawer && roomsDrawer !== mainParent && roomsDrawer !== centerChat) {
+            roomsDrawer.id = "cc-rooms-drawer";
+        }
+
+        this.renderTopCirclesBar(centerChat);
+    },
+
+    async renderTopCirclesBar(centerChat) {
+        if (document.getElementById("cc-top-circles-bar")) return;
+        const bar = document.createElement("div");
+        bar.id = "cc-top-circles-bar";
+        bar.innerHTML = `<span style="font-size:11px;font-weight:800;color:var(--cc-muted);white-space:nowrap;">👑 النخبة والأثرياء:</span>`;
+        centerChat.prepend(bar);
+
+        if (typeof db === "undefined") return;
+        const snap = await db.ref("profiles").limitToFirst(30).once("value");
+        const profiles = snap.val() ? Object.values(snap.val()) : [];
+
+        // ترتيب حسب الثراء (ذهب + روبي) والرتب VIP
+        const topUsers = profiles
+            .filter(u => u && u.name)
+            .sort((a, b) => ((b.rubies || 0) * 100 + (b.coins || 0)) - ((a.rubies || 0) * 100 + (a.coins || 0)))
+            .slice(0, 12);
+
+        topUsers.forEach(u => {
+            const isVip = ["founder", "owner", "co_owner", "super_admin", "admin", "vip_diamond", "vip_gold"].includes(u.rank);
+            const item = document.createElement("div");
+            item.className = "cc-circle-badge-item";
+            item.onclick = () => {
+                if (typeof openProfileModal === "function") openProfileModal(u.uid);
+            };
+            item.innerHTML = `
+                <div class="cc-circle-ring ${isVip ? 'vip' : 'rich'}">
+                    <img src="${u.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name)}" alt="${u.name}">
+                    <span class="cc-circle-tag">${isVip ? 'VIP' : '🪙 ' + (u.coins || 0)}</span>
+                </div>
+                <div class="cc-circle-name">${u.name}</div>
+            `;
+            bar.appendChild(item);
+        });
+    }
+});
+
+setTimeout(() => UIOrganizerModule.applyArabicRTLLayout(), 700);

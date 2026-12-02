@@ -252,3 +252,143 @@ aside, #rooms-sidebar, #users-sidebar {
     background: var(--cc-green);
     padding: 5px 10px;
 }
+
+/* === ضبط الاتجاه العربي RTL: الأعضاء يمين | الشات وسط | الغرف والمنشورات يسار === */
+html, body {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+/* حاوية الشات الرئيسية بتوزيع ثلاثي منظم RTL */
+#chat-workspace-rtl, .chat-layout-wrapper {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    height: calc(100vh - 100px) !important;
+    overflow: hidden !important;
+}
+
+/* 1. قائمة الأعضاء المتصلين على اليمين */
+#cc-users-drawer {
+    order: 1 !important;
+    width: 280px !important;
+    flex-shrink: 0 !important;
+    border-left: 1px solid var(--cc-border) !important;
+    border-right: none !important;
+    background: var(--cc-panel-bg) !important;
+    overflow-y: auto !important;
+}
+
+/* 2. مساحة الدردشة والكتابة في المنتصف/اليسار */
+#center-chat, #center-wall, #center-shop {
+    order: 2 !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: var(--cc-body-bg) !important;
+}
+
+/* 3. قائمة الغرف والأخبار والمنشورات على اليسار (قابلة للطي) */
+#cc-rooms-drawer {
+    order: 3 !important;
+    width: 270px !important;
+    flex-shrink: 0 !important;
+    border-right: 1px solid var(--cc-border) !important;
+    border-left: none !important;
+    background: var(--cc-panel-bg) !important;
+    overflow-y: auto !important;
+}
+
+/* شريط الأيقونات الدائرية العلوي (الأثرياء • VIP • النجوم) */
+#cc-top-circles-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    background: var(--cc-panel-bg);
+    border-bottom: 1px solid var(--cc-border);
+    overflow-x: auto;
+    flex-shrink: 0;
+}
+
+.cc-circle-badge-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 62px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s;
+}
+
+.cc-circle-badge-item:hover {
+    transform: translateY(-2px);
+}
+
+.cc-circle-ring {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.cc-circle-ring.rich {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+}
+
+.cc-circle-ring.vip {
+    background: linear-gradient(135deg, #3b99d8, #8b5cf6);
+}
+
+.cc-circle-ring img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--cc-panel-bg);
+}
+
+.cc-circle-tag {
+    position: absolute;
+    bottom: -3px;
+    background: #1e293b;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 8px;
+    border: 1px solid #fff;
+}
+
+.cc-circle-name {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 4px;
+    max-width: 64px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--cc-text);
+}
+
+@media (max-width: 768px) {
+    #cc-users-drawer {
+        position: fixed;
+        top: 52px;
+        right: 0;
+        bottom: 48px;
+        z-index: 850;
+    }
+    #cc-rooms-drawer {
+        position: fixed;
+        top: 52px;
+        left: 0;
+        bottom: 48px;
+        z-index: 850;
+    }
+}
