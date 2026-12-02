@@ -191,3 +191,14 @@
 2. نفّذ جميع التعديلات عبر أوامر `node` / `bash` داخل `/home/mina/Desktop/elite-chat` ثم ارفع التحديثات بـ `git add . && git commit && git push`.
 3. حافظ على التوافق التام مع الاتجاه العربي (`RTL`) ومعرفات `index.html` الأصلية.
 4. للعودة إلى هذه النسخة المستقرة في أي وقت: `git checkout v2.0-stable` أو فك ضغط `~/Desktop/elite-chat-backup-2026-12-02.tar.gz`.
+
+
+---
+
+## 7. الوحدات التفاعلية المضافة في التحديث v2.1
+* `modules/20-room-radio.js`: راديو وموسيقى الغرفة المباشرة (Room Radio & DJ) عبر `rooms/{roomId}/radio_state`.
+* `modules/21-vip-auction.js`: نظام مزاد الألقاب والشارات النادرة (VIP Auction) عبر `auctions/active`.
+* `modules/22-quiz-bot.js`: البوت التفاعلي الذكي والمسابقات التلقائية (`!مسابقة`, `!تلميح`, `!حظي`) عبر `rooms/{roomId}/active_quiz`.
+* `modules/23-vip-entrance-fx.js`: تأثيرات الدخول الملكية المتقدمة ونغمة الترحيب عبر `rooms/{roomId}/vip_entrance`.
+* `modules/24-voice-mics-pro.js`: تطوير المايكات الصوتية بمؤشر النبض الصوتي الحي والكتم السريع ونظام طلب المايك.
+* `modules/25-live-notifications-wall.js`: إشعارات الصراحة والتحديات اللحظية + تفاعلات الحائط والقصص.
