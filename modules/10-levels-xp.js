@@ -1,8 +1,10 @@
 /**
  * الوحدة 10: نظام المستويات والخبرة التفاعلي (Levels & XP Progression)
+ * متوافق بالكامل مع core/main-engine.js (startAutoEarnLoop)
  */
 (function () {
   let lastXpGainAt = 0;
+  let autoEarnTimer = null;
 
   function calculateLevel(xp) {
     const val = Math.max(0, Number(xp || 0));
@@ -13,17 +15,14 @@
     return Math.pow(level, 2) * 100;
   }
 
-  function grantChatActivityXp(points) {
+  function grantChatActivityXp(points, bonusCoinsOverride) {
     if (typeof firebase === "undefined" || !firebase.database) return;
     const p = window.currentUserProfile;
-    if (!p || !p.uid) return;
-
-    const now = Date.now();
-    if (now - lastXpGainAt < 15000) return; // مكافأة كل 15 ثانية من النشاط
-    lastXpGainAt = now;
+    const uid = (p && p.uid) || (firebase.auth && firebase.auth().currentUser ? firebase.auth().currentUser.uid : null);
+    if (!uid) return;
 
     const db = firebase.database();
-    const profileRef = db.ref(`profiles/${p.uid}`);
+    const profileRef = db.ref(`profiles/${uid}`);
     profileRef.once("value").then((snap) => {
       const data = snap.val() || {};
       const oldXp = Number(data.xp || 0);
@@ -32,14 +31,17 @@
       const newLvl = calculateLevel(newXp);
 
       const updates = { xp: newXp, level: newLvl };
+      if (bonusCoinsOverride) {
+        updates.coins = Number(data.coins || 0) + Number(bonusCoinsOverride);
+      }
       if (newLvl > oldLvl) {
-        const bonusCoins = newLvl * 50;
-        updates.coins = Number(data.coins || 0) + bonusCoins;
+        const levelUpCoins = newLvl * 50;
+        updates.coins = Number(updates.coins !== undefined ? updates.coins : (data.coins || 0)) + levelUpCoins;
         const roomId = window.currentRoomId || window.activeRoom || "general";
         db.ref(`rooms/${roomId}/messages`).push({
           uid: "system_levels",
           name: "⭐ نظام المستويات",
-          text: `🎉 ارتقى «${data.name || p.name || "عضو النخبة"}» إلى المستوى (${newLvl}) وحصل على مكافأة ${bonusCoins} 🪙!`,
+          text: `🎉 ارتقى «${data.name || (p && p.name) || "عضو النخبة"}» إلى المستوى (${newLvl}) وحصل على مكافأة ${levelUpCoins} 🪙!`,
           isSystem: true,
           timestamp: firebase.database.ServerValue.TIMESTAMP
         });
@@ -48,13 +50,31 @@
     });
   }
 
+  function startAutoEarnLoop() {
+    if (autoEarnTimer) clearInterval(autoEarnTimer);
+    autoEarnTimer = setInterval(() => {
+      grantChatActivityXp(10, 5); // +10 خبرة و +5 ذهب كل دقيقة تواجد نشط
+    }, 60000);
+  }
+
+  function stopAutoEarnLoop() {
+    if (autoEarnTimer) {
+      clearInterval(autoEarnTimer);
+      autoEarnTimer = null;
+    }
+  }
+
   function bindChatXpTracker() {
     const input = document.getElementById("chat-msg-input");
     if (!input || input.dataset.ccXpBound) return;
     input.dataset.ccXpBound = "1";
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && input.value.trim().length > 1) {
-        grantChatActivityXp(15);
+        const now = Date.now();
+        if (now - lastXpGainAt >= 15000) {
+          lastXpGainAt = now;
+          grantChatActivityXp(15, 0);
+        }
       }
     });
   }
@@ -64,6 +84,8 @@
   window.LevelsXpModule = {
     calculateLevel,
     getNextLevelXp,
-    grantChatActivityXp
+    grantChatActivityXp,
+    startAutoEarnLoop,
+    stopAutoEarnLoop
   };
 })();
