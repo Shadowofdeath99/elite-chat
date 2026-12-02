@@ -1,0 +1,939 @@
+
+function switchAuthMode(mode) {
+    ["guest", "login", "register", "recover"].forEach(m => {
+        const formEl = document.getElementById("form-" + m);
+        const tabEl = document.getElementById("auth-tab-" + m);
+        if (formEl) {
+            if (m === mode) formEl.classList.remove("hidden");
+            else formEl.classList.add("hidden");
+        }
+        if (tabEl) {
+            tabEl.className = (m === mode)
+                ? "flex-1 py-2 rounded-lg text-[11px] font-bold bg-blue-600 text-white"
+                : "flex-1 py-2 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white";
+        }
+    });
+}
+
+let currentUser = null;
+let currentRoom = "general";
+let allOnlineUsers = [];
+let activePrivateUser = null;
+let viewedProfileUser = null;
+let soundEnabled = true;
+
+// ملء قائمة الأعمار (5 إلى 99) عند تحميل الصفحة
+window.addEventListener("DOMContentLoaded", () => {
+    const ageSelect = document.getElementById("guest-age");
+    if (ageSelect) {
+        for (let i = 5; i <= 99; i++) {
+            ageSelect.innerHTML += `<option value="${i}" ${i === 25 ? "selected" : ""}>${i} سنة</option>`;
+        }
+    }
+    const regAge = document.getElementById("reg-age");
+    if (regAge) {
+        for (let i = 5; i <= 99; i++) {
+            regAge.innerHTML += `<option value="${i}" ${i === 25 ? "selected" : ""}>${i} سنة</option>`;
+        }
+    }
+    renderRoomsSidebar();
+    AuthSecurityModule.initAutoSessionRestore();
+    UiHelpers.bindShortcuts();
+    const savedTheme = localStorage.getItem("elite_theme");
+    if (savedTheme) ThemesManager.applyTheme(savedTheme);
+});
+
+
+
+// 1. دخول الزوار
+async function handleGuestEntry(e) {
+    e.preventDefault();
+    if (await AuthSecurityModule.checkDeviceBan()) {
+        return alert("تم حظر هذا الجهاز من دخول الشات نهائياً.");
+    }
+    const name = document.getElementById("guest-name").value.trim();
+    const gender = document.getElementById("guest-gender").value;
+    const age = document.getElementById("guest-age").value;
+
+    try {
+        const cred = await auth.signInAnonymously();
+        const profSnap = await db.ref(`profiles/${cred.user.uid}`).once("value");
+        const saved = profSnap.val() || {};
+
+        currentUser = {
+            uid: cred.user.uid,
+            name: name,
+            gender: gender,
+            age: age,
+            rank: saved.rank || "guest",
+            coins: saved.coins ?? 500,
+            rubies: saved.rubies ?? 20,
+            xp: saved.xp ?? 0,
+            bio: saved.bio || "عضو في شات النخبة VIP ✨",
+            mood: saved.mood || "متصل ومستعد للدردشة 💬",
+            status: "online",
+            pmPrivacy: saved.pmPrivacy || "all",
+            customColor: saved.customColor || "",
+            customGlow: saved.customGlow || false,
+            avatarUrl: saved.avatarUrl || "",
+            coverClass: saved.coverClass || "from-blue-600 via-indigo-600 to-purple-600",
+            deviceFp: AuthSecurityModule.getDeviceFingerprint(),
+            room: currentRoom
+        };
+        await db.ref(`profiles/${currentUser.uid}`).update(currentUser);
+        bootChatSession(true);
+    } catch (err) {
+        alert("خطأ في الدخول: " + err.message);
+    }
+}
+
+// 2. تسجيل عضوية جديدة بسؤال أمان
+async function handleMemberRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById("reg-name").value.trim();
+    const email = document.getElementById("reg-email").value.trim();
+    const pass = document.getElementById("reg-pass").value;
+    const age = document.getElementById("reg-age").value;
+    const gender = document.getElementById("reg-gender").value;
+    const q = document.getElementById("reg-sec-q").value.trim();
+    const a = document.getElementById("reg-sec-a").value.trim();
+
+    try {
+        currentUser = await AuthSecurityModule.registerMemberWithSecurity(email, pass, name, age, gender, q, a);
+        currentUser.room = currentRoom;
+        bootChatSession(true);
+    } catch (err) {
+        alert("خطأ في التسجيل: " + err.message);
+    }
+}
+
+// 3. دخول الأعضاء والإدارة
+async function handleMemberLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById("login-email").value.trim();
+    const pass = document.getElementById("login-pass").value;
+
+    try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const isFounder = cred.user.uid === APP_CONFIG.FOUNDER_UID;
+        const profSnap = await db.ref(`profiles/${cred.user.uid}`).once("value");
+        const saved = profSnap.val() || {};
+
+        currentUser = {
+            uid: cred.user.uid,
+            name: saved.name || (isFounder ? "مؤسس الموقع" : email.split("@")[0]),
+            gender: saved.gender || "male",
+            age: saved.age || 30,
+            rank: isFounder ? "founder" : (saved.rank || "member"),
+            coins: isFounder ? 999999 : (saved.coins ?? 1000),
+            rubies: isFounder ? 99999 : (saved.rubies ?? 50),
+            xp: saved.xp ?? 500,
+            bio: saved.bio || (isFounder ? "مؤسس الموقع والمدير الأعلى 👼" : "عضو مميز في شات النخبة"),
+            mood: saved.mood || "إدارة ومتابعة 🛡️",
+            status: "online",
+            pmPrivacy: saved.pmPrivacy || "all",
+            customColor: saved.customColor || (isFounder ? "#ff6b00" : ""),
+            customGlow: saved.customGlow ?? isFounder,
+            avatarUrl: saved.avatarUrl || "",
+            coverClass: saved.coverClass || "from-orange-600 via-rose-600 to-purple-700",
+            room: currentRoom
+        };
+        await db.ref(`profiles/${currentUser.uid}`).update(currentUser);
+        bootChatSession(false);
+    } catch (err) {
+        alert("خطأ في بيانات الدخول: " + err.message);
+    }
+}
+
+async function handleGoogleLogin() {
+    try {
+        const res = await AuthSecurityModule.signInWithGoogle();
+        const u = res.user;
+        const profSnap = await db.ref(`profiles/${u.uid}`).once("value");
+        const saved = profSnap.val() || {};
+        currentUser = {
+            uid: u.uid,
+            name: saved.name || u.displayName || "عضو جوجل",
+            rank: u.uid === APP_CONFIG.FOUNDER_UID ? "founder" : (saved.rank || "member"),
+            coins: saved.coins ?? 1000,
+            rubies: saved.rubies ?? 30,
+            xp: saved.xp ?? 100,
+            avatarUrl: saved.avatarUrl || u.photoURL || "",
+            bio: saved.bio || "مسجل عبر حساب Google ✨",
+            status: "online",
+            room: currentRoom
+        };
+        await db.ref(`profiles/${currentUser.uid}`).update(currentUser);
+        bootChatSession(true);
+    } catch (err) {
+        alert("تعذر الدخول بجوجل: " + err.message);
+    }
+}
+
+// تشغيل الجلسة وربط كافة المراقبين اللحظيين
+function bootChatSession(triggerBotWelcome) {
+    document.getElementById("login-screen").classList.add("hidden");
+
+    const presenceRef = db.ref(`online_users/${currentUser.uid}`);
+    presenceRef.set(currentUser);
+    presenceRef.onDisconnect().remove();
+
+    // مراقبة تحديثات البروفايل والرتبة والاشتراك الموقوت
+    db.ref(`profiles/${currentUser.uid}`).on("value", (snap) => {
+        if (!snap.exists()) return;
+        currentUser = { ...currentUser, ...snap.val() };
+        if (currentUser.vipExpiresAt && currentUser.vipExpiresAt <= Date.now()) {
+            db.ref(`profiles/${currentUser.uid}`).update({ rank: "member", vipExpiresAt: null });
+        }
+        updateHeaderUserUI();
+        db.ref(`online_users/${currentUser.uid}`).update(currentUser);
+    });
+
+    UpdaterEngine.init();
+    LevelsXpModule.startAutoEarnLoop();
+    PrivateChatModule.initInboxListener();
+    FriendsIgnoreModule.initFriendsListeners();
+    WelcomeBotsModule.syncSettingsFromDB();
+    loadCustomRoomsFromDB();
+    PrivateChatModule.initInboxListener();
+    FriendsIgnoreModule.initFriendsListeners();
+    WelcomeBotsModule.syncSettingsFromDB();
+    loadCustomRoomsFromDB();
+    listenOnlineUsers();
+    switchRoom("general", "الغرفة العامة الرئيسية 💬");
+    listenStoriesBar();
+    listenWallPosts();
+    listenGlobalBroadcast();
+
+    if (canUserDo(currentUser.rank, "all")) {
+        document.getElementById("acp-nav-btn").classList.remove("hidden");
+        AcpArchiveModule.autoPurgeSevenDaysLogs();
+    }
+
+    if (triggerBotWelcome) {
+        WelcomeBotsModule.triggerWelcomeSequence(currentRoom, currentUser.name);
+    }
+}
+
+function updateHeaderUserUI() {
+    const rankObj = getRankObj(currentUser.rank);
+    const lvlInfo = LevelsXpModule.getLevelInfo(currentUser.xp || 0);
+    document.getElementById("my-header-name").innerHTML = renderStyledUserName(currentUser);
+    document.getElementById("my-header-rank").innerHTML = `${rankObj.getBadgeHTML()} ${rankObj.label} • مستوى ${lvlInfo.level}`;
+    document.getElementById("header-coins").innerText = currentUser.coins ?? 0;
+    document.getElementById("header-rubies").innerText = currentUser.rubies ?? 0;
+}
+
+function renderStyledUserName(u) {
+    const safe = escapeHTML(u.name);
+    const rankObj = getRankObj(u.rank);
+    const color = u.customColor || rankObj.defaultColor;
+    const glow = u.customGlow ? `text-shadow: 0 0 10px ${color};` : "";
+    const font = u.customFont ? `font-family: '${u.customFont}', sans-serif;` : "";
+    let gradStyle = "";
+    if (u.equipped_gradient) {
+        const gItem = ShopInventoryModule.catalog.find(x => x.id === u.equipped_gradient);
+        if (gItem) gradStyle = gItem.css;
+    }
+    let badgeHtml = "";
+    if (u.equipped_badge) {
+        const bItem = ShopInventoryModule.catalog.find(x => x.id === u.equipped_badge);
+        if (bItem) badgeHtml = ` <span title="${bItem.name}">${bItem.icon}</span>`;
+    }
+    return `<span class="font-bold" style="color:${color}; ${glow} ${font} ${gradStyle}">${safe}</span>${badgeHtml}`;
+}
+
+// الغرف والرسائل
+function renderRoomsSidebar() {
+    const box = document.getElementById("rooms-list-container");
+    if (!box) return;
+    box.innerHTML = RoomsChatModule.defaultRooms.map(r => `
+        <button onclick="switchRoom('${r.id}', '${r.name}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-800 text-xs text-slate-200 transition">
+            <span class="truncate">${r.name}</span>
+            <span id="room-count-${r.id}" class="bg-slate-800 text-blue-400 px-1.5 py-0.5 rounded text-[10px] font-bold">0</span>
+        </button>
+    `).join("");
+}
+
+function switchRoom(roomId, roomName) {
+    const roomMeta = RoomsChatModule.defaultRooms.find(r => r.id === roomId);
+    if (roomMeta && getRankObj(currentUser.rank).level < roomMeta.minLevel) {
+        return alert("هذه الغرفة مخصصة للإدارة والمشرفين فقط!");
+    }
+    currentRoom = roomId;
+    document.getElementById("active-room-title").innerText = roomName;
+    db.ref(`online_users/${currentUser.uid}/room`).set(roomId);
+    switchCenterView("chat");
+    listenRoomMessages(roomId);
+    listenRoomMics(roomId);
+    listenRoomEnvelopes(roomId);
+}
+
+function listenRoomMessages(roomId) {
+    const box = document.getElementById("messages-container");
+    box.innerHTML = `<div class="text-center py-1"><button onclick="RoomsChatModule.loadOlderMessages('${roomId}')" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-full text-[11px] border border-slate-700">⬆️ تحميل رسائل أقدم</button></div>`;
+    RoomsChatModule.oldestLoadedTimestamp = null;
+    db.ref(`rooms/${roomId}/messages`).off();
+    db.ref(`rooms/${roomId}/messages`).limitToLast(50).on("child_added", (snap) => {
+        const m = snap.val();
+        if (m && m.timestamp && (!RoomsChatModule.oldestLoadedTimestamp || m.timestamp < RoomsChatModule.oldestLoadedTimestamp)) {
+            RoomsChatModule.oldestLoadedTimestamp = m.timestamp;
+        }
+        const msg = snap.val();
+        if (currentUser.ignoredUsers && currentUser.ignoredUsers[msg.uid]) return;
+        if (msg.isWhisper && msg.uid !== currentUser.uid && msg.whisperToUid !== currentUser.uid) return;
+        if (msg.isWhisper && msg.whisperToUid === currentUser.uid) VoiceMicsModule.playTone("pm");
+        appendChatMessage(snap.key, msg);
+    });
+    db.ref(`rooms/${roomId}/messages`).on("child_removed", (snap) => {
+        const el = document.getElementById(`msg-${snap.key}`);
+        if (el) el.remove();
+    });
+}
+
+function appendChatMessage(key, msg, prepend = false) {
+    const box = document.getElementById("messages-container");
+    const rankObj = getRankObj(msg.rank);
+    const canDel = getRankObj(currentUser.rank).level >= 6;
+    const ytId = MediaEphemeralModule.extractYouTubeId(msg.text || "");
+
+    let quoteHTML = "";
+    if (msg.replyTo) {
+        quoteHTML = `<div class="mt-1 mb-1 px-2.5 py-1 rounded-lg bg-slate-800/80 border-r-2 border-blue-400 text-[11px] text-slate-300">↩️ <b>${escapeHTML(msg.replyTo.name)}:</b> ${escapeHTML(msg.replyTo.text)}</div>`;
+    }
+
+    let bodyHTML = "";
+    if (msg.mediaType === "ephemeral_image") {
+        bodyHTML = `<button onclick="openEphemeralImage('${key}', this)" data-img="${msg.imageData}" class="mt-1 bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-eye"></i> صورة مؤقتة (تُعرض لمرة واحدة)</button>`;
+    } else if (msg.mediaType === "voice_note") {
+        bodyHTML = `<div class="mt-1.5"><audio controls src="${msg.audioData}" class="h-8 max-w-[230px] rounded-lg"></audio></div>`;
+    } else if (msg.mediaType === "sticker") {
+        bodyHTML = `<div class="mt-1 inline-block bg-slate-800/60 border border-slate-700 rounded-2xl px-4 py-2 text-center"><div class="text-3xl">${msg.stickerEmoji}</div><div class="text-[10px] text-amber-300 mt-1">${escapeHTML(msg.text)}</div></div>`;
+    } else {
+        const formatted = RoomsChatModule.formatMessageHTML(msg.text || "");
+        const fWeight = msg.isBold ? "font-weight:900;" : "";
+        const fStyle = msg.isItalic ? "font-style:italic;" : "";
+        const fFamily = msg.fontFamily ? `font-family:'${msg.fontFamily}',sans-serif;` : "";
+        const bgBox = msg.msgBg && msg.msgBg !== "transparent" ? `background:${msg.msgBg}; padding:4px 10px; border-radius:10px; display:inline-block;` : "";
+        bodyHTML = `${quoteHTML}<p class="mt-1 break-words leading-relaxed" style="color:${msg.textColor || '#e2e8f0'}; ${fWeight} ${fStyle} ${fFamily} ${bgBox}">${formatted}</p>`;
+        if (ytId) bodyHTML += MediaEphemeralModule.renderYouTubeEmbed(ytId);
+    }
+
+    const div = document.createElement("div");
+    div.id = `msg-${key}`;
+    div.className = `flex items-start gap-2.5 p-2.5 rounded-2xl border ${msg.isWhisper ? "bg-purple-950/40 border-purple-500/40" : "bg-slate-900/70 border-slate-800/70"}`;
+    div.innerHTML = `
+        <div onclick="openProfileModal('${msg.uid}')" class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 cursor-pointer overflow-hidden">
+            ${msg.avatarUrl ? `<img src="${escapeHTML(msg.avatarUrl)}" class="w-full h-full object-cover">` : rankObj.getBadgeHTML()}
+        </div>
+        <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 truncate">
+                    ${rankObj.getBadgeHTML()}
+                    <span onclick="openProfileModal('${msg.uid}')" class="text-xs cursor-pointer hover:underline">${renderStyledUserName(msg)}</span>
+                    ${msg.isWhisper ? `<span class="text-[10px] bg-purple-600 text-white px-1.5 rounded">همس خاص لـ ${escapeHTML(msg.whisperToName)}</span>` : ""}
+                </div>
+                <div class="flex items-center gap-2 text-slate-500 text-xs">
+                    <button onclick="RoomsChatModule.setReplyTo('${escapeHTML(msg.name)}', '${escapeHTML(msg.text || "وسائط")}')" title="رد مقتبس"><i class="fa-solid fa-reply hover:text-blue-400"></i></button>
+                    <button onclick="RoomsChatModule.setWhisperTo('${msg.uid}', '${escapeHTML(msg.name)}')" title="همس خاص في الغرفة"><i class="fa-solid fa-user-secret hover:text-purple-400"></i></button>
+                    <button onclick="mentionUser('${escapeHTML(msg.name)}')" title="منشن"><i class="fa-solid fa-at"></i></button>
+                    <button onclick="WhisperReportsModule.submitReport('${msg.uid}', '${escapeHTML(msg.name)}', 'تبليغ سريع', '${escapeHTML(msg.text || "")}').then(()=>alert('تم إرسال البلاغ للإدارة'))" title="تبليغ"><i class="fa-solid fa-flag hover:text-amber-400"></i></button>
+                    ${canDel ? `<button onclick="db.ref('rooms/${currentRoom}/messages/${key}').remove()" title="حذف"><i class="fa-solid fa-trash hover:text-rose-500"></i></button>` : ""}
+                </div>
+            </div>
+            ${bodyHTML}
+        </div>
+    `;
+    if (prepend && box.children.length > 1) { box.insertBefore(div, box.children[1]); } else { box.appendChild(div); box.scrollTop = box.scrollHeight; }
+}
+
+function sendChatMessage(e) {
+    e.preventDefault();
+    const input = document.getElementById("chat-msg-input");
+    const rawText = input.value.trim();
+    if (!rawText) return;
+    if (!RoomsChatModule.canSendNow()) return alert("يرجى الانتظار ثانيتين بين كل رسالة وأخرى.");
+
+    const cleanText = AcpArchiveModule.filterBadWords(rawText);
+    const payload = {
+        uid: currentUser.uid,
+        name: currentUser.name,
+        rank: currentUser.rank,
+        avatarUrl: currentUser.avatarUrl || "",
+        customColor: currentUser.customColor || "",
+        customGlow: currentUser.customGlow || false,
+        textColor: document.getElementById("msg-color-picker").value,
+        isBold: RoomsChatModule.textFormat.bold,
+        isItalic: RoomsChatModule.textFormat.italic,
+        fontFamily: RoomsChatModule.textFormat.font,
+        msgBg: RoomsChatModule.textFormat.bg,
+        replyTo: RoomsChatModule.activeReply || null,
+        isWhisper: !!RoomsChatModule.activeWhisperTarget,
+        whisperToUid: RoomsChatModule.activeWhisperTarget?.uid || null,
+        whisperToName: RoomsChatModule.activeWhisperTarget?.name || null,
+        text: cleanText,
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+    };
+    RoomsChatModule.clearComposerContext();
+    db.ref(`rooms/${currentRoom}/messages`).push(payload);
+    AcpArchiveModule.logConversation("public", currentUser.uid, currentUser.name, currentRoom, cleanText);
+    LevelsXpModule.awardChatActivity();
+    WelcomeBotsModule.handleMentionReply(currentRoom, "", currentUser.name, cleanText);
+    input.value = "";
+}
+
+function openEphemeralImage(msgKey, btn) {
+    const imgSrc = btn.getAttribute("data-img");
+    const modal = document.getElementById("ephemeral-viewer-modal");
+    document.getElementById("ephemeral-img-tag").src = imgSrc;
+    modal.classList.remove("hidden");
+    btn.outerHTML = `<span class="text-[11px] text-slate-500 italic">تمت مشاهدة الصورة المؤقتة وانتهت صلاحيتها</span>`;
+}
+
+async function handleImageUploadInput(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const b64 = await MediaEphemeralModule.compressImageToBase64(file);
+    MediaEphemeralModule.sendEphemeralImage(currentRoom, b64);
+    input.value = "";
+}
+
+// المايكات الصوتية
+function listenRoomMics(roomId) {
+    db.ref(`rooms/${roomId}/mics`).off();
+    db.ref(`rooms/${roomId}/mics`).on("value", (snap) => {
+        const mics = snap.val() || {};
+        const bar = document.getElementById("voice-mics-bar");
+        const isStaff = getRankObj(currentUser.rank).level >= 7;
+        bar.innerHTML = "";
+        for (let i = 1; i <= VoiceMicsModule.maxMics; i++) {
+            const occupant = mics[i];
+            if (occupant) {
+                const isMe = occupant.uid === currentUser.uid;
+                if (isMe && occupant.muted && VoiceMicsModule.localStream) {
+                    VoiceMicsModule.localStream.getAudioTracks().forEach(t => t.enabled = false);
+                }
+                if (!isMe) VoiceMicsModule.connectAsListener(roomId, occupant.uid);
+                bar.innerHTML += `
+                    <div class="flex items-center gap-1.5 ${occupant.muted ? 'bg-amber-500/15 border-amber-500/40' : 'bg-emerald-500/15 border-emerald-500/40'} border px-2.5 py-1 rounded-full text-xs">
+                        <span class="w-2 h-2 rounded-full ${occupant.muted ? 'bg-amber-400' : 'bg-emerald-400 animate-ping'}"></span>
+                        <span onclick="openProfileModal('${occupant.uid}')" class="font-bold text-emerald-300 truncate max-w-[75px] cursor-pointer">${escapeHTML(occupant.name)}</span>
+                        ${isMe ? `<button onclick="VoiceMicsModule.toggleSelfMicMute('${roomId}', ${i})" title="كتم/فتح المايك" class="text-amber-300 text-[10px]"><i class="fa-solid ${occupant.muted ? 'fa-microphone-slash' : 'fa-microphone'}"></i></button>
+                                  <button onclick="VoiceMicsModule.leaveMic('${roomId}', ${i})" title="نزول من المايك" class="text-rose-400 text-[10px]"><i class="fa-solid fa-phone-slash"></i></button>` : ""}
+                        ${!isMe && isStaff ? `<button onclick="VoiceMicsModule.adminForceMuteMic('${roomId}', ${i}, ${!!occupant.muted})" title="كتم إداري" class="text-amber-400 text-[10px]"><i class="fa-solid fa-volume-xmark"></i></button>
+                                             <button onclick="VoiceMicsModule.adminKickFromMic('${roomId}', ${i})" title="إنزال من المايك" class="text-rose-500 text-[10px]"><i class="fa-solid fa-xmark"></i></button>` : ""}
+                    </div>`;
+            } else {
+                bar.innerHTML += `
+                    <button onclick="VoiceMicsModule.takeMic('${roomId}', ${i})" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-full text-[11px] text-slate-300 transition">
+                        <i class="fa-solid fa-microphone text-blue-400"></i> مايك ${i}
+                    </button>`;
+            }
+        }
+    });
+}
+
+// الظروف الحمراء
+function listenRoomEnvelopes(roomId) {
+    const bar = document.getElementById("envelopes-bar");
+    db.ref(`rooms/${roomId}/envelopes`).off();
+    db.ref(`rooms/${roomId}/envelopes`).limitToLast(2).on("value", (snap) => {
+        bar.innerHTML = "";
+        snap.forEach(c => {
+            const env = c.val();
+            if (env.remainingClaims > 0) {
+                bar.innerHTML += `<button onclick="claimEnvelope('${roomId}', '${c.key}')" class="bg-gradient-to-r from-red-600 to-amber-600 text-white px-3 py-1 rounded-full text-xs font-black animate-bounce shadow-lg">🧧 ظرف أحمر من ${escapeHTML(env.creatorName)} (اضغط للسحب!)</button>`;
+            }
+        });
+    });
+}
+
+async function claimEnvelope(roomId, envKey) {
+    const envRef = db.ref(`rooms/${roomId}/envelopes/${envKey}`);
+    const snap = await envRef.once("value");
+    const env = snap.val();
+    if (!env || env.remainingClaims <= 0 || (env.claimedBy && env.claimedBy[currentUser.uid])) {
+        return alert("تم سحب هذا الظرف بالكامل أو قمت بسحبه مسبقاً!");
+    }
+    const share = Math.max(10, Math.floor(env.remainingCoins / env.remainingClaims));
+    await envRef.update({
+        remainingCoins: env.remainingCoins - share,
+        remainingClaims: env.remainingClaims - 1,
+        [`claimedBy/${currentUser.uid}`]: share
+    });
+    await db.ref(`profiles/${currentUser.uid}/coins`).set(firebase.database.ServerValue.increment(share));
+    alert(`مبروك! سحبت ${share} عملة ذهبية من الظرف الأحمر 🧧`);
+}
+
+// المتواجدون + البوتات الـ 10
+function listenOnlineUsers() {
+    db.ref("online_users").on("value", (snap) => {
+        const realUsers = Object.values(snap.val() || {});
+        const botUsers = WelcomeBotsModule.bots.map(b => ({
+            uid: b.uid, name: b.name, rank: "smart_admin", avatarUrl: b.avatar,
+            age: b.age, bio: b.bio, status: "online", room: "general", coins: 9999, rubies: 999
+        }));
+        allOnlineUsers = [...realUsers, ...botUsers].sort((a, b) => getRankObj(b.rank).level - getRankObj(a.rank).level);
+        document.getElementById("total-online-badge").innerText = allOnlineUsers.length;
+        renderOnlineUsersList();
+
+        // تحديث عدادات الغرف
+        RoomsChatModule.defaultRooms.forEach(r => {
+            const cnt = allOnlineUsers.filter(u => u.room === r.id).length;
+            const el = document.getElementById(`room-count-${r.id}`);
+            if (el) el.innerText = cnt;
+        });
+    });
+}
+
+function renderOnlineUsersList() {
+    const box = document.getElementById("online-users-list");
+    const q = (document.getElementById("search-users-input")?.value || "").toLowerCase();
+    box.innerHTML = allOnlineUsers
+        .filter(u => u.name.toLowerCase().includes(q))
+        .map(u => {
+            const rObj = getRankObj(u.rank);
+            return `
+            <div onclick="openProfileModal('${u.uid}')" class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-800 cursor-pointer transition">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
+                        ${u.avatarUrl ? `<img src="${escapeHTML(u.avatarUrl)}" onerror="this.outerHTML='👩🏻'" class="w-full h-full object-cover">` : rObj.getBadgeHTML()}
+                    </div>
+                    <div class="truncate">
+                        <div class="text-xs truncate">${rObj.getBadgeHTML()} ${renderStyledUserName(u)}</div>
+                        <div class="text-[10px] text-slate-400 truncate">${escapeHTML(u.mood || rObj.label)}</div>
+                    </div>
+                </div>
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            </div>`;
+        }).join("");
+}
+
+// البروفايل الكامل مع الإعدادات الـ 6 والألبوم وموسيقى MP3 وتقييم النجوم
+async function openProfileModal(targetUid) {
+    let u = WelcomeBotsModule.bots.find(b => b.uid === targetUid);
+    if (u) {
+        u = { ...u, rank: "smart_admin", avatarUrl: u.avatar, coins: 9999, rubies: 999 };
+    } else {
+        const snap = await db.ref(`profiles/${targetUid}`).once("value");
+        u = snap.val();
+    }
+    if (!u) return;
+    viewedProfileUser = u;
+    const rObj = getRankObj(u.rank);
+    const lvlInfo = LevelsXpModule.getLevelInfo(u.xp || 0);
+    const rating = ProfileSystemModule.calculateAverageRating(u.ratings);
+    const isMe = u.uid === currentUser.uid;
+
+    ProfileSystemModule.switchProfileTab("about");
+    document.getElementById("prof-cover-banner").className = `h-24 bg-gradient-to-r ${u.coverClass || "from-blue-600 via-indigo-600 to-purple-600"} relative p-3 flex justify-end items-start`;
+    document.getElementById("prof-avatar-box").innerHTML = u.avatarUrl ? `<img src="${escapeHTML(u.avatarUrl)}" class="w-full h-full object-cover">` : rObj.getBadgeHTML();
+
+    document.getElementById("prof-modal-name").innerHTML = `${rObj.getBadgeHTML()} ${renderStyledUserName(u)}`;
+    document.getElementById("prof-modal-rank").innerText = `${rObj.label} • المستوى ${lvlInfo.level}`;
+    document.getElementById("prof-modal-bio").innerText = u.bio || "لا توجد نبذة.";
+    document.getElementById("prof-modal-rating").innerText = `${rating.avg} ⭐ (${rating.count})`;
+    document.getElementById("prof-xp-bar").style.width = `${lvlInfo.progressPercent}%`;
+
+    // أزرار تقييم النجوم للزوار
+    const starBox = document.getElementById("prof-star-buttons");
+    starBox.innerHTML = isMe ? "" : [1, 2, 3, 4, 5].map(s => `<button onclick="ProfileSystemModule.rateUserProfile('${u.uid}', ${s})" class="text-amber-400 hover:scale-125">★</button>`).join("");
+
+    // مشغل موسيقى البروفايل MP3
+    const mp3Box = document.getElementById("prof-mp3-box");
+    const mp3Player = document.getElementById("prof-mp3-player");
+    if (u.profileMp3) {
+        mp3Box.classList.remove("hidden");
+        mp3Player.src = u.profileMp3;
+    } else {
+        mp3Box.classList.add("hidden");
+        mp3Player.pause();
+    }
+
+    // تعبئة ألبوم الصور
+    document.getElementById("prof-album-upload-bar").classList.toggle("hidden", !isMe);
+    const albumGrid = document.getElementById("prof-album-grid");
+    const albumEntries = u.album ? Object.entries(u.album) : [];
+    albumGrid.innerHTML = albumEntries.length ? albumEntries.map(([pKey, p]) => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
+            <img src="${p.url}" class="w-full h-28 object-cover">
+            <div class="p-2 flex items-center justify-between text-[11px]">
+                <span class="truncate text-slate-300">${escapeHTML(p.caption || "صورة")}</span>
+                <button onclick="ProfileSystemModule.likeAlbumPhoto('${u.uid}', '${pKey}')" class="text-rose-400 font-bold">❤️ ${p.likes || 0}</button>
+            </div>
+        </div>
+    `).join("") : `<div class="col-span-2 text-center text-xs text-slate-500 py-6">ألبوم الصور فارغ.</div>`;
+
+    const timerEl = document.getElementById("prof-vip-timer");
+    if (u.vipExpiresAt && u.vipExpiresAt > Date.now()) {
+        timerEl.classList.remove("hidden");
+        timerEl.innerText = "⏳ " + VipTimerModule.formatCountdown(u.vipExpiresAt);
+    } else {
+        timerEl.classList.add("hidden");
+    }
+
+    // إظهار تبويب الإعدادات الـ 6 لصاحب البروفايل
+    const settingsBtn = document.getElementById("prof-btn-settings");
+    settingsBtn.classList.toggle("hidden", !isMe);
+    if (isMe) {
+        document.getElementById("set-prof-name").value = u.name || "";
+        document.getElementById("set-prof-mood").value = u.mood || "";
+        document.getElementById("set-prof-bio").value = u.bio || "";
+        document.getElementById("set-prof-status").value = u.status || "online";
+        document.getElementById("set-prof-pm").value = u.pmPrivacy || "all";
+        document.getElementById("set-prof-mp3").value = u.profileMp3 || "";
+        document.getElementById("set-prof-cover").value = u.coverClass || "from-blue-600 via-indigo-600 to-purple-600";
+    }
+
+    document.getElementById("prof-other-controls").classList.toggle("hidden", isMe);
+
+    const canAdmin = !isMe && getRankObj(currentUser.rank).level >= 7 && getRankObj(currentUser.rank).level > rObj.level;
+    document.getElementById("prof-admin-controls").classList.toggle("hidden", !canAdmin);
+    if (canAdmin) {
+        const sel = document.getElementById("acp-rank-dropdown");
+        sel.innerHTML = Object.values(RANKS)
+            .filter(r => r.level < getRankObj(currentUser.rank).level)
+            .sort((a, b) => b.level - a.level)
+            .map(r => `<option value="${r.key}" ${u.rank === r.key ? "selected" : ""}>${r.label}</option>`).join("");
+    }
+
+    const giftsBox = document.getElementById("prof-received-gifts");
+    if (giftsBox) {
+        const gList = u.received_gifts ? Object.values(u.received_gifts) : [];
+        giftsBox.innerHTML = gList.length
+            ? gList.map(g => `<span title="من ${escapeHTML(g.fromName)}" class="bg-slate-800 border border-slate-700 px-2 py-1 rounded-lg text-xs">${g.icon} ${escapeHTML(g.name)}</span>`).join("")
+            : `<span class="text-[11px] text-slate-500">لا توجد هدايا مستلمة بعد.</span>`;
+    }
+    const sendGiftsBar = document.getElementById("prof-send-gifts-bar");
+    if (sendGiftsBar) {
+        sendGiftsBar.classList.toggle("hidden", isMe);
+        if (!isMe) {
+            sendGiftsBar.innerHTML = ShopInventoryModule.giftsCatalog.map(g =>
+                `<button onclick="ShopInventoryModule.sendGiftToUser('${u.uid}', '${escapeHTML(u.name)}', '${g.id}').then(()=>alert('تم إرسال الهدية!')).catch(e=>alert(e.message))" class="bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300 px-2 py-1 rounded-lg text-[11px] font-bold">${g.icon} ${g.price}</button>`
+            ).join("");
+        }
+    }
+
+    document.getElementById("profile-modal").classList.remove("hidden");
+}
+
+async function applyColorFromProfile() {
+    const hex = document.getElementById("prof-ruby-color").value;
+    const glow = document.getElementById("prof-ruby-glow").checked;
+    const font = document.getElementById("prof-ruby-font").value;
+    try {
+        await RubyPaletteModule.applyCustomNameStyle(hex, glow, font);
+        alert("تم تطبيق اللون والخط بنجاح!");
+    } catch (e) {
+        alert(e.message);
+    }
+}
+
+async function adminGrant30DaysVip() {
+    if (!viewedProfileUser) return;
+    await VipTimerModule.grantTimedVip(viewedProfileUser.uid, viewedProfileUser.name, "vip_royal", 30);
+    alert(`تم إهداء ${viewedProfileUser.name} باقة VIP ملكي لمدة 30 يوماً!`);
+}
+
+async function adminSetRank() {
+    if (!viewedProfileUser) return;
+    const newRank = document.getElementById("acp-rank-dropdown").value;
+    await db.ref(`profiles/${viewedProfileUser.uid}/rank`).set(newRank);
+    alert("تم تحديث رتبة العضو بنجاح!");
+}
+
+// الخاص المتكامل مع صندوق الوارد والعداد ومؤشر الكتابة
+function startPrivateWithViewed() {
+    if (!viewedProfileUser) return;
+    const check = PrivateChatModule.canReceivePM(viewedProfileUser, currentUser.uid);
+    if (!check.allowed) return alert(check.reason);
+
+    activePrivateUser = viewedProfileUser;
+    document.getElementById("profile-modal").classList.add("hidden");
+    document.getElementById("pm-target-title").innerText = activePrivateUser.name;
+    document.getElementById("pm-messages-box").innerHTML = "";
+    document.getElementById("pm-floating-box").classList.remove("hidden");
+    PrivateChatModule.markChatAsRead(activePrivateUser.uid);
+
+    const chatId = PrivateChatModule.getChatId(currentUser.uid, activePrivateUser.uid);
+    db.ref(`private_chats/${chatId}`).off();
+    db.ref(`private_chats/${chatId}`).limitToLast(30).on("child_added", (snap) => {
+        const m = snap.val();
+        const box = document.getElementById("pm-messages-box");
+        box.innerHTML += `<div class="p-2 rounded-xl bg-slate-800 text-xs"><b>${escapeHTML(m.senderName)}:</b> ${escapeHTML(m.text)}</div>`;
+        box.scrollTop = box.scrollHeight;
+        if (m.senderUid !== currentUser.uid) {
+            VoiceMicsModule.playTone("pm");
+            PrivateChatModule.markChatAsRead(activePrivateUser.uid);
+        }
+    });
+
+    db.ref(`pm_typing/${chatId}/${activePrivateUser.uid}`).off();
+    db.ref(`pm_typing/${chatId}/${activePrivateUser.uid}`).on("value", (snap) => {
+        document.getElementById("pm-typing-indicator")?.classList.toggle("hidden", !snap.exists());
+    });
+}
+
+function sendPmMessage(e) {
+    e.preventDefault();
+    const inp = document.getElementById("pm-text-input");
+    const txt = inp.value.trim();
+    if (!txt || !activePrivateUser) return;
+    const chatId = PrivateChatModule.getChatId(currentUser.uid, activePrivateUser.uid);
+    db.ref(`private_chats/${chatId}`).push({
+        senderUid: currentUser.uid, senderName: currentUser.name, text: txt, timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+    // تحديث صندوق الوارد للطرفين وزيادة عداد غير المقروء للمستلم
+    db.ref(`pm_inbox/${activePrivateUser.uid}/${currentUser.uid}`).update({
+        partnerUid: currentUser.uid,
+        partnerName: currentUser.name,
+        lastMessage: txt,
+        unread: firebase.database.ServerValue.increment(1),
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+    db.ref(`pm_inbox/${currentUser.uid}/${activePrivateUser.uid}`).update({
+        partnerUid: activePrivateUser.uid,
+        partnerName: activePrivateUser.name,
+        lastMessage: "أنت: " + txt,
+        unread: 0,
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+    AcpArchiveModule.logConversation("private", currentUser.uid, currentUser.name, activePrivateUser.name, txt);
+    inp.value = "";
+}
+
+// القصص والحائط ولوحة التحكم
+function listenStoriesBar() {
+    db.ref("stories").limitToLast(15).on("value", (snap) => {
+        const bar = document.getElementById("stories-bar");
+        StoriesWallModule.allStoriesCache = {};
+        bar.innerHTML = `<button onclick="publishQuickStory()" class="shrink-0 bg-blue-600/20 border border-blue-500/40 text-blue-300 px-3 py-1 rounded-full text-[11px] font-bold">+ أضف قصة</button>`;
+        snap.forEach(c => {
+            const s = c.val();
+            if (s.expiresAt > Date.now()) {
+                StoriesWallModule.allStoriesCache[c.key] = s;
+                bar.innerHTML += `<button onclick="StoriesWallModule.openStoryViewer('${c.key}')" class="shrink-0 bg-gradient-to-r from-pink-600/30 to-purple-600/30 border border-pink-500/40 px-3 py-1 rounded-full text-[11px] text-white">⭕ ${escapeHTML(s.name)}</button>`;
+            }
+        });
+    });
+}
+
+function publishQuickStory() {
+    const txt = prompt("اكتب نص قصتك (تختفي تلقائياً بعد 24 ساعة):");
+    if (txt && txt.trim()) StoriesWallModule.publishStoryWithMedia(txt.trim());
+}
+
+function listenWallPosts() {
+    db.ref("wall_posts").limitToLast(20).on("value", (snap) => {
+        const box = document.getElementById("wall-feed-container");
+        if (!box) return;
+        box.innerHTML = "";
+        snap.forEach(c => {
+            const p = c.val();
+            const comments = p.comments ? Object.values(p.comments) : [];
+            const commentsHTML = comments.map(cm => `<div class="bg-slate-950 px-2.5 py-1 rounded-lg text-[11px] text-slate-300"><b>${escapeHTML(cm.name)}:</b> ${escapeHTML(cm.text)}</div>`).join("");
+            box.innerHTML = `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                    <div class="font-bold text-xs text-blue-400">${escapeHTML(p.name)}</div>
+                    <p class="text-sm text-slate-200">${escapeHTML(p.content)}</p>
+                    <div class="flex items-center gap-4 text-xs">
+                        <button onclick="db.ref('wall_posts/${c.key}/likes').set(firebase.database.ServerValue.increment(1))" class="text-rose-400 font-bold"><i class="fa-solid fa-heart"></i> ${p.likes || 0}</button>
+                        <span class="text-slate-400"><i class="fa-regular fa-comment"></i> ${comments.length} تعليق</span>
+                    </div>
+                    <div class="space-y-1">${commentsHTML}</div>
+                    <div class="flex gap-1.5 pt-1">
+                        <input type="text" id="wall-cmt-input-${c.key}" placeholder="اكتب تعليقاً..." class="flex-1 bg-slate-800 rounded-lg px-2.5 py-1 text-xs text-white">
+                        <button onclick="StoriesWallModule.addWallComment('${c.key}')" class="bg-blue-600 text-white px-3 py-1 rounded-lg text-xs font-bold">تعليق</button>
+                    </div>
+                </div>` + box.innerHTML;
+        });
+    });
+}
+
+function submitWallPost(e) {
+    e.preventDefault();
+    const txt = document.getElementById("wall-post-input").value.trim();
+    if (!txt) return;
+    db.ref("wall_posts").push({ uid: currentUser.uid, name: currentUser.name, content: txt, likes: 0, timestamp: firebase.database.ServerValue.TIMESTAMP });
+    document.getElementById("wall-post-input").value = "";
+}
+
+async function openAcpArchiveModal() {
+    const purged = await AcpArchiveModule.autoPurgeSevenDaysLogs();
+    const snap = await db.ref("admin_logs").limitToLast(50).once("value");
+    const list = document.getElementById("acp-logs-list");
+    list.innerHTML = `<div class="text-[11px] text-emerald-400 mb-2">تم التنظيف التلقائي للسجلات الأقدم من 7 أيام (حُذف: ${purged} سجل).</div>`;
+    snap.forEach(c => {
+        const l = c.val();
+        list.innerHTML = `<div class="p-2 bg-slate-800 rounded-lg text-xs mb-1.5"><span class="text-amber-400">[${l.type === "private" ? "خاص" : "عام"}]</span> <b>${escapeHTML(l.senderName)} ➔ ${escapeHTML(l.target)}:</b> ${escapeHTML(l.text)}</div>` + list.innerHTML;
+    });
+    AcpArchiveModule.refreshAcpStats();
+    document.getElementById("acp-modal").classList.remove("hidden");
+}
+
+function listenGlobalBroadcast() {
+    db.ref("system/broadcast").on("value", (snap) => {
+        const b = snap.val();
+        if (b && b.timestamp && Date.now() - b.timestamp < 15000) {
+            alert(`📢 تنبيه إداري من (${b.sender}):\n${b.text}`);
+        }
+    });
+}
+
+function switchCenterView(view) {
+    ["chat", "wall", "shop"].forEach(v => document.getElementById(`center-${v}`).classList.toggle("hidden", v !== view));
+    if (view === "shop") renderShopCatalog();
+}
+
+function renderShopCatalog() {
+    const box = document.getElementById("shop-items-grid");
+    box.innerHTML = ShopInventoryModule.catalog.map(item => `
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between">
+            <div class="font-bold text-sm text-white mb-1">${item.name}</div>
+            <div class="text-xs text-amber-400 mb-3">${item.price} عملة ذهبية</div>
+            <button onclick="ShopInventoryModule.buyItem('${item.id}').then(()=>alert('تم الشراء بنجاح!')).catch(e=>alert(e.message))" class="bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded-xl text-xs font-bold">شراء وتفعيل</button>
+        </div>
+    `).join("");
+}
+
+function mentionUser(name) {
+    const inp = document.getElementById("chat-msg-input");
+    inp.value += `@${name} `;
+    inp.focus();
+}
+
+function toggleRadioStream() {
+    const audio = document.getElementById("live-radio-audio");
+    if (audio.paused) { audio.src = VoiceMicsModule.radioStations[0].url; audio.play(); }
+    else { audio.pause(); }
+}
+
+function escapeHTML(str) {
+    return String(str || "").replace(/[&<>'"]/g, t => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[t]));
+}
+
+function logoutSession() {
+    if (currentUser) db.ref(`online_users/${currentUser.uid}`).remove();
+    AuthSecurityModule.clearLocalSession(); auth.signOut().then(() => location.reload());
+}
+
+
+async function loadSecurityQuestionUI() {
+    const email = document.getElementById("rec-email").value.trim();
+    if (!email) return alert("يرجى إدخال البريد الإلكتروني أولاً.");
+    try {
+        const data = await AuthSecurityModule.fetchSecurityQuestionByEmail(email);
+        document.getElementById("rec-question-text").innerText = data.question;
+        document.getElementById("rec-question-box").classList.remove("hidden");
+    } catch (e) {
+        alert(e.message);
+    }
+}
+
+async function submitSecurityRecoveryUI() {
+    const email = document.getElementById("rec-email").value.trim();
+    const ans = document.getElementById("rec-answer-input").value.trim();
+    try {
+        await AuthSecurityModule.verifySecurityAnswerAndReset(email, ans);
+        alert("إجابة صحيحة! تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني بنجاح.");
+        switchAuthMode("login");
+    } catch (e) {
+        alert(e.message);
+    }
+}
+
+
+function renderShopCatalog() {
+    const box = document.getElementById("shop-items-grid");
+    const inv = currentUser.inventory || {};
+    box.innerHTML = `
+        <div class="col-span-full bg-gradient-to-r from-rose-950 to-slate-900 border border-rose-500/30 p-4 rounded-2xl flex items-center justify-between">
+            <div>
+                <div class="font-black text-sm text-rose-300">💎 تحويل الذهب إلى عملة الروبي</div>
+                <div class="text-xs text-slate-400">كل 1000 عملة ذهبية = 10 روبي لفتح بالتة الـ 16 مليون لون</div>
+            </div>
+            <button onclick="ShopInventoryModule.convertGoldToRuby(10).then(m=>alert(m)).catch(e=>alert(e.message))" class="bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">استبدال 10 روبي</button>
+        </div>
+    ` + ShopInventoryModule.catalog.map(item => {
+        const owned = !!inv[item.id];
+        const equipped = currentUser[`equipped_${item.type}`] === item.id;
+        return `
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between">
+            <div>
+                <div class="font-bold text-sm text-white mb-1">${item.name}</div>
+                <div class="text-xs text-amber-400 mb-3">${owned ? "مملوك في خزانتك ✔" : item.price + " عملة ذهبية"}</div>
+            </div>
+            ${owned
+                ? `<button onclick="ShopInventoryModule.toggleEquipItem('${item.type}', '${item.id}').then(()=>renderShopCatalog())" class="${equipped ? 'bg-emerald-600' : 'bg-slate-700'} text-white py-1.5 rounded-xl text-xs font-bold">${equipped ? 'مُفعّل حالياً (إلغاء)' : 'ارتداء / تفعيل'}</button>`
+                : `<button onclick="ShopInventoryModule.buyItem('${item.id}').then(m=>{alert(m); renderShopCatalog();}).catch(e=>alert(e.message))" class="bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded-xl text-xs font-bold">شراء الآن</button>`
+            }
+        </div>`;
+    }).join("");
+}
+
+async function openLeaderboardModal() {
+    const snap = await db.ref("profiles").orderByChild("xp").limitToLast(15).once("value");
+    const arr = [];
+    snap.forEach(c => arr.push(c.val()));
+    arr.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+
+    const list = document.getElementById("leaderboard-list");
+    list.innerHTML = arr.map((u, idx) => {
+        const lvl = LevelsXpModule.getLevelInfo(u.xp || 0).level;
+        const rObj = getRankObj(u.rank);
+        return `
+        <div onclick="document.getElementById('leaderboard-modal').classList.add('hidden'); openProfileModal('${u.uid}')" class="flex items-center justify-between p-2.5 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer hover:border-amber-500/40">
+            <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 font-black text-xs flex items-center justify-center">#${idx + 1}</span>
+                <div>
+                    <div class="text-xs font-bold">${rObj.getBadgeHTML()} ${renderStyledUserName(u)}</div>
+                    <div class="text-[10px] text-slate-400">المستوى ${lvl} • ${u.xp || 0} XP</div>
+                </div>
+            </div>
+            <div class="text-xs font-bold text-amber-400">${u.coins || 0} 🪙</div>
+        </div>`;
+    }).join("");
+    document.getElementById("leaderboard-modal").classList.remove("hidden");
+}
+
+
+function insertEmojiToInput(em) {
+    const inp = document.getElementById("chat-msg-input");
+    inp.value += em;
+    inp.focus();
+}
+
+function sendStickerMessage(stickerEmoji, label) {
+    if (!RoomsChatModule.canSendNow()) return;
+    db.ref(`rooms/${currentRoom}/messages`).push({
+        uid: currentUser.uid,
+        name: currentUser.name,
+        rank: currentUser.rank,
+        avatarUrl: currentUser.avatarUrl || "",
+        mediaType: "sticker",
+        stickerEmoji: stickerEmoji,
+        text: label,
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+    RoomsChatModule.toggleEmojiDrawer();
+}
+
+
+function toggleAppTheme() {
+    const isLight = document.body.classList.toggle("light-theme");
+    localStorage.setItem("elite_theme_light", isLight ? "1" : "0");
+    const btn = document.getElementById("theme-toggle-btn");
+    if (btn) btn.innerHTML = isLight ? '<i class="fa-solid fa-moon text-indigo-500"></i>' : '<i class="fa-solid fa-sun"></i>';
+}
+
+function loadCustomRoomsFromDB() {
+    db.ref("system/custom_rooms").on("value", (snap) => {
+        snap.forEach(c => {
+            const r = c.val();
+            if (!RoomsChatModule.defaultRooms.some(x => x.id === r.id)) {
+                RoomsChatModule.defaultRooms.push(r);
+            }
+        });
+        renderRoomsSidebar();
+    });
+}

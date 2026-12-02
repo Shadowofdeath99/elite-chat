@@ -1,0 +1,194 @@
+// وحدة لوحة تحكم الإدارة الشاملة (Full ACP): الإحصائيات، الغرف، البوتات، الأعضاء، البلاغات، والأرشيف
+const AcpArchiveModule = {
+    badWords: ["شتيمة1", "رابط_مخالف"],
+
+    filterBadWords(text) {
+        let clean = text;
+        this.badWords.forEach(w => {
+            if (w && w.trim()) clean = clean.replace(new RegExp(w.trim(), "gi"), "***");
+        });
+        return clean;
+    },
+
+    logConversation(type, senderUid, senderName, target, text) {
+        db.ref("admin_logs").push({
+            type: type,
+            senderUid: senderUid,
+            senderName: senderName,
+            target: target,
+            text: text,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+    },
+
+    async autoPurgeSevenDaysLogs() {
+        const cutoff = Date.now() - APP_CONFIG.SEVEN_DAYS_MS;
+        const snap = await db.ref("admin_logs").orderByChild("timestamp").endAt(cutoff).once("value");
+        if (!snap.exists()) return 0;
+        const updates = {};
+        let deleted = 0;
+        snap.forEach(c => { updates[c.key] = null; deleted++; });
+        await db.ref("admin_logs").update(updates);
+        return deleted;
+    },
+
+    async clearRoomMessages(roomId) {
+        if (getRankObj(currentUser.rank).level < 8) return alert("هذه الصلاحية للمشرفين فأعلى.");
+        if (!confirm("هل أنت متأكد من مسح جميع رسائل هذه الغرفة؟")) return;
+        await db.ref(`rooms/${roomId}/messages`).remove();
+        db.ref(`rooms/${roomId}/messages`).push({
+            uid: "system",
+            name: "النظام 🛡️",
+            rank: "founder",
+            text: `تم تنظيف ومسح محادثات الغرفة بواسطة (${currentUser.name}).`,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+    },
+
+    async sendGlobalBroadcast(messageText) {
+        if (!messageText.trim()) return;
+        await db.ref("system/broadcast").set({
+            text: messageText.trim(),
+            sender: currentUser.name,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+        alert("تم إرسال التنبيه العام لجميع المتواجدين!");
+    },
+
+    async banUserDevice(targetUid, deviceFp, reason = "مخالفة القوانين") {
+        if (deviceFp) {
+            await db.ref(`banned_devices/${deviceFp}`).set({
+                uid: targetUid,
+                reason: reason,
+                bannedBy: currentUser.name,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+        }
+        await db.ref(`online_users/${targetUid}`).remove();
+        alert("تم حظر الجهاز وطرد العضو من الشات نهائياً!");
+    },
+
+    async rechargeUserBalance(targetUid, addCoins, addRubies) {
+        await db.ref(`profiles/${targetUid}`).update({
+            coins: firebase.database.ServerValue.increment(Number(addCoins) || 0),
+            rubies: firebase.database.ServerValue.increment(Number(addRubies) || 0)
+        });
+        alert("تم شحن الرصيد بنجاح!");
+    },
+
+    switchAcpTab(tabName) {
+        ["logs", "users", "rooms", "bots", "reports", "system"].forEach(t => {
+            const panel = document.getElementById(`acp-tab-${t}`);
+            const btn = document.getElementById(`acp-btn-${t}`);
+            if (panel) panel.classList.toggle("hidden", t !== tabName);
+            if (btn) btn.className = t === tabName
+                ? "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white"
+                : "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700";
+        });
+        if (tabName === "users") this.loadAcpUsersList();
+        if (tabName === "rooms") this.loadAcpRoomsManager();
+        if (tabName === "bots") this.loadAcpBotsManager();
+        if (tabName === "reports") this.loadAcpReportsList();
+        this.refreshAcpStats();
+    },
+
+    async refreshAcpStats() {
+        const profSnap = await db.ref("profiles").once("value");
+        const totalRegistered = profSnap.numChildren();
+        const onlineCount = allOnlineUsers.length;
+        const roomsCount = RoomsChatModule.defaultRooms.length;
+        const statsEl = document.getElementById("acp-live-stats");
+        if (statsEl) {
+            statsEl.innerText = `📊 إحصائيات حية: الأعضاء المسجلون (${totalRegistered}) | المتصلون الآن (${onlineCount}) | الغرف (${roomsCount})`;
+        }
+    },
+
+    async loadAcpUsersList() {
+        const box = document.getElementById("acp-users-table");
+        if (!box) return;
+        const snap = await db.ref("profiles").limitToLast(40).once("value");
+        box.innerHTML = "";
+        snap.forEach(c => {
+            const u = c.val();
+            const rObj = getRankObj(u.rank);
+            box.innerHTML += `
+                <div class="flex items-center justify-between p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs">
+                    <div>
+                        <div class="font-bold text-white">${rObj.getBadgeHTML()} ${escapeHTML(u.name)}</div>
+                        <div class="text-[10px] text-slate-400">ذهب: ${u.coins || 0} | روبي: ${u.rubies || 0}</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button onclick="AcpArchiveModule.rechargeUserBalance('${u.uid}', 5000, 100)" class="bg-amber-600/20 text-amber-400 px-2 py-1 rounded-lg font-bold">+شحن</button>
+                        <button onclick="openProfileModal('${u.uid}')" class="bg-blue-600/20 text-blue-400 px-2 py-1 rounded-lg font-bold">تعديل</button>
+                        <button onclick="AcpArchiveModule.banUserDevice('${u.uid}', '${u.deviceFp || ""}')" class="bg-rose-600/20 text-rose-400 px-2 py-1 rounded-lg font-bold">حظر</button>
+                    </div>
+                </div>`;
+        });
+    },
+
+    loadAcpRoomsManager() {
+        const box = document.getElementById("acp-rooms-list");
+        if (!box) return;
+        box.innerHTML = RoomsChatModule.defaultRooms.map(r => `
+            <div class="flex items-center justify-between p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs">
+                <div>
+                    <div class="font-bold text-white">${escapeHTML(r.name)}</div>
+                    <div class="text-[10px] text-slate-400">التصنيف: ${r.category} | أقل مستوى رتبة: ${r.minLevel}</div>
+                </div>
+                <button onclick="AcpArchiveModule.clearRoomMessages('${r.id}')" class="bg-amber-600/20 text-amber-400 px-2.5 py-1 rounded-lg font-bold">مسح الرسائل</button>
+            </div>
+        `).join("");
+    },
+
+    async createDynamicRoom() {
+        const name = document.getElementById("acp-new-room-name").value.trim();
+        const category = document.getElementById("acp-new-room-cat").value;
+        const minLevel = parseInt(document.getElementById("acp-new-room-lvl").value) || 1;
+        if (!name) return alert("يرجى كتابة اسم الغرفة.");
+        const id = "room_" + Date.now();
+        const newRoom = { id, name, category, minLevel };
+        await db.ref(`system/custom_rooms/${id}`).set(newRoom);
+        RoomsChatModule.defaultRooms.push(newRoom);
+        renderRoomsSidebar();
+        this.loadAcpRoomsManager();
+        document.getElementById("acp-new-room-name").value = "";
+        alert("تم إنشاء الغرفة الجديدة بنجاح!");
+    },
+
+    loadAcpBotsManager() {
+        document.getElementById("acp-bots-enabled").checked = WelcomeBotsModule.enabled;
+        document.getElementById("acp-bots-template").value = WelcomeBotsModule.customWelcomeTemplate;
+        const grid = document.getElementById("acp-bots-grid");
+        grid.innerHTML = WelcomeBotsModule.bots.map(b => `
+            <div class="p-2 bg-slate-900 border border-slate-800 rounded-xl flex items-center gap-2 text-xs">
+                <img src="${b.avatar}" class="w-7 h-7 rounded-full bg-slate-800">
+                <span class="font-bold text-pink-300 truncate">${b.name}</span>
+            </div>
+        `).join("");
+    },
+
+    async saveBotsConfig() {
+        const enabled = document.getElementById("acp-bots-enabled").checked;
+        const welcomeTemplate = document.getElementById("acp-bots-template").value.trim();
+        await db.ref("system/bots_config").set({ enabled, welcomeTemplate });
+        alert("تم حفظ إعدادات البوتات الذكية الـ 10 بنجاح!");
+    },
+
+    async loadAcpReportsList() {
+        const box = document.getElementById("acp-reports-table");
+        if (!box) return;
+        const snap = await db.ref("admin_reports").limitToLast(30).once("value");
+        box.innerHTML = snap.exists() ? "" : `<div class="text-xs text-slate-500 text-center py-6">لا توجد بلاغات حالياً.</div>`;
+        snap.forEach(c => {
+            const r = c.val();
+            box.innerHTML = `
+                <div class="p-2.5 bg-slate-900 border border-amber-500/30 rounded-xl text-xs flex justify-between items-center">
+                    <div>
+                        <div><b class="text-amber-400">${escapeHTML(r.reporterName)}</b> بلّغ عن <b class="text-rose-400">${escapeHTML(r.targetName)}</b></div>
+                        <div class="text-slate-400 text-[11px]">الرسالة: "${escapeHTML(r.snippet)}"</div>
+                    </div>
+                    <button onclick="db.ref('admin_reports/${c.key}').remove().then(()=>AcpArchiveModule.loadAcpReportsList())" class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">إغلاق</button>
+                </div>` + box.innerHTML;
+        });
+    }
+};

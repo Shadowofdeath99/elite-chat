@@ -1,0 +1,57 @@
+// وحدة القصص (Stories 24h) مع قائمة المشاهدين وحائط اليوميات والتعليقات
+const StoriesWallModule = {
+    TWENTY_FOUR_HOURS_MS: 24 * 60 * 60 * 1000,
+    allStoriesCache: {},
+
+    async publishStoryWithMedia(text, imageUrl = "") {
+        await db.ref("stories").push({
+            uid: currentUser.uid,
+            name: currentUser.name,
+            rank: currentUser.rank,
+            text: text,
+            imageUrl: imageUrl,
+            viewers: {},
+            expiresAt: Date.now() + this.TWENTY_FOUR_HOURS_MS,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+    },
+
+    openStoryViewer(storyKey) {
+        const s = this.allStoriesCache[storyKey];
+        if (!s) return;
+        db.ref(`stories/${storyKey}/viewers/${currentUser.uid}`).set(currentUser.name);
+
+        const viewersList = s.viewers ? Object.values(s.viewers) : [];
+        const modal = document.getElementById("story-viewer-modal");
+        document.getElementById("story-view-author").innerText = s.name;
+        document.getElementById("story-view-text").innerText = s.text || "";
+        const imgEl = document.getElementById("story-view-img");
+        if (s.imageUrl) {
+            imgEl.src = s.imageUrl;
+            imgEl.classList.remove("hidden");
+        } else {
+            imgEl.classList.add("hidden");
+        }
+        const viewersBox = document.getElementById("story-viewers-box");
+        if (s.uid === currentUser.uid || currentUser.uid === APP_CONFIG.FOUNDER_UID) {
+            viewersBox.classList.remove("hidden");
+            viewersBox.innerHTML = `👁️ المشاهدون (${viewersList.length}): <b>${viewersList.length ? escapeHTML(viewersList.join("، ")) : "لا يوجد بعد"}</b>`;
+        } else {
+            viewersBox.classList.add("hidden");
+        }
+        modal.classList.remove("hidden");
+    },
+
+    async addWallComment(postKey) {
+        const inp = document.getElementById(`wall-cmt-input-${postKey}`);
+        const txt = inp ? inp.value.trim() : "";
+        if (!txt) return;
+        await db.ref(`wall_posts/${postKey}/comments`).push({
+            uid: currentUser.uid,
+            name: currentUser.name,
+            text: txt,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+        inp.value = "";
+    }
+};
