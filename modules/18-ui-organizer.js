@@ -246,15 +246,14 @@ setTimeout(() => {
     }
 }, 900);
 
-
-  // === إصلاح جذري لشريط الإدخال: اللون اللبني/الأبيض + إزالة الفراغ + مسح النص بعد الإرسال ===
+// === إصلاح جذري لشريط الإدخال: اللون اللبني/الأبيض + إزالة الفراغ + مسح النص بعد الإرسال ===
+(function () {
   function fixChatInputBarAndClear() {
-    const input = document.getElementById("chat-msg-input") || document.querySelector("input[placeholder*="رسالتك"], textarea[placeholder*="رسالتك"]");
+    const input = document.getElementById("chat-msg-input") || document.querySelector("input[placeholder*='رسالتك'], textarea[placeholder*='رسالتك']");
     if (!input) return;
 
     const isDark = document.body.classList.contains("dark-theme");
 
-    // 1. تنسيق حقل الكتابة نفسه باللون الأبيض المريح للعين
     if (!isDark) {
       input.style.setProperty("background", "#ffffff", "important");
       input.style.setProperty("background-color", "#ffffff", "important");
@@ -264,7 +263,6 @@ setTimeout(() => {
       input.style.setProperty("box-shadow", "0 2px 6px rgba(59, 153, 216, 0.08)", "important");
     }
 
-    // 2. الصعود للحاوية الكاملة لشريط الكتابة وأدوات الخط
     let bar = input.parentElement;
     while (bar && bar.parentElement && bar.offsetHeight < 140 && bar.parentElement.tagName !== "BODY" && bar.parentElement.id !== "cc-main-grid" && bar.parentElement.id !== "center-chat") {
       if (bar.parentElement.offsetHeight > 220) break;
@@ -272,12 +270,10 @@ setTimeout(() => {
     }
 
     if (bar && !isDark) {
-      // تلوين الحاوية الرئيسية باللبني الفاتح وإزالة أي كلاسات داكنة
       const elementsToLighten = [bar, ...bar.querySelectorAll("div, form, section")];
       elementsToLighten.forEach((el) => {
         if (el === input || el.tagName === "BUTTON") return;
         const bg = window.getComputedStyle(el).backgroundColor;
-        // استبدال الخلفيات الداكنة باللبني الفاتح أو الشفاف
         if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
           const rgb = bg.match(/\d+/g);
           if (rgb && (Number(rgb[0]) + Number(rgb[1]) + Number(rgb[2])) < 350) {
@@ -291,7 +287,6 @@ setTimeout(() => {
       bar.style.setProperty("border-top", "1px solid #bae0f7", "important");
       bar.style.setProperty("color", "#1e3a5f", "important");
 
-      // تلوين النصوص والقوائم المنسدلة داخل الشريط
       bar.querySelectorAll("label, span, select").forEach((el) => {
         if (el.tagName === "SELECT") {
           el.style.setProperty("background-color", "#ffffff", "important");
@@ -304,7 +299,6 @@ setTimeout(() => {
       });
     }
 
-    // 3. إزالة الفراغ الأبيض أسفل الشريط (ضمّه فوق الشريط السفلي #cc-bottom-dock مباشرة)
     if (bar) {
       const style = window.getComputedStyle(bar);
       if (style.position === "fixed" || style.position === "absolute") {
@@ -313,7 +307,6 @@ setTimeout(() => {
       } else {
         bar.style.setProperty("margin-bottom", "0px", "important");
         bar.style.setProperty("padding-bottom", "8px", "important");
-        // إخفاء أي عنصر فارغ بعد شريط الإدخال
         let sibling = bar.nextElementSibling;
         while (sibling) {
           if (sibling.id !== "cc-bottom-dock" && !sibling.querySelector("input, button") && sibling.innerText.trim() === "") {
@@ -323,7 +316,6 @@ setTimeout(() => {
         }
       }
 
-      // ضبط ارتفاع حاوية الرسائل لتملأ المساحة بالكامل حتى شريط الكتابة
       const msgBox = document.getElementById("messages-container");
       if (msgBox) {
         const barRect = bar.getBoundingClientRect();
@@ -335,7 +327,6 @@ setTimeout(() => {
       }
     }
 
-    // 4. ضمان مسح محتوى الرسالة من بوكس الكتابة فور الإرسال
     if (!input.dataset.ccAutoClearAttached) {
       input.dataset.ccAutoClearAttached = "1";
       const clearInputSoon = () => {
@@ -348,15 +339,11 @@ setTimeout(() => {
       };
 
       input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-          clearInputSoon();
-        }
+        if (e.key === "Enter" && !e.shiftKey) clearInputSoon();
       });
 
       const form = input.closest("form");
-      if (form) {
-        form.addEventListener("submit", clearInputSoon);
-      }
+      if (form) form.addEventListener("submit", clearInputSoon);
 
       if (bar) {
         bar.querySelectorAll("button").forEach((btn) => {
@@ -370,3 +357,4 @@ setTimeout(() => {
 
   setInterval(fixChatInputBarAndClear, 600);
   window.addEventListener("resize", fixChatInputBarAndClear);
+})();
