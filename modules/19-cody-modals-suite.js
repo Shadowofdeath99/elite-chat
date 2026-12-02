@@ -272,3 +272,291 @@ const CodyModalsSuite = {
 };
 
 CodyModalsSuite.init();
+
+// === المرحلة الرابعة: الغرف، البنك والمحفظة، المتجر، الظرف الأحمر، مركز الألعاب، والإعدادات ===
+Object.assign(CodyModalsSuite, {
+    async openRoomsBrowser() {
+        const snap = await db.ref("rooms_meta").once("value");
+        const customRooms = snap.val() ? Object.entries(snap.val()).map(([id, r]) => ({ id, ...r })) : [];
+        const baseRooms = [
+            { id: "general", name: "🏠 الغرفة العامة", desc: "الدردشة الرئيسية للجميع" },
+            { id: "games", name: "🏆 غرفة المسابقات والتحديات", desc: "ألعاب وألغاز وجوائز ذهبية" },
+            { id: "vip", name: "👑 غرفة النخبة VIP", desc: "مجلس كبار الشخصيات" }
+        ];
+        const allRooms = [...baseRooms, ...customRooms];
+        const pinned = JSON.parse(localStorage.getItem("cc_pinned_rooms") || '["general"]');
+        allRooms.sort((a, b) => (pinned.includes(b.id) ? 1 : 0) - (pinned.includes(a.id) ? 1 : 0));
+
+        this.open("🏠 الغرف النشطة والمفضلة", `
+            <div style="display:grid;gap:10px;">
+                <div style="display:flex;gap:8px;">
+                    <input id="cc-new-room-name" placeholder="اسم غرفة جديدة..." style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;">
+                    <button onclick="CodyModalsSuite.createRoomQuick()" style="padding:9px 14px;border-radius:10px;border:none;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;">+ إنشاء</button>
+                </div>
+                <div style="display:grid;gap:8px;">
+                    ${allRooms.map(r => {
+                        const isPinned = pinned.includes(r.id);
+                        return `
+                            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--cc-border,#dce3ec);border-radius:12px;">
+                                <div onclick="CodyModalsSuite.joinRoom('${r.id}','${r.name}')" style="cursor:pointer;flex:1;">
+                                    <div style="font-weight:800;font-size:13px;">${r.name}</div>
+                                    <div style="font-size:11px;color:#64748b;">${r.desc || "غرفة دردشة نشطة"}</div>
+                                </div>
+                                <div style="display:flex;gap:6px;align-items:center;">
+                                    <button onclick="CodyModalsSuite.togglePinRoom('${r.id}')" title="تثبيت في المفضلة" style="background:transparent;border:none;font-size:18px;cursor:pointer;">${isPinned ? "⭐" : "☆"}</button>
+                                    <button onclick="CodyModalsSuite.joinRoom('${r.id}','${r.name}')" style="padding:6px 12px;border-radius:8px;border:none;background:#3b99d8;color:#fff;font-weight:700;font-size:12px;cursor:pointer;">دخول</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join("")}
+                </div>
+            </div>
+        `);
+    },
+
+    togglePinRoom(roomId) {
+        let pinned = JSON.parse(localStorage.getItem("cc_pinned_rooms") || '["general"]');
+        pinned = pinned.includes(roomId) ? pinned.filter(id => id !== roomId) : [...pinned, roomId];
+        localStorage.setItem("cc_pinned_rooms", JSON.stringify(pinned));
+        this.openRoomsBrowser();
+    },
+
+    async createRoomQuick() {
+        const name = document.getElementById("cc-new-room-name")?.value.trim();
+        if (!name) return alert("اكتب اسم الغرفة أولاً.");
+        const ref = db.ref("rooms_meta").push();
+        await ref.set({ name: "💬 " + name, desc: "غرفة أنشأها " + (currentUser?.name || "عضو"), createdAt: Date.now() });
+        this.openRoomsBrowser();
+    },
+
+    joinRoom(roomId, roomName) {
+        if (typeof switchRoom === "function") switchRoom(roomId);
+        else window.currentRoom = roomId;
+        const titleEl = document.getElementById("active-room-title");
+        if (titleEl) titleEl.textContent = roomName;
+        this.close();
+    },
+
+    openBankModal() {
+        const u = currentUser || { coins: 0, rubies: 0 };
+        this.open("🏦 البنك والمحفظة والمكافأة اليومية", `
+            <div style="display:grid;gap:12px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;">
+                    <div style="padding:14px;border-radius:14px;background:rgba(245,158,11,0.1);border:1px solid #f59e0b;">
+                        <div style="font-size:12px;color:#b45309;">رصيد الذهب</div>
+                        <div style="font-size:20px;font-weight:900;color:#d97706;">${u.coins || 0} 🪙</div>
+                    </div>
+                    <div style="padding:14px;border-radius:14px;background:rgba(59,153,216,0.1);border:1px solid #3b99d8;">
+                        <div style="font-size:12px;color:#1d4ed8;">رصيد الروبي</div>
+                        <div style="font-size:20px;font-weight:900;color:#2563eb;">${u.rubies || 0} 💎</div>
+                    </div>
+                </div>
+                <button onclick="CodyModalsSuite.claimDailyReward()" style="padding:11px;border-radius:12px;border:none;background:#22c55e;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">🎁 استلام المكافأة اليومية (+150 ذهب)</button>
+                <div style="padding:12px;border:1px solid var(--cc-border,#dce3ec);border-radius:12px;display:grid;gap:8px;">
+                    <div style="font-weight:800;font-size:13px;">💎 تصريف الروبي إلى ذهب (1 روبي = 100 ذهب)</div>
+                    <div style="display:flex;gap:8px;">
+                        <input id="cc-exchange-rubies" type="number" min="1" value="1" style="flex:1;padding:8px;border-radius:8px;border:1px solid #cbd5e1;text-align:center;">
+                        <button onclick="CodyModalsSuite.exchangeRubiesToCoins()" style="padding:8px 16px;border-radius:8px;border:none;background:#3b99d8;color:#fff;font-weight:700;cursor:pointer;">تحويل الآن</button>
+                    </div>
+                </div>
+            </div>
+        `);
+    },
+
+    async claimDailyReward() {
+        if (!currentUser) return;
+        const today = new Date().toDateString();
+        if (localStorage.getItem("cc_daily_" + currentUser.uid) === today) {
+            return alert("لقد استلمت مكافأتك اليومية بالفعل! عد غداً.");
+        }
+        const next = (currentUser.coins || 0) + 150;
+        await db.ref(`profiles/${currentUser.uid}`).update({ coins: next });
+        currentUser.coins = next;
+        localStorage.setItem("cc_daily_" + currentUser.uid, today);
+        alert("🎉 تم إضافة +150 ذهب إلى محفظتك!");
+        this.openBankModal();
+    },
+
+    async exchangeRubiesToCoins() {
+        const amt = Math.floor(Number(document.getElementById("cc-exchange-rubies")?.value));
+        if (!currentUser || isNaN(amt) || amt < 1 || (currentUser.rubies || 0) < amt) return alert("رصيد الروبي لا يكفي.");
+        const nextRubies = currentUser.rubies - amt;
+        const nextCoins = (currentUser.coins || 0) + (amt * 100);
+        await db.ref(`profiles/${currentUser.uid}`).update({ rubies: nextRubies, coins: nextCoins });
+        currentUser.rubies = nextRubies;
+        currentUser.coins = nextCoins;
+        alert(`✅ تم تحويل ${amt} روبي إلى ${amt * 100} ذهب!`);
+        this.openBankModal();
+    },
+
+    openFullStore() {
+        const items = [
+            { id: "vip_gold", icon: "👑", name: "عضوية VIP الذهبية (شهر)", price: 1000, type: "rank", val: "vip_gold" },
+            { id: "vip_diamond", icon: "💎", name: "عضوية VIP الماسية (شهر)", price: 2500, type: "rank", val: "vip_diamond" },
+            { id: "badge_star", icon: "🌟", name: "شارة نجم الغرفة", price: 400, type: "badge", val: "🌟" },
+            { id: "entry_royal", icon: "🚀", name: "تأثير دخول ملكي", price: 600, type: "entry", val: "royal" }
+        ];
+        this.open("🏪 متجر النخبة والعضويات", `
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+                ${items.map(it => `
+                    <div style="padding:14px;border:1px solid var(--cc-border,#dce3ec);border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+                        <div>
+                            <div style="font-size:28px;">${it.icon}</div>
+                            <div style="font-weight:800;font-size:13px;margin-top:4px;">${it.name}</div>
+                        </div>
+                        <button onclick="CodyModalsSuite.buyStoreItem('${it.name}',${it.price},'${it.type}','${it.val}')" style="padding:8px;border-radius:10px;border:none;background:#f58220;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">شراء بـ ${it.price} 🪙</button>
+                    </div>
+                `).join("")}
+            </div>
+        `);
+    },
+
+    async buyStoreItem(name, price, type, val) {
+        if (!currentUser || (currentUser.coins || 0) < price) return alert("رصيدك من الذهب لا يكفي.");
+        const updates = { coins: currentUser.coins - price };
+        if (type === "rank") updates.rank = val;
+        await db.ref(`profiles/${currentUser.uid}`).update(updates);
+        Object.assign(currentUser, updates);
+        alert(`🎉 مبروك! تم شراء (${name}) بنجاح!`);
+        this.openFullStore();
+    },
+
+    openRedEnvelopeModal() {
+        if (!currentUser) return;
+        this.open("🧧 إسقاط ظرف أحمر في الغرفة", `
+            <div style="display:grid;gap:10px;">
+                <div style="font-size:12px;color:#dc2626;font-weight:700;">🧧 وزّع ذهباً عشوائياً على المتواجدين في الغرفة الحالية (رصيدك: ${currentUser.coins || 0} 🪙)</div>
+                <input id="env-coins" type="number" min="10" value="200" placeholder="مبلغ الذهب (الحد الأدنى 10)" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;">
+                <input id="env-shares" type="number" min="2" max="50" value="5" placeholder="عدد الحصص (من 2 إلى 50)" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;">
+                <input id="env-note" type="text" value="هدية لأهل الغرفة! 🎉" placeholder="رسالة مرفقة" style="padding:10px;border-radius:10px;border:1px solid #cbd5e1;">
+                <button onclick="CodyModalsSuite.dropRedEnvelope()" style="padding:11px;border-radius:12px;border:none;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;">🧧 إسقاط الظرف الآن</button>
+            </div>
+        `);
+    },
+
+    async dropRedEnvelope() {
+        const totalCoins = Math.floor(Number(document.getElementById("env-coins")?.value));
+        const shares = Math.floor(Number(document.getElementById("env-shares")?.value));
+        const note = document.getElementById("env-note")?.value.trim() || "هدية لأهل الغرفة!";
+        if (isNaN(totalCoins) || totalCoins < 10 || isNaN(shares) || shares < 2 || shares > 50) return alert("تحقق من المبلغ وعدد الحصص.");
+        if ((currentUser.coins || 0) < totalCoins) return alert("رصيدك لا يكفي.");
+        const roomId = typeof currentRoom !== "undefined" ? currentRoom : "general";
+        await db.ref(`profiles/${currentUser.uid}`).update({ coins: currentUser.coins - totalCoins });
+        currentUser.coins -= totalCoins;
+        await db.ref(`rooms/${roomId}/messages`).push({
+            uid: currentUser.uid,
+            name: currentUser.name,
+            text: `🧧 أسقط ظرفاً أحمر بقيمة ${totalCoins} ذهب (${shares} حصص): "${note}"`,
+            isSystem: true,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+        alert("🧧 تم إسقاط الظرف الأحمر في الغرفة بنجاح!");
+        this.close();
+    },
+
+    openGamesCenter(tab = "wheel") {
+        this.open("🎮 مركز الألعاب والمسابقات", `
+            <div style="display:grid;gap:12px;text-align:center;">
+                <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+                    <button onclick="CodyModalsSuite.openGamesCenter('wheel')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:700;cursor:pointer;background:${tab === 'wheel' ? '#3b99d8' : '#eef2f6'};color:${tab === 'wheel' ? '#fff' : '#1e293b'};">🎡 عجلة الحظ</button>
+                    <button onclick="CodyModalsSuite.openGamesCenter('dice')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:700;cursor:pointer;background:${tab === 'dice' ? '#3b99d8' : '#eef2f6'};color:${tab === 'dice' ? '#fff' : '#1e293b'};">🎲 النرد السريع</button>
+                    <button onclick="CodyModalsSuite.openGamesCenter('riddle')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:700;cursor:pointer;background:${tab === 'riddle' ? '#3b99d8' : '#eef2f6'};color:${tab === 'riddle' ? '#fff' : '#1e293b'};">🧠 لغز (+50 ذهب)</button>
+                </div>
+                ${tab === "wheel" ? `
+                    <div style="padding:14px;">
+                        <div id="cc-wheel-disc" style="width:140px;height:140px;margin:0 auto 14px;border-radius:50%;background:conic-gradient(#ef4444 0 60deg,#f59e0b 60deg 120deg,#10b981 120deg 180deg,#3b82f6 180deg 240deg,#8b5cf6 240deg 300deg,#ec4899 300deg 360deg);display:flex;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,0.15);transition:transform 2.2s ease-out;">
+                            <div style="width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;">🎁</div>
+                        </div>
+                        <button onclick="CodyModalsSuite.spinWheel()" style="padding:10px 22px;border-radius:10px;border:none;background:#3b99d8;color:#fff;font-weight:800;cursor:pointer;">أدِر العجلة الآن</button>
+                    </div>
+                ` : tab === "dice" ? `
+                    <div style="padding:14px;display:grid;gap:10px;">
+                        <div>اربح ضعف رهانك إذا ظهر 5 أو 6:</div>
+                        <input id="cc-dice-bet" type="number" min="10" value="50" style="max-width:160px;margin:0 auto;padding:8px;border-radius:8px;border:1px solid #cbd5e1;text-align:center;">
+                        <button onclick="CodyModalsSuite.rollDice()" style="max-width:180px;margin:0 auto;padding:9px 18px;border-radius:10px;border:none;background:#f58220;color:#fff;font-weight:800;cursor:pointer;">🎲 ارمِ النرد</button>
+                    </div>
+                ` : `
+                    <div style="padding:14px;display:grid;gap:10px;">
+                        <div style="font-weight:700;">ما هو الشيء الذي كلما أخذت منه كبر؟</div>
+                        <input id="cc-riddle-inp" placeholder="اكتب الإجابة..." style="max-width:220px;margin:0 auto;padding:8px;border-radius:8px;border:1px solid #cbd5e1;text-align:center;">
+                        <button onclick="CodyModalsSuite.solveRiddle()" style="max-width:160px;margin:0 auto;padding:8px 16px;border-radius:9px;border:none;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;">تحقق</button>
+                    </div>
+                `}
+            </div>
+        `);
+    },
+
+    async spinWheel() {
+        const disc = document.getElementById("cc-wheel-disc");
+        if (disc) disc.style.transform = `rotate(${1080 + Math.floor(Math.random() * 360)}deg)`;
+        const prize = [50, 100, 150, 300][Math.floor(Math.random() * 4)];
+        setTimeout(async () => {
+            if (currentUser) {
+                const next = (currentUser.coins || 0) + prize;
+                await db.ref(`profiles/${currentUser.uid}`).update({ coins: next });
+                currentUser.coins = next;
+            }
+            alert(`🎉 مبروك! ربحت ${prize} ذهب!`);
+        }, 2250);
+    },
+
+    async rollDice() {
+        const bet = Math.floor(Number(document.getElementById("cc-dice-bet")?.value));
+        if (!currentUser || isNaN(bet) || bet < 10 || (currentUser.coins || 0) < bet) return alert("تأكد من رصيدك.");
+        const n = Math.floor(Math.random() * 6) + 1;
+        const win = n >= 5;
+        const next = (currentUser.coins || 0) + (win ? bet : -bet);
+        await db.ref(`profiles/${currentUser.uid}`).update({ coins: next });
+        currentUser.coins = next;
+        alert(`🎲 النتيجة: (${n}) — ${win ? `ربحت +${bet} ذهب!` : `خسرت ${bet} ذهب.`}`);
+    },
+
+    async solveRiddle() {
+        const val = document.getElementById("cc-riddle-inp")?.value.trim() || "";
+        if (val.includes("حفرة") || val.includes("الحفرة")) {
+            if (currentUser) {
+                const next = (currentUser.coins || 0) + 50;
+                await db.ref(`profiles/${currentUser.uid}`).update({ coins: next });
+                currentUser.coins = next;
+            }
+            alert("🎉 إجابة صحيحة (الحفرة)! +50 ذهب");
+            this.close();
+        } else alert("❌ حاول مرة أخرى!");
+    },
+
+    openSettingsPanel() {
+        const u = currentUser || {};
+        this.open("⚙️ الإعدادات والخصوصية", `
+            <div style="display:grid;gap:10px;font-size:13px;">
+                <label style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--cc-border,#dce3ec);border-radius:10px;">
+                    <span>🙈 إخفاء رصيد الذهب من لوحة الشرف</span>
+                    <input type="checkbox" ${u.hideCoins ? "checked" : ""} onchange="db.ref('profiles/'+currentUser.uid).update({hideCoins:this.checked})">
+                </label>
+                <label style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--cc-border,#dce3ec);border-radius:10px;">
+                    <span>🔒 إغلاق الرسائل الخاصة من غير الأصدقاء</span>
+                    <input type="checkbox" ${u.pmFriendsOnly ? "checked" : ""} onchange="db.ref('profiles/'+currentUser.uid).update({pmFriendsOnly:this.checked})">
+                </label>
+                <button onclick="if(typeof handleLogout==='function') handleLogout(); else auth.signOut().then(()=>location.reload());" style="padding:10px;border-radius:10px;border:none;background:#dc2626;color:#fff;font-weight:700;cursor:pointer;">🚪 تسجيل الخروج</button>
+            </div>
+        `);
+    }
+});
+
+// ربط أزرار الشريط السفلي بالنوافذ الجديدة بالكامل
+setTimeout(() => {
+    const dock = document.getElementById("cc-bottom-dock");
+    if (dock) {
+        dock.innerHTML = `
+            <button class="cc-dock-btn" onclick="document.getElementById('cc-right-users-col')?.classList.toggle('collapsed')"><span>👥</span><span>المتصلون</span></button>
+            <button class="cc-dock-btn" onclick="UIOrganizerModule.showCenterSection('chat')"><span>💬</span><span>الشات</span></button>
+            <button class="cc-dock-btn" onclick="CodyModalsSuite.openRoomsBrowser()"><span>🏠</span><span>الغرف</span></button>
+            <button class="cc-dock-btn" onclick="UIOrganizerModule.showCenterSection('wall')"><span>📰</span><span>المنشورات</span></button>
+            <button class="cc-dock-btn" onclick="CodyModalsSuite.openRedEnvelopeModal()"><span>🧧</span><span>ظرف أحمر</span></button>
+            <button class="cc-dock-btn" onclick="CodyModalsSuite.openFullStore()"><span>🏪</span><span>المتجر</span></button>
+            <button class="cc-dock-btn" onclick="CodyModalsSuite.openGamesCenter('wheel')"><span>🎮</span><span>الألعاب</span></button>
+            <button class="cc-dock-btn" onclick="document.getElementById('voice-mics-bar')?.classList.toggle('collapsed')"><span>🎙️</span><span>المايكات</span></button>
+            <button class="cc-dock-btn" onclick="UIOrganizerModule.toggleTheme()"><span>🌓</span><span>السمات</span></button>
+            <button class="cc-dock-btn settings-highlight" onclick="CodyModalsSuite.toggleProfileDropdown()"><span>👤</span><span>ملفي</span></button>
+        `;
+    }
+}, 1000);
