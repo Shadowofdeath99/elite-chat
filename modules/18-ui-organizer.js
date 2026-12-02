@@ -2,7 +2,10 @@ const UIOrganizerModule = {
     isDark: false,
 
     init() {
-        const apply = () => this.renderLoginScreen();
+        const apply = () => {
+            this.renderLoginScreen();
+            this.enhanceChatWorkspace();
+        };
         if (document.readyState === "loading") {
             document.addEventListener("DOMContentLoaded", apply);
         } else {
@@ -10,6 +13,7 @@ const UIOrganizerModule = {
         }
     },
 
+    // === المرحلة 1: شاشة الدخول والهبوط مع ربط الدوال الحقيقية ===
     renderLoginScreen() {
         const loginScreen = document.getElementById("login-screen");
         if (!loginScreen) return;
@@ -32,15 +36,15 @@ const UIOrganizerModule = {
                     </div>
 
                     <!-- فورم دخول العضو -->
-                    <div id="form-login">
-                        <input id="login-email" type="email" class="cc-input" placeholder="البريد الإلكتروني...">
-                        <input id="login-pass" type="password" class="cc-input" placeholder="كلمة المرور...">
-                        <button type="button" class="cc-btn-primary" onclick="handleMemberLogin()">↪ دخول</button>
-                    </div>
+                    <form id="form-login" onsubmit="event.preventDefault(); if(typeof handleMemberLogin==='function') handleMemberLogin(event);">
+                        <input id="login-email" type="email" required class="cc-input" placeholder="البريد الإلكتروني...">
+                        <input id="login-pass" type="password" required class="cc-input" placeholder="كلمة المرور...">
+                        <button type="submit" class="cc-btn-primary">↪ دخول</button>
+                    </form>
 
                     <!-- فورم دخول الزائر -->
-                    <div id="form-guest" style="display:none;">
-                        <input id="guest-name" type="text" class="cc-input" placeholder="اكتب اسماً مستعاراً للدخول...">
+                    <form id="form-guest" style="display:none;" onsubmit="event.preventDefault(); if(typeof handleGuestEntry==='function') handleGuestEntry(event);">
+                        <input id="guest-name" type="text" required class="cc-input" placeholder="اكتب اسماً مستعاراً للدخول...">
                         <div style="display:flex;gap:8px;">
                             <select id="guest-gender" class="cc-input" style="flex:1;">
                                 <option value="male">ذكر 👨</option>
@@ -48,14 +52,14 @@ const UIOrganizerModule = {
                             </select>
                             <input id="guest-age" type="number" min="18" max="80" value="25" class="cc-input" style="flex:1;" placeholder="العمر">
                         </div>
-                        <button type="button" class="cc-btn-primary" onclick="handleGuestLogin()">⚡ دخول زائر</button>
-                    </div>
+                        <button type="submit" class="cc-btn-primary">⚡ دخول زائر</button>
+                    </form>
 
                     <!-- فورم عضوية جديدة -->
-                    <div id="form-register" style="display:none;">
-                        <input id="reg-name" type="text" class="cc-input" placeholder="الاسم المستعار...">
-                        <input id="reg-email" type="email" class="cc-input" placeholder="البريد الإلكتروني...">
-                        <input id="reg-pass" type="password" class="cc-input" placeholder="كلمة المرور...">
+                    <form id="form-register" style="display:none;" onsubmit="event.preventDefault(); if(typeof handleMemberRegister==='function') handleMemberRegister(event);">
+                        <input id="reg-name" type="text" required class="cc-input" placeholder="الاسم المستعار...">
+                        <input id="reg-email" type="email" required class="cc-input" placeholder="البريد الإلكتروني...">
+                        <input id="reg-pass" type="password" required class="cc-input" placeholder="كلمة المرور...">
                         <div style="display:flex;gap:8px;">
                             <select id="reg-gender" class="cc-input" style="flex:1;">
                                 <option value="male">ذكر 👨</option>
@@ -63,13 +67,15 @@ const UIOrganizerModule = {
                             </select>
                             <input id="reg-age" type="number" min="18" max="80" value="25" class="cc-input" style="flex:1;" placeholder="العمر">
                         </div>
-                        <button type="button" class="cc-btn-primary" onclick="handleRegister()">✨ إنشاء العضوية والدخول</button>
-                    </div>
+                        <input id="reg-sec-q" type="text" value="ما هو لونك المفضل؟" class="cc-input" placeholder="سؤال الأمان...">
+                        <input id="reg-sec-a" type="text" value="أزرق" class="cc-input" placeholder="إجابة الأمان...">
+                        <button type="submit" class="cc-btn-primary">✨ إنشاء العضوية والدخول</button>
+                    </form>
 
                     <div style="margin:12px 0;font-size:12px;color:#94a3b8;">أو</div>
 
                     <div style="display:flex;gap:8px;">
-                        <button type="button" class="cc-btn-orange" onclick="handleGoogleLogin()">🌐 الدخول السريع بحساب Google</button>
+                        <button type="button" class="cc-btn-orange" onclick="if(typeof handleGoogleLogin==='function') handleGoogleLogin()">🌐 الدخول السريع بحساب Google</button>
                         <button type="button" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#1e293b;font-weight:700;font-size:13px;cursor:pointer;" onclick="UIOrganizerModule.switchTab('guest', document.getElementById('auth-tab-guest'))">👤 دخول زائر</button>
                     </div>
                 </div>
@@ -102,6 +108,39 @@ const UIOrganizerModule = {
             const el = document.getElementById(`form-${t}`);
             if (el) el.style.display = t === tab ? "block" : "none";
         });
+    },
+
+    // === المرحلة 2: الشريط العلوي والسفلي الموحد للدردشة ===
+    enhanceChatWorkspace() {
+        const chatScreen = document.getElementById("chat-screen") || document.getElementById("main-chat-screen");
+        if (!chatScreen || document.getElementById("cc-top-bar")) return;
+
+        const topBar = document.createElement("div");
+        topBar.id = "cc-top-bar";
+        topBar.style.cssText = "height:52px;background:var(--cc-header-bg,#546e86);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;";
+        topBar.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;">
+                <button onclick="if(typeof CodyModalsSuite!=='undefined') CodyModalsSuite.toggleProfileDropdown()" style="background:transparent;border:none;color:#fff;cursor:pointer;font-size:12px;font-weight:700;">👤 ملفي</button>
+                <button onclick="if(typeof CodyModalsSuite!=='undefined') CodyModalsSuite.openNotificationsModal()" style="background:transparent;border:none;color:#fff;cursor:pointer;font-size:12px;">🔔 إشعارات</button>
+                <button onclick="if(typeof CodyModalsSuite!=='undefined') CodyModalsSuite.openPrivateInboxModal()" style="background:transparent;border:none;color:#fff;cursor:pointer;font-size:12px;">✉️ رسائل</button>
+                <button onclick="UIOrganizerModule.toggleTheme()" style="background:transparent;border:none;color:#fff;cursor:pointer;font-size:12px;">🌓 السمات</button>
+                <button onclick="location.reload()" style="background:transparent;border:none;color:#fff;cursor:pointer;font-size:12px;">🔄 تحديث</button>
+            </div>
+            <div style="font-weight:800;font-size:14px;">💎 شات النخبة VIP</div>
+            <button onclick="UIOrganizerModule.toggleUsersDrawer()" style="background:rgba(255,255,255,0.15);border:none;color:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;">☰ المتصلون</button>
+        `;
+        chatScreen.prepend(topBar);
+    },
+
+    toggleUsersDrawer() {
+        document.querySelectorAll(".right-sidebar, #right-sidebar, .users-sidebar, aside").forEach(el => {
+            el.style.display = el.style.display === "none" ? "" : "none";
+        });
+    },
+
+    toggleTheme() {
+        this.isDark = !this.isDark;
+        document.body.classList.toggle("dark-theme", this.isDark);
     }
 };
 
