@@ -1,4 +1,14 @@
 
+// دعم إكمال الدخول عبر Redirect تلقائياً إذا حظر المتصفح الـ Popup
+if (typeof auth !== "undefined" && auth.getRedirectResult) {
+    auth.getRedirectResult().then(async (res) => {
+        if (res && res.user && typeof handleSocialAuthSuccess === "function") {
+            await handleSocialAuthSuccess(res.user);
+        }
+    }).catch(() => {});
+}
+
+
 function switchAuthMode(mode) {
     ["guest", "login", "register", "recover"].forEach(m => {
         const formEl = document.getElementById("form-" + m);
