@@ -213,3 +213,63 @@ setTimeout(() => {
         });
     }
 }, 300);
+
+// === المرحلة 2: تنظيم القوائم القابلة للطي وشريط التنقل السفلي ===
+Object.assign(UIOrganizerModule, {
+    initChatOrganizer() {
+        const checkReady = setInterval(() => {
+            const centerChat = document.getElementById("center-chat");
+            if (!centerChat) return;
+            clearInterval(checkReady);
+
+            this.setupCollapsiblePanels();
+            this.injectBottomDock();
+        }, 400);
+    },
+
+    setupCollapsiblePanels() {
+        // طي قائمة الغرف الجانبية افتراضياً لتوسيع الشات وإمكانية فتحها من الشريط السفلي
+        const roomsList = document.getElementById("rooms-list-container");
+        const roomsAside = roomsList ? roomsList.closest("aside, div[class*='w-']") : null;
+        if (roomsAside && roomsAside.id !== "center-chat") {
+            roomsAside.id = "cc-rooms-drawer";
+            roomsAside.classList.add("cc-collapsed-panel");
+        }
+
+        const usersList = document.getElementById("online-users-list");
+        const usersAside = usersList ? usersList.closest("aside, div[class*='w-']") : null;
+        if (usersAside && usersAside.id !== "center-chat") {
+            usersAside.id = "cc-users-drawer";
+        }
+
+        // طي شريط المايكات افتراضياً مع زر فتح/طي سريع
+        const micsBar = document.getElementById("voice-mics-bar");
+        if (micsBar) {
+            micsBar.classList.add("cc-collapsed-panel");
+        }
+    },
+
+    togglePanelById(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("cc-collapsed-panel");
+    },
+
+    injectBottomDock() {
+        if (document.getElementById("cc-bottom-dock")) return;
+        const dock = document.createElement("div");
+        dock.id = "cc-bottom-dock";
+        dock.innerHTML = `
+            <button class="cc-dock-btn" onclick="UIOrganizerModule.togglePanelById('cc-users-drawer')"><span>👥</span><span>المتصلون</span></button>
+            <button class="cc-dock-btn" onclick="UIOrganizerModule.togglePanelById('cc-rooms-drawer')"><span>🏠</span><span>الغرف</span></button>
+            <button class="cc-dock-btn" onclick="UIOrganizerModule.togglePanelById('voice-mics-bar')"><span>🎙️</span><span>المايكات</span></button>
+            <button class="cc-dock-btn" onclick="if(typeof switchCenterView==='function') switchCenterView('wall')"><span>📰</span><span>الحائط</span></button>
+            <button class="cc-dock-btn" onclick="if(typeof openLeaderboardModal==='function') openLeaderboardModal(); else document.getElementById('leaderboard-modal')?.classList.remove('hidden')"><span>🏆</span><span>النجوم</span></button>
+            <button class="cc-dock-btn" onclick="if(typeof switchCenterView==='function') switchCenterView('shop')"><span>🏪</span><span>المتجر</span></button>
+            <button class="cc-dock-btn" onclick="if(typeof openGamesHub==='function') openGamesHub(); else document.getElementById('games-hub-modal')?.classList.remove('hidden')"><span>🎮</span><span>الألعاب</span></button>
+            <button class="cc-dock-btn settings-highlight" onclick="if(typeof openProfileModal==='function' && currentUser) openProfileModal(currentUser.uid)"><span>⚙️</span><span>ملفي</span></button>
+        `;
+        document.body.appendChild(dock);
+    }
+});
+
+UIOrganizerModule.initChatOrganizer();
