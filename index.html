@@ -100,8 +100,23 @@
     <!-- ================= 2. الهيدر العلوي ================= -->
     <header class="h-14 bg-slate-900 border-b border-slate-800 px-3 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
-            <span class="font-black text-base text-orange-400"><i class="fa-solid fa-crown ml-1"></i> شات النخبة</span>
+            <span class="font-black text-base text-orange-400 flex items-center gap-1"><i class="fa-solid fa-crown ml-1"></i> شات النخبة</span>
             <span id="active-room-title" class="bg-slate-800 text-blue-400 text-xs font-bold px-2.5 py-1 rounded-full hidden md:inline">الغرفة العامة الرئيسية 💬</span>
+            <!-- زر الأثرياء المنسدل المدمج في الشريط العلوي -->
+            <div class="relative inline-block text-right">
+                <button type="button" id="cc-top-rich-dropdown-btn" onclick="UIOrganizerModule.toggleRichDropdown(event)" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-trophy"></i> <span>الأثرياء</span>
+                </button>
+                <div id="cc-top-rich-dropdown-menu" class="hidden absolute top-full right-0 mt-2 w-72 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-50 overflow-hidden">
+                    <div class="bg-slate-950 px-3 py-2 border-b border-slate-800 text-xs font-bold text-amber-400 flex items-center justify-between">
+                        <span>👑 قائمة الأثرياء والنخبة</span>
+                        <span class="text-[10px] text-slate-400">تنازلياً</span>
+                    </div>
+                    <div id="cc-top-rich-dropdown-list" class="max-h-80 overflow-y-auto p-2 space-y-1.5">
+                        <div class="text-xs text-slate-500 text-center py-4">جاري التحميل...</div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <nav class="flex items-center gap-1 bg-slate-950 p-1.5 rounded-xl border border-slate-800 overflow-x-auto max-w-[50vw] sm:max-w-none shrink-0">

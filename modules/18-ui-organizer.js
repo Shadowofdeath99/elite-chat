@@ -145,34 +145,67 @@ const UIOrganizerModule = {
     },
 
     async renderTopCirclesBar(centerChat) {
-        if (document.getElementById("cc-top-circles-bar")) return;
-        const bar = document.createElement("div");
-        bar.id = "cc-top-circles-bar";
-        bar.innerHTML = `<span style="font-size:11px;font-weight:800;color:var(--cc-muted);white-space:nowrap;">👑 النخبة والأثرياء:</span>`;
-        centerChat.prepend(bar);
+        // إزالة أي شريط مفرود قديم إن وجد
+        const oldBar = document.getElementById("cc-top-circles-bar");
+        if (oldBar) oldBar.remove();
 
-        if (typeof db === "undefined") return;
-        const snap = await db.ref("profiles").limitToFirst(30).once("value");
-        const profiles = snap.val() ? Object.values(snap.val()) : [];
-        const topUsers = profiles
-            .filter(u => u && u.name)
-            .sort((a, b) => ((b.rubies || 0) * 100 + (b.coins || 0)) - ((a.rubies || 0) * 100 + (a.coins || 0)))
-            .slice(0, 12);
+        const dropList = document.getElementById("cc-top-rich-dropdown-list");
+        if (!dropList || typeof db === "undefined") return;
 
-        topUsers.forEach(u => {
-            const isVip = ["founder", "owner", "co_owner", "super_admin", "admin", "vip_diamond", "vip_gold"].includes(u.rank);
-            const item = document.createElement("div");
-            item.className = "cc-circle-badge-item";
-            item.onclick = () => { if (typeof openProfileModal === "function") openProfileModal(u.uid); };
-            item.innerHTML = `
-                <div class="cc-circle-ring ${isVip ? 'vip' : 'rich'}">
-                    <img src="${u.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name)}">
-                    <span class="cc-circle-tag">${isVip ? 'VIP' : '🪙 ' + (u.coins || 0)}</span>
-                </div>
-                <div class="cc-circle-name">${u.name}</div>
-            `;
-            bar.appendChild(item);
-        });
+        try {
+            const snap = await db.ref("profiles").limitToFirst(40).once("value");
+            const profiles = snap.val() ? Object.values(snap.val()) : [];
+            const topUsers = profiles
+                .filter(u => u && u.name)
+                .sort((a, b) => ((b.rubies || 0) * 100 + (b.coins || 0)) - ((a.rubies || 0) * 100 + (a.coins || 0)))
+                .slice(0, 15);
+
+            if (!topUsers.length) {
+                dropList.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">لا توجد بيانات للأثرياء حالياً.</div>`;
+                return;
+            }
+
+            dropList.innerHTML = topUsers.map((u, idx) => {
+                const isVip = ["founder", "owner", "co_owner", "super_admin", "admin", "vip_diamond", "vip_gold"].includes(u.rank);
+                const safeUid = String(u.uid || "").replace(/['"\\]/g, "");
+                const safeName = String(u.name || "عضو").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                const avatar = u.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}`;
+                const crownColor = idx === 0 ? "text-amber-300" : (idx === 1 ? "text-slate-350" : (idx === 2 ? "text-amber-600" : "text-slate-500"));
+
+                return `
+                    <div onclick="if(typeof openProfileModal==='function') { openProfileModal('${safeUid}'); UIOrganizerModule.toggleRichDropdown(); }" class="flex items-center justify-between p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 cursor-pointer transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-xs font-black w-4 text-center ${crownColor}">${idx + 1}</span>
+                            <div class="w-8 h-8 rounded-full bg-slate-700 border border-slate-600 overflow-hidden shrink-0">
+                                <img src="${avatar}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="truncate">
+                                <div class="text-xs font-bold text-slate-200 truncate">${safeName}</div>
+                                <div class="text-[10px] text-amber-400 font-bold">🪙 ${u.coins || 0} ذهب • 💎 ${u.rubies || 0} روبي</div>
+                            </div>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full ${isVip ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' : 'bg-slate-700 text-slate-300'} font-bold">${isVip ? 'VIP' : 'عضو'}</span>
+                    </div>
+                `;
+            }).join("");
+        } catch (e) {
+            dropList.innerHTML = `<div class="text-xs text-rose-400 text-center py-4">تعذر تحميل قائمة الأثرياء.</div>`;
+        }
+    },
+
+    toggleRichDropdown(e) {
+        if (e) e.stopPropagation();
+        const menu = document.getElementById("cc-top-rich-dropdown-menu");
+        if (!menu) return;
+        const isHidden = menu.classList.contains("hidden");
+        document.querySelectorAll(".cc-popover-menu").forEach(m => m.classList.add("hidden"));
+        if (isHidden) {
+            menu.classList.remove("hidden");
+            const centerChat = document.getElementById("center-chat");
+            if (centerChat) this.renderTopCirclesBar(centerChat);
+        } else {
+            menu.classList.add("hidden");
+        }
     },
 
     injectSingleBottomDock() {
