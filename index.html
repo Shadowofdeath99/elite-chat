@@ -18,7 +18,96 @@
         body.light-theme #messages-container { background-color: #f8fafc !important; }
         body.light-theme input, body.light-theme select { background-color: #e2e8f0 !important; color: #0f172a !important; }
 
-    </style>
+    
+/* Modern Chat Composer */
+#chat_form,
+#chat_bottom,
+.chat_input_wrap,
+.mpc-composer,
+#wrap_chat form {
+  background: transparent;
+}
+
+#content_form,
+#message_form,
+.mpc-composer-box,
+#chat_input_area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--mpc-surface);
+  border: 1px solid var(--mpc-border);
+  border-radius: 22px;
+  padding: 6px 10px;
+  margin: 6px 8px 8px;
+  box-shadow: var(--mpc-shadow-sm);
+  transition: border-color 180ms var(--mpc-ease), box-shadow 180ms var(--mpc-ease);
+}
+
+#content_form:focus-within,
+#message_form:focus-within,
+.mpc-composer-box:focus-within,
+#chat_input_area:focus-within {
+  border-color: var(--mpc-accent);
+  box-shadow: 0 0 0 3px var(--mpc-accent-soft), var(--mpc-shadow-sm);
+}
+
+#content,
+#chat_input,
+#message_input,
+textarea[name="content"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: var(--mpc-text);
+  font-family: inherit;
+  font-size: calc(14px * var(--mpc-msg-scale, 1));
+  line-height: 1.5;
+  padding: 6px 8px;
+  max-height: 120px;
+  resize: none;
+}
+
+#content::placeholder,
+#chat_input::placeholder,
+#message_input::placeholder {
+  color: var(--mpc-text-muted);
+}
+
+#submit_button,
+#send_msg,
+.mpc-send-btn,
+button[type="submit"].send_btn {
+  flex: 0 0 auto;
+  min-width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--mpc-accent);
+  color: #ffffff;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 160ms var(--mpc-ease), transform 160ms var(--mpc-ease);
+}
+
+#submit_button:hover,
+#send_msg:hover,
+.mpc-send-btn:hover {
+  background: var(--mpc-accent-hover);
+  transform: translateY(-1px);
+}
+
+#submit_button:active,
+#send_msg:active,
+.mpc-send-btn:active {
+  transform: scale(0.96);
+}
+</style>
     <link rel="stylesheet" href="assets/css/clean-luxury-layout.css">
 <style id="mpc-modern-base-ui">
 :root {
