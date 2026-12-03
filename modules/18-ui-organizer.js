@@ -629,8 +629,8 @@ setTimeout(() => {
       input.style.setProperty("font-size", "15px", "important");
       input.style.setProperty("padding", "10px 16px", "important");
       input.style.setProperty("border-radius", "14px", "important");
-      input.style.setProperty("background", "#1e293b", "important");
-      input.style.setProperty("color", "#ffffff", "important");
+      input.style.setProperty("background", "#ffffff", "important");
+      input.style.setProperty("color", "#0f172a", "important");
       input.style.setProperty("border", "1.5px solid #475569", "important");
     }
 
