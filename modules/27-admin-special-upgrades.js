@@ -1,11 +1,12 @@
 /**
- * الوحدة 27 (النسخة المستقرة المعزولة): لوحة إدارة التحكم والرقابة الشاملة (Stable ACP & Moderation Suite)
- * - خالية تماماً من حلقات setInterval الثقيلة على DOM
- * - معزولة بـ CSS خاص ثابت الأبعاد لمنع التداخل أو التهنيج
- * - تشمل: العقوبات الزمنية (تحذير، كتم، طرد، باند زمني/دائم، فك حظر) + الترقيات والأوسمة + الغرف + الإعلانات + السجلات
+ * الوحدة 27 (الإصدار الاحترافي المتكامل): مركز القيادة والتحكم المطلق (ACP Pro Command Center)
+ * - تخطيط Dashboard احترافي (قائمة جانبية يمين + منطقة عمل عريضة يسار + إحصائيات لحظية)
+ * - تحكم كامل في: النظام والصيانة، الأعضاء والترقيات، العقوبات الزمنية، البلاغات، الغرف، البوتات، البث العاجل، والسجلات
+ * - معزول بالكامل بـ CSS خاص وخالٍ من حلقات setInterval الثقيلة
  */
 (function () {
   const SPECIAL_RANKS = [
+    { value: "guest", label: "👻 زائر (Guest)" },
     { value: "member", label: "👤 عضو مسجل (Member)" },
     { value: "vip_silver", label: "🥈 VIP فضي (VIP Silver)" },
     { value: "vip_gold", label: "✨ VIP ذهبي (VIP Gold)" },
@@ -35,15 +36,18 @@
 
   let guardStarted = false;
 
-  function injectStableAcpStyles() {
-    if (document.getElementById("cc-stable-acp-css")) return;
+  function injectProAcpStyles() {
+    const old = document.getElementById("cc-stable-acp-css");
+    if (old) old.remove();
+    if (document.getElementById("cc-pro-acp-css")) return;
+
     const style = document.createElement("style");
-    style.id = "cc-stable-acp-css";
+    style.id = "cc-pro-acp-css";
     style.textContent = `
       #cc-full-acp-overlay, #cc-direct-member-admin-overlay {
         position: fixed !important;
         inset: 0 !important;
-        background: rgba(15, 23, 42, 0.78) !important;
+        background: rgba(9, 13, 22, 0.84) !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -52,68 +56,123 @@
         direction: rtl !important;
         box-sizing: border-box !important;
       }
-      .cc-acp-window {
-        background: #ffffff !important;
+      .cc-acp-shell {
+        background: #f8fafc !important;
         color: #0f172a !important;
-        width: 820px !important;
-        max-width: 96vw !important;
-        height: 78vh !important;
-        max-height: 680px !important;
+        width: 1060px !important;
+        max-width: 97vw !important;
+        height: 86vh !important;
+        max-height: 760px !important;
         display: flex !important;
         flex-direction: column !important;
-        border-radius: 16px !important;
-        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6) !important;
         border: 1px solid #cbd5e1 !important;
         overflow: hidden !important;
         font-family: 'Cairo', sans-serif !important;
       }
-      body.dark-theme .cc-acp-window {
-        background: #1e293b !important;
-        color: #f8fafc !important;
-        border-color: #334155 !important;
+      body.dark-theme .cc-acp-shell {
+        background: #0f172a !important;
+        color: #f1f5f9 !important;
+        border-color: #1e293b !important;
       }
-      .cc-acp-header {
+      .cc-acp-topbar {
         display: flex !important;
         justify-content: space-between !important;
         align-items: center !important;
-        padding: 12px 18px !important;
-        background: linear-gradient(135deg, #0f172a, #1e3a5f) !important;
+        padding: 12px 20px !important;
+        background: linear-gradient(135deg, #090d16 0%, #172554 55%, #1e3a8a 100%) !important;
         color: #ffffff !important;
+        border-bottom: 1px solid rgba(251, 191, 36, 0.3) !important;
         flex-shrink: 0 !important;
       }
-      .cc-acp-tabs {
-        display: flex !important;
-        gap: 6px !important;
-        padding: 10px 14px !important;
+      .cc-acp-kpis {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 10px !important;
+        padding: 10px 16px !important;
+        background: #ffffff !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        flex-shrink: 0 !important;
+      }
+      body.dark-theme .cc-acp-kpis {
+        background: #131c31 !important;
+        border-bottom-color: #1e293b !important;
+      }
+      .cc-kpi-card {
+        padding: 8px 12px !important;
+        border-radius: 10px !important;
         background: #f1f5f9 !important;
-        border-bottom: 1px solid #cbd5e1 !important;
-        overflow-x: auto !important;
+        border: 1px solid #e2e8f0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+      }
+      body.dark-theme .cc-kpi-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+      }
+      .cc-acp-workspace {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+      .cc-acp-sidebar {
+        width: 215px !important;
         flex-shrink: 0 !important;
+        background: #ffffff !important;
+        border-left: 1px solid #e2e8f0 !important;
+        padding: 10px 8px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+        overflow-y: auto !important;
       }
-      body.dark-theme .cc-acp-tabs {
-        background: #0f172a !important;
-        border-bottom-color: #334155 !important;
+      body.dark-theme .cc-acp-sidebar {
+        background: #111827 !important;
+        border-left-color: #1e293b !important;
       }
-      .cc-acp-tab {
-        padding: 7px 13px !important;
-        border-radius: 8px !important;
-        border: 1px solid transparent !important;
+      .cc-acp-nav-item {
+        width: 100% !important;
+        text-align: right !important;
+        padding: 9px 12px !important;
+        border-radius: 10px !important;
+        border: none !important;
         background: transparent !important;
         color: inherit !important;
         font-weight: 700 !important;
         font-size: 12px !important;
         cursor: pointer !important;
-        white-space: nowrap !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        transition: background 0.15s !important;
       }
-      .cc-acp-tab.active {
-        background: #2563eb !important;
+      .cc-acp-nav-item:hover {
+        background: rgba(37, 99, 235, 0.08) !important;
+      }
+      .cc-acp-nav-item.active {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
         color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
       }
-      .cc-acp-body {
+      .cc-acp-main {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
         padding: 16px !important;
         overflow-y: auto !important;
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
+      }
+      .cc-acp-card {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        padding: 14px !important;
+        margin-bottom: 12px !important;
+      }
+      body.dark-theme .cc-acp-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
       }
       .cc-acp-row {
         display: flex !important;
@@ -123,8 +182,8 @@
         gap: 10px !important;
         padding: 10px 12px !important;
         border-radius: 10px !important;
-        background: rgba(59, 153, 216, 0.07) !important;
-        border: 1px solid rgba(59, 153, 216, 0.2) !important;
+        background: rgba(59, 130, 246, 0.06) !important;
+        border: 1px solid rgba(59, 130, 246, 0.18) !important;
         margin-bottom: 8px !important;
       }
       .cc-acp-input, .cc-acp-select {
@@ -147,9 +206,21 @@
         color: #ffffff !important;
         display: inline-flex !important;
         align-items: center !important;
-        gap: 4px !important;
+        gap: 5px !important;
       }
       .cc-acp-btn:hover { opacity: 0.9 !important; }
+      @media (max-width: 720px) {
+        .cc-acp-kpis { grid-template-columns: repeat(2, 1fr) !important; }
+        .cc-acp-workspace { flex-direction: column !important; }
+        .cc-acp-sidebar {
+          width: 100% !important;
+          flex-direction: row !important;
+          border-left: none !important;
+          border-bottom: 1px solid #cbd5e1 !important;
+          padding: 6px !important;
+        }
+        .cc-acp-nav-item { width: auto !important; white-space: nowrap !important; }
+      }
     `;
     document.head.appendChild(style);
   }
@@ -189,8 +260,7 @@
   }
 
   function closeLegacyAcpModals() {
-    const legacyIds = ["acp-archive-modal", "acpModal", "adminControlModal"];
-    legacyIds.forEach(id => {
+    ["acp-archive-modal", "acpModal", "adminControlModal"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.setProperty("display", "none", "important");
     });
@@ -219,6 +289,9 @@
     }
   }
 
+  // =========================================================
+  // 1. محرك العقوبات الزمنية والترقيات
+  // =========================================================
   function executePunishment(targetUid, type, durationMs, customReason) {
     const db = getDb();
     const me = getMe();
@@ -263,7 +336,7 @@
     });
   }
 
-  function applySpecialUpgrade(targetUid, rankValue, specialTitle, bonusCoins) {
+  function applySpecialUpgrade(targetUid, rankValue, specialTitle, bonusCoins, bonusRubies, resetStats) {
     const db = getDb();
     const me = getMe();
     if (!db || !targetUid) return notify("⚠️ تنبيه", "يرجى تحديد العضو أولاً.");
@@ -282,15 +355,24 @@
       }
       if (specialTitle !== undefined) {
         updates.specialTitle = specialTitle.trim();
-        if (specialTitle.trim()) changes.push(`الوسام الخاص: «${specialTitle.trim()}»`);
+        if (specialTitle.trim()) changes.push(`الوسام: «${specialTitle.trim()}»`);
       }
       if (bonusCoins && Number(bonusCoins) !== 0) {
         updates.coins = Math.max(0, Number(target.coins || 0) + Number(bonusCoins));
         changes.push(`الذهب: ${Number(bonusCoins) > 0 ? "+" : ""}${Number(bonusCoins)} 🪙`);
       }
+      if (bonusRubies && Number(bonusRubies) !== 0) {
+        updates.rubies = Math.max(0, Number(target.rubies || 0) + Number(bonusRubies));
+        changes.push(`الروبي: ${Number(bonusRubies) > 0 ? "+" : ""}${Number(bonusRubies)} 💎`);
+      }
+      if (resetStats) {
+        updates.xp = 0;
+        updates.level = 1;
+        changes.push("تصفير المستوى والخبرة");
+      }
 
       if (Object.keys(updates).length === 0) {
-        return notify("⚠️ تنبيه", "اختر رتبة أو وساماً خاصاً أو مبلغ ذهب أولاً.");
+        return notify("⚠️ تنبيه", "اختر تعديلاً واحداً على الأقل قبل الحفظ.");
       }
 
       ref.update(updates).then(() => {
@@ -303,8 +385,11 @@
     });
   }
 
+  // =========================================================
+  // 2. نافذة الإدارة التفصيلية للعضو الواحد
+  // =========================================================
   function openDirectMemberAdminModal(targetUid, fallbackName) {
-    injectStableAcpStyles();
+    injectProAcpStyles();
     closeLegacyAcpModals();
     const db = getDb();
     if (!db || !targetUid) return notify("⚠️ تنبيه", "معرف العضو غير متوفر.");
@@ -325,11 +410,11 @@
       overlay.id = "cc-direct-member-admin-overlay";
 
       overlay.innerHTML = `
-        <div class="cc-acp-window" style="height:auto !important;max-height:86vh !important;">
-          <div class="cc-acp-header">
+        <div class="cc-acp-shell" style="width:860px !important;height:auto !important;max-height:88vh !important;">
+          <div class="cc-acp-topbar">
             <div>
-              <div style="font-size:15px;font-weight:900;">⚙️ إدارة العضو: ${memberName}</div>
-              <div style="font-size:11px;color:#cbd5e1;">الرتبة: <strong style="color:#38bdf8;">${memberRank}</strong> • 🪙 ${memberCoins} ذهب • 💎 ${memberRubies} روبي • ⭐ ${memberXp} XP</div>
+              <div style="font-size:15px;font-weight:900;">⚙️ ملف الإدارة والتحكم الكامل: ${memberName}</div>
+              <div style="font-size:11px;color:#cbd5e1;">UID: ${targetUid} • الرتبة: <strong style="color:#38bdf8;">${memberRank}</strong> • 🪙 ${memberCoins} • 💎 ${memberRubies} • ⭐ ${memberXp} XP</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
               <button type="button" id="cc-dma-back-acp" class="cc-acp-btn" style="background:#334155;">↩️ رجوع للوحة ACP</button>
@@ -337,15 +422,15 @@
             </div>
           </div>
 
-          <div class="cc-acp-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start;">
-            <div style="padding:14px;border-radius:12px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);">
+          <div class="cc-acp-main" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start;">
+            <div class="cc-acp-card" style="border-color:rgba(239,68,68,0.35) !important;">
               <div style="font-weight:900;font-size:13px;color:#dc2626;margin-bottom:10px;">🛡️ الرقابة والعقوبات الزمنية</div>
               <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">المدة الزمنية للعقوبة:</label>
               <select id="cc-dma-duration" class="cc-acp-select" style="width:100%;margin-bottom:8px;">
                 ${DURATION_OPTIONS.map(d => `<option value="${d.ms}">${d.label}</option>`).join("")}
               </select>
               <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">سبب الإجراء الإداري:</label>
-              <input type="text" id="cc-dma-reason" class="cc-acp-input" placeholder="اكتب السبب..." style="width:100%;margin-bottom:10px;">
+              <input type="text" id="cc-dma-reason" class="cc-acp-input" placeholder="اكتب السبب (يظهر للعضو وفي السجل)..." style="width:100%;margin-bottom:10px;">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
                 <button type="button" data-dma-punish="warn" class="cc-acp-btn" style="background:#eab308;color:#0f172a !important;justify-content:center;padding:8px !important;">⚠️ تحذير رسمي</button>
                 <button type="button" data-dma-punish="mute" class="cc-acp-btn" style="background:#f97316;justify-content:center;padding:8px !important;">🔇 كتم بالمدة</button>
@@ -355,8 +440,8 @@
               </div>
             </div>
 
-            <div style="padding:14px;border-radius:12px;background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.3);">
-              <div style="font-weight:900;font-size:13px;color:#2563eb;margin-bottom:10px;">👑 الترقيات الخاصة والأوسمة والرصيد</div>
+            <div class="cc-acp-card" style="border-color:rgba(37,99,235,0.35) !important;">
+              <div style="font-weight:900;font-size:13px;color:#2563eb;margin-bottom:10px;">👑 الترقيات الخاصة والأوسمة والأرصدة</div>
               <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">تعيين الرتبة:</label>
               <select id="cc-dma-rank" class="cc-acp-select" style="width:100%;margin-bottom:8px;">
                 <option value="">-- الإبقاء على الحالية (${memberRank}) --</option>
@@ -364,9 +449,20 @@
               </select>
               <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">الوسام أو اللقب الخاص:</label>
               <input type="text" id="cc-dma-title" class="cc-acp-input" value="${memberTitle}" placeholder="مثال: سفير النخبة 🎖️" style="width:100%;margin-bottom:8px;">
-              <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">تعديل رصيد الذهب (+/-):</label>
-              <input type="number" id="cc-dma-coins" class="cc-acp-input" placeholder="مثال: 500 أو -200" style="width:100%;margin-bottom:10px;">
-              <button type="button" id="cc-dma-apply-up" class="cc-acp-btn" style="width:100%;background:#2563eb;justify-content:center;padding:9px !important;">✅ حفظ الترقية والتعديلات فوراً</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+                <div>
+                  <label style="display:block;font-size:10px;font-weight:700;margin-bottom:3px;">تعديل الذهب (+/-):</label>
+                  <input type="number" id="cc-dma-coins" class="cc-acp-input" placeholder="+500 أو -200" style="width:100%;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:10px;font-weight:700;margin-bottom:3px;">تعديل الروبي (+/-):</label>
+                  <input type="number" id="cc-dma-rubies" class="cc-acp-input" placeholder="+50 أو -10" style="width:100%;">
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:10px;cursor:pointer;">
+                <input type="checkbox" id="cc-dma-reset-xp"> تصفير المستوى ونقاط الخبرة (XP) للعضو
+              </label>
+              <button type="button" id="cc-dma-apply-up" class="cc-acp-btn" style="width:100%;background:#2563eb;justify-content:center;padding:9px !important;">✅ حفظ جميع التعديلات فوراً</button>
             </div>
           </div>
         </div>
@@ -382,24 +478,33 @@
 
       overlay.querySelectorAll("[data-dma-punish]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const pType = btn.dataset.dmaPunish;
-          const durMs = document.getElementById("cc-dma-duration").value;
-          const rsn = document.getElementById("cc-dma-reason").value;
-          executePunishment(targetUid, pType, durMs, rsn);
+          executePunishment(
+            targetUid,
+            btn.dataset.dmaPunish,
+            document.getElementById("cc-dma-duration").value,
+            document.getElementById("cc-dma-reason").value
+          );
         });
       });
 
       document.getElementById("cc-dma-apply-up").addEventListener("click", () => {
-        const rVal = document.getElementById("cc-dma-rank").value;
-        const tVal = document.getElementById("cc-dma-title").value;
-        const cVal = document.getElementById("cc-dma-coins").value;
-        applySpecialUpgrade(targetUid, rVal, tVal, cVal);
+        applySpecialUpgrade(
+          targetUid,
+          document.getElementById("cc-dma-rank").value,
+          document.getElementById("cc-dma-title").value,
+          document.getElementById("cc-dma-coins").value,
+          document.getElementById("cc-dma-rubies").value,
+          document.getElementById("cc-dma-reset-xp").checked
+        );
       });
     });
   }
 
+  // =========================================================
+  // 3. مركز القيادة والتحكم المطلق (ACP Pro Command Center)
+  // =========================================================
   function openFullAdminControlPanel() {
-    injectStableAcpStyles();
+    injectProAcpStyles();
     closeLegacyAcpModals();
     document.getElementById("cc-direct-member-admin-overlay")?.remove();
     document.getElementById("cc-full-acp-overlay")?.remove();
@@ -408,27 +513,54 @@
     overlay.id = "cc-full-acp-overlay";
 
     overlay.innerHTML = `
-      <div class="cc-acp-window">
-        <div class="cc-acp-header">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <i class="fas fa-shield-halved" style="font-size:20px;color:#fbbf24;"></i>
+      <div class="cc-acp-shell">
+        <!-- الشريط العلوي -->
+        <div class="cc-acp-topbar">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:38px;height:38px;border-radius:10px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.4);display:flex;align-items:center;justify-content:center;font-size:18px;">👑</div>
             <div>
-              <div style="font-size:15px;font-weight:900;">لوحة إدارة التحكم والرقابة الشاملة (ACP)</div>
-              <div style="font-size:11px;color:#cbd5e1;">مستقرة ومعزولة — إدارة الأعضاء، العقوبات، المحظورين، الغرف، والسجلات</div>
+              <div style="font-size:16px;font-weight:900;">مركز القيادة والتحكم المطلق (ACP Pro)</div>
+              <div style="font-size:11px;color:#cbd5e1;">إدارة شاملة لمنصة شات النخبة VIP — تحكم كامل في النظام، الأعضاء، العقوبات، البلاغات، والغرف</div>
             </div>
           </div>
-          <button type="button" id="cc-acp-close-x" class="cc-acp-btn" style="background:#ef4444;font-size:16px;padding:4px 11px !important;">&times;</button>
+          <button type="button" id="cc-acp-close-x" class="cc-acp-btn" style="background:#ef4444;font-size:16px;padding:5px 12px !important;">&times;</button>
         </div>
 
-        <div class="cc-acp-tabs">
-          <button type="button" class="cc-acp-tab active" data-tab="members">👥 الأعضاء والترقيات</button>
-          <button type="button" class="cc-acp-tab" data-tab="banned">⛔ المحظورون والمكتومون</button>
-          <button type="button" class="cc-acp-tab" data-tab="rooms">🏠 إدارة الغرف</button>
-          <button type="button" class="cc-acp-tab" data-tab="broadcast">📢 الإعلانات والمسابقات</button>
-          <button type="button" class="cc-acp-tab" data-tab="logs">📜 سجل الرقابة</button>
+        <!-- شريط الإحصائيات اللحظية -->
+        <div class="cc-acp-kpis">
+          <div class="cc-kpi-card">
+            <div><div style="font-size:10px;opacity:0.75;">إجمالي الأعضاء</div><div id="kpi-total-users" style="font-size:16px;font-weight:900;color:#2563eb;">...</div></div>
+            <span style="font-size:18px;">👥</span>
+          </div>
+          <div class="cc-kpi-card">
+            <div><div style="font-size:10px;opacity:0.75;">المتواجدون الآن</div><div id="kpi-online-users" style="font-size:16px;font-weight:900;color:#16a34a;">...</div></div>
+            <span style="font-size:18px;">🟢</span>
+          </div>
+          <div class="cc-kpi-card">
+            <div><div style="font-size:10px;opacity:0.75;">محظورون ومكتومون</div><div id="kpi-banned-users" style="font-size:16px;font-weight:900;color:#dc2626;">...</div></div>
+            <span style="font-size:18px;">⛔</span>
+          </div>
+          <div class="cc-kpi-card">
+            <div><div style="font-size:10px;opacity:0.75;">بلاغات معلقة</div><div id="kpi-reports-count" style="font-size:16px;font-weight:900;color:#d97706;">...</div></div>
+            <span style="font-size:18px;">🚨</span>
+          </div>
         </div>
 
-        <div id="cc-acp-content-area" class="cc-acp-body"></div>
+        <!-- مساحة العمل: قائمة جانبية + محتوى -->
+        <div class="cc-acp-workspace">
+          <aside class="cc-acp-sidebar">
+            <button type="button" class="cc-acp-nav-item active" data-tab="members"><span>👥 إدارة الأعضاء</span><span>›</span></button>
+            <button type="button" class="cc-acp-nav-item" data-tab="system"><span>⚙️ إعدادات النظام والصيانة</span><span>›</span></button>
+            <button type="button" class="cc-acp-nav-item" data-tab="banned"><span>⛔ المحظورون والمكتومون</span><span>›</span></button>
+            <button type="button" class="cc-acp-nav-item" data-tab="reports"><span>🚨 البلاغات الواردة</span><span>›</span></button>
+            <button type="button" class="cc-acp-nav-item" data-tab="rooms"><span>🏠 هندسة الغرف</span><span>›</span></button>
+            <button type="button" class="cc-acp-nav-item" data-tab="bots"><span>🤖 البوتات والمسابقات</span><span>›</span></button>
+            <button type="button" class="cc-acp-nav-item" data-tab="broadcast"><span>📢 البث والإعلانات</span><span>›</span></button>
+            <button type="button" class="cc-acp-nav-item" data-tab="logs"><span>📜 السجل والنسخ الاحتياطي</span><span>›</span></button>
+          </aside>
+
+          <main id="cc-acp-content-area" class="cc-acp-main"></main>
+        </div>
       </div>
     `;
 
@@ -436,16 +568,38 @@
     overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
     document.getElementById("cc-acp-close-x").addEventListener("click", () => overlay.remove());
 
-    const tabs = overlay.querySelectorAll(".cc-acp-tab");
-    tabs.forEach(btn => {
+    const navItems = overlay.querySelectorAll(".cc-acp-nav-item");
+    navItems.forEach(btn => {
       btn.addEventListener("click", () => {
-        tabs.forEach(b => b.classList.remove("active"));
+        navItems.forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         renderAcpTab(btn.dataset.tab);
       });
     });
 
+    loadLiveKpis();
     renderAcpTab("members");
+  }
+
+  function loadLiveKpis() {
+    const db = getDb();
+    if (!db) return;
+    db.ref("profiles").once("value").then(s => {
+      const el = document.getElementById("kpi-total-users");
+      if (el) el.textContent = s.exists() ? Object.keys(s.val()).length : 0;
+    });
+    db.ref(`rooms/${getRoomId()}/online`).once("value").then(s => {
+      const el = document.getElementById("kpi-online-users");
+      if (el) el.textContent = s.exists() ? Object.keys(s.val()).length : 1;
+    });
+    Promise.all([db.ref("banned_users").once("value"), db.ref("muted_users").once("value")]).then(([b, m]) => {
+      const el = document.getElementById("kpi-banned-users");
+      if (el) el.textContent = (b.exists() ? Object.keys(b.val()).length : 0) + (m.exists() ? Object.keys(m.val()).length : 0);
+    });
+    db.ref("admin_reports").once("value").then(s => {
+      const el = document.getElementById("kpi-reports-count");
+      if (el) el.textContent = s.exists() ? Object.keys(s.val()).length : 0;
+    });
   }
 
   function renderAcpTab(tabName) {
@@ -453,27 +607,45 @@
     const db = getDb();
     if (!area || !db) return;
 
+    // 1. إدارة الأعضاء
     if (tabName === "members") {
       area.innerHTML = `
-        <div style="margin-bottom:12px;">
-          <input type="text" id="cc-acp-search-member" class="cc-acp-input" placeholder="🔍 ابحث باسم العضو أو الرتبة أو المعرف..." style="width:100%;">
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input type="text" id="cc-acp-search-member" class="cc-acp-input" placeholder="🔍 ابحث بالاسم أو المعرف..." style="flex:2;">
+          <select id="cc-acp-filter-rank" class="cc-acp-select" style="flex:1;">
+            <option value="all">جميع الرتب</option>
+            <option value="admin">الإدارة فقط</option>
+            <option value="vip">VIP فقط</option>
+            <option value="member">الأعضاء والزوار</option>
+          </select>
         </div>
-        <div id="cc-acp-members-list">جاري تحميل قائمة الأعضاء...</div>
+        <div id="cc-acp-members-list">جاري تحميل الأعضاء...</div>
       `;
 
-      db.ref("profiles").limitToLast(80).once("value").then((snap) => {
+      db.ref("profiles").limitToLast(100).once("value").then((snap) => {
         const profiles = snap.val() || {};
         const listEl = document.getElementById("cc-acp-members-list");
         if (!listEl) return;
         const allUsers = Object.entries(profiles).map(([key, val]) => Object.assign({ uid: key }, val || {}));
 
-        function drawList(qText) {
-          const q = (qText || "").toLowerCase();
-          const filtered = allUsers.filter(u => !q || String(u.name || "").toLowerCase().includes(q) || String(u.rank || "").toLowerCase().includes(q) || String(u.uid || "").toLowerCase().includes(q));
+        function drawList() {
+          const q = (document.getElementById("cc-acp-search-member")?.value || "").toLowerCase();
+          const roleFilter = document.getElementById("cc-acp-filter-rank")?.value || "all";
+
+          const filtered = allUsers.filter(u => {
+            const matchText = !q || String(u.name || "").toLowerCase().includes(q) || String(u.uid || "").toLowerCase().includes(q);
+            const r = String(u.rank || "member").toLowerCase();
+            if (roleFilter === "admin") return matchText && ["founder", "honor_owner", "owner", "co_owner", "super_admin", "admin", "smart_admin", "mod"].includes(r);
+            if (roleFilter === "vip") return matchText && r.startsWith("vip_");
+            if (roleFilter === "member") return matchText && (r === "member" || r === "guest");
+            return matchText;
+          });
+
           if (!filtered.length) {
             listEl.innerHTML = `<div style="text-align:center;opacity:0.7;padding:24px;">لا يوجد أعضاء مطابقون للبحث.</div>`;
             return;
           }
+
           listEl.innerHTML = filtered.map(u => `
             <div class="cc-acp-row">
               <div>
@@ -501,10 +673,73 @@
           });
         }
 
-        drawList("");
-        document.getElementById("cc-acp-search-member")?.addEventListener("input", (e) => drawList(e.target.value));
+        drawList();
+        document.getElementById("cc-acp-search-member")?.addEventListener("input", drawList);
+        document.getElementById("cc-acp-filter-rank")?.addEventListener("change", drawList);
       });
-    } else if (tabName === "banned") {
+    }
+
+    // 2. إعدادات النظام والصيانة وقوانين الغرفة
+    else if (tabName === "system") {
+      db.ref("system_settings").once("value").then(snap => {
+        const s = snap.val() || {};
+        area.innerHTML = `
+          <div class="cc-acp-card">
+            <div style="font-weight:900;font-size:14px;margin-bottom:10px;color:#2563eb;">⚙️ التحكم المركزي في نظام شات النخبة VIP</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:12px;">
+              <label style="display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;background:rgba(239,68,68,0.08);cursor:pointer;">
+                <input type="checkbox" id="sys-maintenance" ${s.maintenanceMode ? "checked" : ""}>
+                <div><strong style="font-size:12px;">🚧 تفعيل وضع الصيانة الشامل</strong><div style="font-size:10px;opacity:0.75;">يمنع دخول الزوار والأعضاء مؤقتاً</div></div>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;background:rgba(59,130,246,0.08);cursor:pointer;">
+                <input type="checkbox" id="sys-allow-guests" ${s.allowGuests !== false ? "checked" : ""}>
+                <div><strong style="font-size:12px;">👻 السماح بدخول الزوار</strong><div style="font-size:10px;opacity:0.75;">تفعيل أو إيقاف زر الدخول كزائر</div></div>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;background:rgba(245,158,11,0.08);cursor:pointer;">
+                <input type="checkbox" id="sys-block-links" ${s.blockLinks ? "checked" : ""}>
+                <div><strong style="font-size:12px;">🔗 منع إرسال الروابط الخارجية</strong><div style="font-size:10px;opacity:0.75;">حماية الغرف من الإعلانات العشوائية</div></div>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;background:rgba(16,185,129,0.08);cursor:pointer;">
+                <input type="checkbox" id="sys-slow-mode" ${s.slowMode ? "checked" : ""}>
+                <div><strong style="font-size:12px;">🐢 تفعيل الوضع البطيء (5 ثوانٍ)</strong><div style="font-size:10px;opacity:0.75;">منع التكرار السريع (Flood)</div></div>
+              </label>
+            </div>
+            <input type="text" id="sys-maint-msg" class="cc-acp-input" value="${s.maintenanceMessage || "المنصة في وضع الصيانة والتطوير حالياً، سنعود خلال دقائق!"}" placeholder="رسالة وضع الصيانة..." style="width:100%;margin-bottom:10px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="cc-save-sys-btn" class="cc-acp-btn" style="background:#2563eb;padding:9px 16px !important;">💾 حفظ إعدادات النظام</button>
+              <button type="button" id="cc-purge-room-btn" class="cc-acp-btn" style="background:#dc2626;padding:9px 16px !important;">🧹 تفريغ رسائل الغرفة الحالية</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("cc-save-sys-btn")?.addEventListener("click", () => {
+          const payload = {
+            maintenanceMode: document.getElementById("sys-maintenance").checked,
+            allowGuests: document.getElementById("sys-allow-guests").checked,
+            blockLinks: document.getElementById("sys-block-links").checked,
+            slowMode: document.getElementById("sys-slow-mode").checked,
+            maintenanceMessage: document.getElementById("sys-maint-msg").value.trim(),
+            updatedAt: Date.now()
+          };
+          db.ref("system_settings").set(payload).then(() => {
+            logAndAnnounce("تحديث إعدادات النظام والصيانة من لوحة ACP", "");
+            notify("✅ تم الحفظ", "تم تطبيق إعدادات النظام على المنصة فوراً.");
+          });
+        });
+
+        document.getElementById("cc-purge-room-btn")?.addEventListener("click", () => {
+          if (!confirm("هل أنت متأكد من مسح جميع رسائل الغرفة الحالية؟")) return;
+          const rId = getRoomId();
+          db.ref(`rooms/${rId}/messages`).remove().then(() => {
+            logAndAnnounce(`تفريغ رسائل الغرفة (${rId})`, `🧹 تم تنظيف وتفريغ سجل المحادثة في الغرفة بواسطة ${getMe().name}.`);
+            notify("🧹 تم التنظيف", "تم مسح رسائل الغرفة الحالية بنجاح.");
+          });
+        });
+      });
+    }
+
+    // 3. المحظورون والمكتومون
+    else if (tabName === "banned") {
       area.innerHTML = `<div id="cc-acp-banned-list">جاري تحميل قائمة المحظورين والمكتومين...</div>`;
       Promise.all([db.ref("banned_users").once("value"), db.ref("muted_users").once("value")]).then(([bSnap, mSnap]) => {
         const banned = Object.values(bSnap.val() || {});
@@ -513,7 +748,7 @@
         if (!listEl) return;
 
         if (!banned.length && !muted.length) {
-          listEl.innerHTML = `<div style="text-align:center;padding:24px;opacity:0.75;">✅ لا يوجد أي أعضاء محظورين أو مكتومين حالياً.</div>`;
+          listEl.innerHTML = `<div class="cc-acp-card" style="text-align:center;padding:24px;opacity:0.8;">✅ سجل الرقابة نظيف — لا يوجد أي أعضاء محظورين أو مكتومين حالياً.</div>`;
           return;
         }
 
@@ -522,7 +757,7 @@
             <div class="cc-acp-row" style="background:rgba(239,68,68,0.1) !important;border-color:rgba(239,68,68,0.3) !important;">
               <div>
                 <strong style="color:#dc2626;">⛔ باند: ${b.name || b.uid}</strong>
-                <div style="font-size:11px;">السبب: ${b.reason} | المتبقي: <strong>${formatDurationRemaining(b.expiresAt)}</strong> | بواسطة: ${b.byName}</div>
+                <div style="font-size:11px;">السبب: ${b.reason} • المتبقي: <strong>${formatDurationRemaining(b.expiresAt)}</strong> • بواسطة: ${b.byName}</div>
               </div>
               <button type="button" class="cc-acp-btn cc-unban-btn" data-uid="${b.uid}" style="background:#16a34a;">✅ فك الباند</button>
             </div>
@@ -531,7 +766,7 @@
             <div class="cc-acp-row" style="background:rgba(245,158,11,0.1) !important;border-color:rgba(245,158,11,0.3) !important;">
               <div>
                 <strong style="color:#d97706;">🔇 كتم: ${m.name || m.uid}</strong>
-                <div style="font-size:11px;">السبب: ${m.reason} | المتبقي: <strong>${formatDurationRemaining(m.expiresAt)}</strong> | بواسطة: ${m.byName}</div>
+                <div style="font-size:11px;">السبب: ${m.reason} • المتبقي: <strong>${formatDurationRemaining(m.expiresAt)}</strong> • بواسطة: ${m.byName}</div>
               </div>
               <button type="button" class="cc-acp-btn cc-unban-btn" data-uid="${m.uid}" style="background:#16a34a;">✅ فك الكتم</button>
             </div>
@@ -541,16 +776,65 @@
         listEl.querySelectorAll(".cc-unban-btn").forEach(btn => {
           btn.addEventListener("click", () => {
             executePunishment(btn.dataset.uid, "unban", 0, "");
-            setTimeout(() => renderAcpTab("banned"), 400);
+            setTimeout(() => { loadLiveKpis(); renderAcpTab("banned"); }, 400);
           });
         });
       });
-    } else if (tabName === "rooms") {
+    }
+
+    // 4. البلاغات الواردة
+    else if (tabName === "reports") {
+      area.innerHTML = `<div id="cc-acp-reports-list">جاري تحميل البلاغات الواردة...</div>`;
+      db.ref("admin_reports").limitToLast(40).once("value").then(snap => {
+        const reports = snap.val() || {};
+        const entries = Object.entries(reports).reverse();
+        const el = document.getElementById("cc-acp-reports-list");
+        if (!el) return;
+
+        if (!entries.length) {
+          el.innerHTML = `<div class="cc-acp-card" style="text-align:center;padding:24px;opacity:0.8;">✅ لا توجد بلاغات معلقة حالياً.</div>`;
+          return;
+        }
+
+        el.innerHTML = entries.map(([id, r]) => `
+          <div class="cc-acp-row">
+            <div>
+              <div style="font-weight:800;font-size:13px;color:#dc2626;">🚨 بلاغ ضد: ${r.targetName || r.targetUid}</div>
+              <div style="font-size:12px;margin:3px 0;"><strong>السبب:</strong> ${r.reason}</div>
+              <div style="font-size:10px;opacity:0.75;">المبلّغ: ${r.reporterName || "عضو"} • ${r.timestamp ? new Date(r.timestamp).toLocaleString("ar-EG") : ""}</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="cc-acp-btn cc-rep-act" data-act="manage" data-uid="${r.targetUid}" data-name="${r.targetName || "عضو"}" style="background:#2563eb;">⚙️ معاقبة العضو</button>
+              <button type="button" class="cc-acp-btn cc-rep-act" data-act="dismiss" data-id="${id}" style="background:#475569;">🗑️ إغلاق البلاغ</button>
+            </div>
+          </div>
+        `).join("");
+
+        el.querySelectorAll(".cc-rep-act").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (btn.dataset.act === "manage") {
+              openDirectMemberAdminModal(btn.dataset.uid, btn.dataset.name);
+            } else {
+              db.ref(`admin_reports/${btn.dataset.id}`).remove().then(() => {
+                loadLiveKpis();
+                renderAcpTab("reports");
+              });
+            }
+          });
+        });
+      });
+    }
+
+    // 5. هندسة الغرف
+    else if (tabName === "rooms") {
       area.innerHTML = `
-        <div style="display:flex;gap:8px;margin-bottom:12px;">
-          <input type="text" id="acp-room-name" class="cc-acp-input" placeholder="اسم الغرفة الجديدة..." style="flex:1;">
-          <input type="text" id="acp-room-desc" class="cc-acp-input" placeholder="وصف مختصر..." style="flex:1;">
-          <button type="button" id="cc-acp-add-room-btn" class="cc-acp-btn" style="background:#16a34a;padding:8px 14px !important;">➕ إنشاء</button>
+        <div class="cc-acp-card">
+          <div style="font-weight:900;font-size:13px;margin-bottom:8px;">➕ إنشاء غرفة دردشة جديدة</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input type="text" id="acp-room-name" class="cc-acp-input" placeholder="اسم الغرفة (مثال: ديوانية VIP)" style="flex:1.2;">
+            <input type="text" id="acp-room-desc" class="cc-acp-input" placeholder="وصف مختصر للغرفة..." style="flex:1.5;">
+            <button type="button" id="cc-acp-add-room-btn" class="cc-acp-btn" style="background:#16a34a;padding:8px 16px !important;">إنشاء الغرفة</button>
+          </div>
         </div>
         <div id="cc-acp-rooms-list">جاري تحميل الغرف...</div>
       `;
@@ -566,8 +850,8 @@
         const entries = Object.entries(rooms);
         el.innerHTML = entries.length ? entries.map(([id, r]) => `
           <div class="cc-acp-row">
-            <div><strong>🏠 ${r.name}</strong> <span style="font-size:11px;opacity:0.75;">(${r.desc || ""})</span></div>
-            <button type="button" class="cc-acp-btn cc-del-room" data-id="${id}" style="background:#ef4444;">🗑️ حذف</button>
+            <div><strong>🏠 ${r.name}</strong> <span style="font-size:11px;opacity:0.75;">(${r.desc || "غرفة عامة"})</span></div>
+            <button type="button" class="cc-acp-btn cc-del-room" data-id="${id}" style="background:#ef4444;">🗑️ حذف الغرفة</button>
           </div>
         `).join("") : `<div style="opacity:0.75;text-align:center;padding:16px;">لا توجد غرف مخصصة إضافية حالياً.</div>`;
 
@@ -575,49 +859,107 @@
           btn.addEventListener("click", () => db.ref(`rooms_meta/${btn.dataset.id}`).remove().then(() => renderAcpTab("rooms")));
         });
       });
-    } else if (tabName === "broadcast") {
+    }
+
+    // 6. البوتات والمسابقات والمزادات
+    else if (tabName === "bots") {
       area.innerHTML = `
-        <div style="margin-bottom:14px;">
-          <label style="display:block;font-weight:800;font-size:13px;margin-bottom:6px;">📢 إرسال إعلان إداري عاجل في الغرفة:</label>
+        <div class="cc-acp-card">
+          <div style="font-weight:900;font-size:13px;margin-bottom:8px;">🤖 رسالة الترحيب التلقائية لبوت النخبة</div>
           <div style="display:flex;gap:8px;">
-            <input type="text" id="acp-global-msg" class="cc-acp-input" placeholder="اكتب نص الإعلان الإداري هنا..." style="flex:1;">
-            <button type="button" id="cc-acp-send-bc" class="cc-acp-btn" style="background:#f58220;padding:8px 16px !important;">إرسال الآن</button>
+            <input type="text" id="acp-bot-welcome" class="cc-acp-input" placeholder="أهلاً بك يا {name} في شات النخبة VIP!" style="flex:1;">
+            <button type="button" id="cc-save-bot-btn" class="cc-acp-btn" style="background:#2563eb;padding:8px 14px !important;">حفظ الترحيب</button>
           </div>
         </div>
-        <div style="display:flex;gap:10px;">
-          <button type="button" id="cc-acp-run-quiz" class="cc-acp-btn" style="flex:1;background:#2563eb;justify-content:center;padding:10px !important;">🎯 طرح سؤال مسابقة فوري</button>
-          <button type="button" id="cc-acp-run-auction" class="cc-acp-btn" style="flex:1;background:#7c3aed;justify-content:center;padding:10px !important;">🔨 فتح إدارة المزاد</button>
+        <div class="cc-acp-card" style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="button" id="cc-acp-run-quiz" class="cc-acp-btn" style="flex:1;background:#16a34a;justify-content:center;padding:11px !important;">🎯 إطلاق سؤال مسابقة فوري الآن</button>
+          <button type="button" id="cc-acp-run-auction" class="cc-acp-btn" style="flex:1;background:#7c3aed;justify-content:center;padding:11px !important;">🔨 فتح لوحة إدارة المزاد الملكي</button>
         </div>
       `;
-      document.getElementById("cc-acp-send-bc")?.addEventListener("click", () => window.AcpArchiveModule?.sendGlobalBroadcast());
+      document.getElementById("cc-save-bot-btn")?.addEventListener("click", () => window.AcpArchiveModule?.saveBotsConfig());
       document.getElementById("cc-acp-run-quiz")?.addEventListener("click", () => window.QuizBotModule?.askNow());
       document.getElementById("cc-acp-run-auction")?.addEventListener("click", () => {
         document.getElementById("cc-full-acp-overlay")?.remove();
         window.VipAuctionModule?.openAuctionModal();
       });
-    } else if (tabName === "logs") {
+    }
+
+    // 7. البث والإعلانات العاجلة
+    else if (tabName === "broadcast") {
       area.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong>📜 آخر 30 إجراء إداري ورقابي</strong>
-          <button type="button" id="cc-acp-csv-btn" class="cc-acp-btn" style="background:#16a34a;">📥 تصدير CSV</button>
+        <div class="cc-acp-card">
+          <div style="font-weight:900;font-size:13px;margin-bottom:8px;color:#ea580c;">📢 بث إعلان إداري عاجل في الغرفة</div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input type="text" id="acp-global-msg" class="cc-acp-input" placeholder="اكتب نص الإعلان الإداري هنا..." style="flex:1;">
+            <button type="button" id="cc-acp-send-bc" class="cc-acp-btn" style="background:#f58220;padding:8px 16px !important;">إرسال في الشات</button>
+          </div>
+        </div>
+        <div class="cc-acp-card">
+          <div style="font-weight:900;font-size:13px;margin-bottom:8px;color:#2563eb;">🔔 إرسال إشعار منبثق عاجل (Live Toast) لكل المتصلين</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="cc-live-alert-input" class="cc-acp-input" placeholder="نص التنبيه المنبثق على شاشة الجميع..." style="flex:1;">
+            <button type="button" id="cc-send-live-alert-btn" class="cc-acp-btn" style="background:#2563eb;padding:8px 16px !important;">بث الإشعار المنبثق</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("cc-acp-send-bc")?.addEventListener("click", () => window.AcpArchiveModule?.sendGlobalBroadcast());
+      document.getElementById("cc-send-live-alert-btn")?.addEventListener("click", () => {
+        const txt = document.getElementById("cc-live-alert-input")?.value.trim();
+        if (!txt) return notify("⚠️ تنبيه", "اكتب نص الإشعار أولاً.");
+        db.ref("global_alerts").push({
+          title: `📢 تنبيه من ${getMe().name}`,
+          text: txt,
+          timestamp: Date.now()
+        }).then(() => {
+          document.getElementById("cc-live-alert-input").value = "";
+          notify("✅ تم البث", "تم إرسال الإشعار المنبثق لجميع المتصلين.");
+        });
+      });
+    }
+
+    // 8. السجل الرقابي والنسخ الاحتياطي
+    else if (tabName === "logs") {
+      area.innerHTML = `
+        <div class="cc-acp-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <strong>📜 السجل الرقابي والتصدير الاحتياطي</strong>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="cc-acp-csv-btn" class="cc-acp-btn" style="background:#16a34a;">📥 تصدير السجل CSV</button>
+            <button type="button" id="cc-acp-json-backup" class="cc-acp-btn" style="background:#2563eb;">💾 نسخ احتياطي للأعضاء JSON</button>
+          </div>
         </div>
         <div id="cc-acp-logs-list">جاري تحميل السجلات...</div>
       `;
       document.getElementById("cc-acp-csv-btn")?.addEventListener("click", () => window.ExportLogsModule?.exportAdminArchiveToCSV());
-      db.ref("admin_logs").limitToLast(30).once("value").then((snap) => {
+      document.getElementById("cc-acp-json-backup")?.addEventListener("click", () => {
+        db.ref("profiles").once("value").then(s => {
+          const blob = new Blob([JSON.stringify(s.val() || {}, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `elite-chat-profiles-backup-${Date.now()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          notify("💾 تم النسخ الاحتياطي", "تم تحميل ملف النسخة الاحتياطية لقاعدة الأعضاء بنجاح.");
+        });
+      });
+
+      db.ref("admin_logs").limitToLast(50).once("value").then((snap) => {
         const logs = Object.values(snap.val() || {}).reverse();
         const el = document.getElementById("cc-acp-logs-list");
         if (!el) return;
         el.innerHTML = logs.length ? logs.map(l => `
           <div class="cc-acp-row" style="display:block !important;">
             <strong style="font-size:12px;">${l.action}</strong>
-            <div style="font-size:10px;opacity:0.7;margin-top:2px;">بواسطة: ${l.by || "الإدارة"} — ${l.timestamp ? new Date(l.timestamp).toLocaleString("ar-EG") : ""}</div>
+            <div style="font-size:10px;opacity:0.75;margin-top:2px;">بواسطة: ${l.by || "الإدارة"} • ${l.timestamp ? new Date(l.timestamp).toLocaleString("ar-EG") : ""}</div>
           </div>
         `).join("") : `<div style="opacity:0.7;text-align:center;padding:16px;">لا توجد سجلات مسجلة بعد.</div>`;
       });
     }
   }
 
+  // =========================================================
+  // 4. حارس التنفيذ الفعلي للعقوبات والصيانة
+  // =========================================================
   function startModerationEnforcementGuard() {
     if (guardStarted) return;
     const db = getDb();
@@ -625,6 +967,25 @@
     if (!db || !me.uid) return;
     guardStarted = true;
 
+    const isAdminRank = ["founder", "honor_owner", "owner", "co_owner", "super_admin", "admin", "smart_admin", "mod"].includes(me.rank);
+
+    // مراقبة وضع الصيانة الشامل
+    db.ref("system_settings").on("value", (snap) => {
+      const s = snap.val() || {};
+      if (s.maintenanceMode && !isAdminRank) {
+        document.body.innerHTML = `
+          <div dir="rtl" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;padding:20px;font-family:Cairo,sans-serif;">
+            <div style="max-width:460px;width:100%;background:#1e293b;border:2px solid #f59e0b;border-radius:18px;padding:28px;text-align:center;">
+              <div style="font-size:48px;margin-bottom:10px;">🚧</div>
+              <h2 style="margin:0 0 10px 0;color:#fbbf24;">شات النخبة VIP في وضع الصيانة</h2>
+              <p style="font-size:14px;opacity:0.9;">${s.maintenanceMessage || "نقوم بتحديث المنصة الآن، سنعود خلال دقائق!"}</p>
+            </div>
+          </div>
+        `;
+      }
+    });
+
+    // مراقبة الباند
     db.ref(`banned_users/${me.uid}`).on("value", (snap) => {
       const ban = snap.val();
       if (!ban) return;
@@ -645,6 +1006,7 @@
       `;
     });
 
+    // مراقبة الطرد
     db.ref(`kicked_users/${me.uid}`).on("value", (snap) => {
       const kick = snap.val();
       if (!kick) return;
@@ -655,6 +1017,7 @@
       }
     });
 
+    // مراقبة الكتم
     db.ref(`muted_users/${me.uid}`).on("value", (snap) => {
       const mute = snap.val();
       const inp = document.getElementById("chat-msg-input");
@@ -679,7 +1042,6 @@
     });
   }
 
-  // اعتراض نقرات أزرار لوحة الإدارة بدون أي حلقات DOM ثقيلة
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("button, a, [role='button']");
     if (!btn) return;
