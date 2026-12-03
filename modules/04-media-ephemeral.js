@@ -26,7 +26,9 @@ const MediaEphemeralModule = {
         });
     },
     sendEphemeralImage(roomId, base64Data) {
-        db.ref(`rooms/${roomId}/messages`).push({
+        const msgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : (typeof db !== "undefined" ? db.ref(`rooms/${roomId}/messages`) : null);
+        if (!msgRef) return;
+        msgRef.push({
             uid: currentUser.uid,
             name: currentUser.name,
             rank: currentUser.rank,

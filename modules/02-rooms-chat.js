@@ -122,8 +122,9 @@ const RoomsChatModule = {
 
     async loadOlderMessages(roomId) {
         if (!this.oldestLoadedTimestamp) return alert("لا توجد رسائل أقدم لعرضها.");
-        const snap = await db.ref(`rooms/${roomId}/messages`).orderByChild("timestamp").endBefore(this.oldestLoadedTimestamp).limitToLast(30).once("value");
-        if (!snap.exists()) return alert("وصلت لبداية سجل الغرفة.");
+        const msgsRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : db.ref(`rooms/${roomId}/messages`);
+        const snap = msgsRef ? await msgsRef.orderByChild("timestamp").endBefore(this.oldestLoadedTimestamp).limitToLast(30).once("value") : null;
+        if (!snap || typeof snap.exists !== "function" || !snap.exists()) return alert("وصلت لبداية سجل الغرفة.");
         const box = document.getElementById("messages-container");
         const items = [];
         snap.forEach(c => items.push({ key: c.key, val: c.val() }));
