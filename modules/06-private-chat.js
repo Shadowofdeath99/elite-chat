@@ -8,6 +8,25 @@ const PrivateChatModule = {
         return uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`;
     },
 
+    formatTime(ts) {
+        if (!ts) return "";
+        try {
+            const d = new Date(Number(ts));
+            if (Number.isNaN(d.getTime())) return "";
+            return d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+        } catch (_) {
+            return "";
+        }
+    },
+
+    scrollMessagesToBottom() {
+        const box = document.getElementById("pm-messages-box");
+        if (!box) return;
+        requestAnimationFrame(() => {
+            box.scrollTop = box.scrollHeight;
+        });
+    },
+
     canReceivePM(targetProfile, senderUid) {
         if (!targetProfile) return { allowed: false, reason: "العضو غير موجود." };
         if (targetProfile.rank === "smart_admin") return { allowed: false, reason: "الرسائل الخاصة مغلقة لدى الإداري الذكي." };
@@ -27,7 +46,7 @@ const PrivateChatModule = {
             this.conversations = snap.val() || {};
             let total = 0;
             Object.values(this.conversations).forEach(c => {
-                if (c.unread) total += c.unread;
+                if (c && c.unread) total += Number(c.unread) || 0;
             });
             this.unreadTotal = total;
             const badge = document.getElementById("pm-unread-badge");
@@ -35,32 +54,75 @@ const PrivateChatModule = {
                 badge.innerText = total;
                 badge.classList.toggle("hidden", total === 0);
             }
+            const inboxModal = document.getElementById("pm-inbox-modal");
+            if (inboxModal && !inboxModal.classList.contains("hidden")) {
+                this.renderInboxList();
+            }
         });
     },
 
-    openInboxModal() {
+    renderInboxList() {
         const list = document.getElementById("pm-inbox-list");
         if (!list) return;
-        const items = Object.values(this.conversations).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        list.innerHTML = items.length ? items.map(c => `
-            <div onclick="PrivateChatModule.openConversationFromInbox('${c.partnerUid}', '${escapeHTML(c.partnerName)}')" class="flex items-center justify-between p-3 bg-slate-950 border ${c.unread ? 'border-purple-500/60' : 'border-slate-800'} rounded-2xl cursor-pointer hover:bg-slate-800">
-                <div class="min-w-0">
+        const items = Object.values(this.conversations)
+            .filter(c => c && c.partnerUid)
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        list.innerHTML = items.length ? items.map(c => {
+            const unreadNum = Number(c.unread) || 0;
+            const timeStr = this.formatTime(c.timestamp);
+            return `
+            <div onclick="PrivateChatModule.openConversationFromInbox('${escapeHTML(c.partnerUid)}', '${escapeHTML(c.partnerName || "عضو")}')" class="flex items-center justify-between p-3 bg-slate-950 border ${unreadNum > 0 ? 'border-purple-500/70' : 'border-slate-800'} rounded-2xl cursor-pointer hover:bg-slate-800/90 transition">
+                <div class="min-w-0 flex-1">
                     <div class="font-bold text-xs text-white flex items-center gap-2">
-                        <span>${escapeHTML(c.partnerName)}</span>
-                        ${c.unread ? `<span class="bg-rose-600 text-white text-[10px] px-1.5 rounded-full">${c.unread} جديد</span>` : ""}
+                        <span class="truncate">${escapeHTML(c.partnerName || "عضو")}</span>
+                        ${unreadNum > 0 ? `<span class="bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-full shrink-0">${unreadNum} جديد</span>` : ""}
                     </div>
                     <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHTML(c.lastMessage || "")}</div>
                 </div>
-                <i class="fa-solid fa-chevron-left text-slate-500 text-xs"></i>
-            </div>
-        `).join("") : `<div class="text-xs text-slate-500 text-center py-8">صندوق الرسائل الخاصة فارغ حالياً.</div>`;
-        document.getElementById("pm-inbox-modal").classList.remove("hidden");
+                <div class="flex items-center gap-2 mr-2 shrink-0">
+                    ${timeStr ? `<span class="text-[10px] text-slate-500">${escapeHTML(timeStr)}</span>` : ""}
+                    <i class="fa-solid fa-chevron-left text-slate-500 text-xs"></i>
+                </div>
+            </div>`;
+        }).join("") : `<div class="text-xs text-slate-500 text-center py-8">صندوق الرسائل الخاصة فارغ حالياً.</div>`;
+    },
+
+    openInboxModal() {
+        this.renderInboxList();
+        const modal = document.getElementById("pm-inbox-modal");
+        if (modal) modal.classList.remove("hidden");
+    },
+
+    async markAllAsRead() {
+        if (!currentUser) return;
+        const updates = {};
+        Object.keys(this.conversations || {}).forEach((partnerUid) => {
+            if (this.conversations[partnerUid] && Number(this.conversations[partnerUid].unread) > 0) {
+                updates[`pm_inbox/${currentUser.uid}/${partnerUid}/unread`] = 0;
+            }
+        });
+        if (Object.keys(updates).length > 0) {
+            await db.ref().update(updates);
+        }
+        this.unreadTotal = 0;
+        const badge = document.getElementById("pm-unread-badge");
+        if (badge) {
+            badge.innerText = "0";
+            badge.classList.add("hidden");
+        }
+        this.renderInboxList();
     },
 
     openConversationFromInbox(partnerUid, partnerName) {
-        document.getElementById("pm-inbox-modal").classList.add("hidden");
+        const modal = document.getElementById("pm-inbox-modal");
+        if (modal) modal.classList.add("hidden");
         viewedProfileUser = { uid: partnerUid, name: partnerName };
-        startPrivateWithViewed();
+        if (typeof startPrivateWithViewed === "function") {
+            startPrivateWithViewed();
+        }
+        this.markChatAsRead(partnerUid);
+        this.scrollMessagesToBottom();
     },
 
     markChatAsRead(partnerUid) {
@@ -79,9 +141,13 @@ const PrivateChatModule = {
     },
 
     async clearPrivateHistory(targetUid) {
+        if (!currentUser || !targetUid) return;
         const chatId = this.getChatId(currentUser.uid, targetUid);
         await db.ref(`private_chats/${chatId}`).remove();
         await db.ref(`pm_inbox/${currentUser.uid}/${targetUid}`).remove();
-        document.getElementById("pm-messages-box").innerHTML = `<div class="text-[11px] text-slate-500 text-center py-4">تم مسح سجل المحادثة.</div>`;
+        const box = document.getElementById("pm-messages-box");
+        if (box) {
+            box.innerHTML = `<div class="text-[11px] text-slate-500 text-center py-4">تم مسح سجل المحادثة.</div>`;
+        }
     }
 };
