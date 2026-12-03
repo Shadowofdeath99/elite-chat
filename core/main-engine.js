@@ -362,7 +362,7 @@ function appendChatMessage(key, msg, prepend = false) {
                     <button onclick="RoomsChatModule.setWhisperTo('${msg.uid}', '${escapeHTML(msg.name)}')" title="همس خاص في الغرفة"><i class="fa-solid fa-user-secret hover:text-purple-400"></i></button>
                     <button onclick="mentionUser('${escapeHTML(msg.name)}')" title="منشن"><i class="fa-solid fa-at"></i></button>
                     <button onclick="WhisperReportsModule.submitReport('${msg.uid}', '${escapeHTML(msg.name)}', 'تبليغ سريع', '${escapeHTML(msg.text || "")}').then(()=>alert('تم إرسال البلاغ للإدارة'))" title="تبليغ"><i class="fa-solid fa-flag hover:text-amber-400"></i></button>
-                    ${canDel ? `<button onclick="db.ref('rooms/${currentRoom}/messages/${key}').remove()" title="حذف"><i class="fa-solid fa-trash hover:text-rose-500"></i></button>` : ""}
+                    ${canDel ? `<button onclick="deleteRoomMessage('${currentRoom}', '${key}')" title="حذف"><i class="fa-solid fa-trash hover:text-rose-500"></i></button>` : ""}
                 </div>
             </div>
             ${bodyHTML}
@@ -761,7 +761,7 @@ function listenWallPosts() {
                     <div class="font-bold text-xs text-blue-400">${escapeHTML(p.name)}</div>
                     <p class="text-sm text-slate-200">${escapeHTML(p.content)}</p>
                     <div class="flex items-center gap-4 text-xs">
-                        <button onclick="db.ref('wall_posts/${c.key}/likes').set(firebase.database.ServerValue.increment(1))" class="text-rose-400 font-bold"><i class="fa-solid fa-heart"></i> ${p.likes || 0}</button>
+                        <button onclick="likeWallPost('${c.key}')" class="text-rose-400 font-bold"><i class="fa-solid fa-heart"></i> ${p.likes || 0}</button>
                         <span class="text-slate-400"><i class="fa-regular fa-comment"></i> ${comments.length} تعليق</span>
                     </div>
                     <div class="space-y-1">${commentsHTML}</div>
@@ -808,64 +808,6 @@ function switchCenterView(view) {
     ["chat", "wall", "shop"].forEach(v => document.getElementById(`center-${v}`).classList.toggle("hidden", v !== view));
     if (view === "shop") renderShopCatalog();
 }
-
-function renderShopCatalog() {
-    const box = document.getElementById("shop-items-grid");
-    box.innerHTML = ShopInventoryModule.catalog.map(item => `
-        <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between">
-            <div class="font-bold text-sm text-white mb-1">${ccSafeEscapeHtml(item.name)}</div>
-            <div class="text-xs text-amber-400 mb-3">${item.price} عملة ذهبية</div>
-            <button onclick="ShopInventoryModule.buyItem('${item.id}').then(()=>alert('تم الشراء بنجاح!')).catch(e=>alert(e.message))" class="bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded-xl text-xs font-bold">شراء وتفعيل</button>
-        </div>
-    `).join("");
-}
-
-function mentionUser(name) {
-    const inp = document.getElementById("chat-msg-input");
-    inp.value += `@${name} `;
-    inp.focus();
-}
-
-function toggleRadioStream() {
-    const audio = document.getElementById("live-radio-audio");
-    if (audio.paused) { audio.src = VoiceMicsModule.radioStations[0].url; audio.play(); }
-    else { audio.pause(); }
-}
-
-function escapeHTML(str) {
-    return String(str || "").replace(/[&<>'"]/g, t => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[t]));
-}
-
-function logoutSession() {
-    if (currentUser) db.ref(`online_users/${currentUser.uid}`).remove();
-    AuthSecurityModule.clearLocalSession(); auth.signOut().then(() => location.reload());
-}
-
-
-async function loadSecurityQuestionUI() {
-    const email = document.getElementById("rec-email").value.trim();
-    if (!email) return alert("يرجى إدخال البريد الإلكتروني أولاً.");
-    try {
-        const data = await AuthSecurityModule.fetchSecurityQuestionByEmail(email);
-        document.getElementById("rec-question-text").innerText = data.question;
-        document.getElementById("rec-question-box").classList.remove("hidden");
-    } catch (e) {
-        alert(e.message);
-    }
-}
-
-async function submitSecurityRecoveryUI() {
-    const email = document.getElementById("rec-email").value.trim();
-    const ans = document.getElementById("rec-answer-input").value.trim();
-    try {
-        await AuthSecurityModule.verifySecurityAnswerAndReset(email, ans);
-        alert("إجابة صحيحة! تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني بنجاح.");
-        switchAuthMode("login");
-    } catch (e) {
-        alert(e.message);
-    }
-}
-
 
 function renderShopCatalog() {
     const box = document.getElementById("shop-items-grid");
@@ -961,3 +903,12 @@ function loadCustomRoomsFromDB() {
         renderRoomsSidebar();
     });
 }
+
+window.deleteRoomMessage = function(roomId, msgKey) {
+  if (!roomId || !msgKey || typeof db === "undefined") return;
+  return db.ref("rooms/" + roomId + "/messages/" + msgKey).remove();
+};
+window.likeWallPost = function(postId) {
+  if (!postId || typeof db === "undefined") return;
+  return db.ref("wall_posts/" + postId + "/likes").set(firebase.database.ServerValue.increment(1));
+};

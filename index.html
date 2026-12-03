@@ -541,131 +541,6 @@
         </div>
     </div>
 
-    <!-- نافذة البروفايل الكامل -->
-    <div id="profile-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl my-auto">
-            <div id="prof-cover-banner" class="h-24 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 relative p-3 flex justify-end items-start">
-                <button onclick="document.getElementById('profile-modal').classList.add('hidden'); document.getElementById('prof-mp3-player').pause();" class="w-8 h-8 rounded-full bg-black/50 text-white hover:bg-black"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="px-5 pb-5 -mt-10 space-y-3">
-                <div class="flex items-end justify-between">
-                    <div id="prof-avatar-box" class="w-20 h-20 rounded-2xl bg-slate-800 border-4 border-slate-900 overflow-hidden flex items-center justify-center text-3xl shadow-xl"></div>
-                    <div class="text-left">
-                        <div class="text-xs text-amber-400 font-bold" id="prof-modal-rating">0.0 ⭐ (0)</div>
-                        <div id="prof-star-buttons" class="flex gap-1 mt-1 text-xs"></div>
-                    </div>
-                </div>
-                <div>
-                    <h3 id="prof-modal-name" class="text-lg font-black">الاسم</h3>
-                    <div id="prof-modal-rank" class="text-xs text-slate-400">الرتبة</div>
-                    <div id="prof-vip-timer" class="hidden text-[11px] text-amber-400 font-bold mt-1"></div>
-                </div>
-                <div id="prof-mp3-box" class="hidden bg-slate-950 border border-purple-500/30 rounded-xl p-2 flex items-center gap-2">
-                    <i class="fa-solid fa-music text-purple-400 text-xs"></i>
-                    <audio id="prof-mp3-player" controls class="h-7 w-full"></audio>
-                </div>
-                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
-                    <button id="prof-btn-about" onclick="ProfileSystemModule.switchProfileTab('about')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white">عن العضو</button>
-                    <button id="prof-btn-album" onclick="ProfileSystemModule.switchProfileTab('album')" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400">ألبوم الصور 📸</button>
-                    <button id="prof-btn-settings" onclick="ProfileSystemModule.switchProfileTab('settings')" class="hidden flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400">الإعدادات الـ 6 ⚙️</button>
-                </div>
-                <div id="prof-tab-about" class="space-y-3">
-                    <p id="prof-modal-bio" class="bg-slate-950 p-3 rounded-xl text-xs text-slate-300"></p>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-400">تقدم المستوى:</span>
-                        <div class="w-44 bg-slate-800 h-2 rounded-full overflow-hidden"><div id="prof-xp-bar" class="bg-blue-500 h-full" style="width:10%"></div></div>
-                    </div>
-                    <div>
-                        <div class="text-[11px] font-bold text-amber-400 mb-1">🎁 صندوق الهدايا المستلمة:</div>
-                        <div id="prof-received-gifts" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto"></div>
-                    </div>
-                    <div id="prof-send-gifts-bar" class="flex flex-wrap gap-1.5 justify-center"></div>
-                    <div id="prof-other-controls" class="hidden grid grid-cols-3 gap-2 pt-2 border-t border-slate-800">
-                        <button onclick="startPrivateWithViewed()" class="bg-blue-600 text-white py-2 rounded-xl text-xs font-bold">رسالة خاصة</button>
-                        <button onclick="FriendsIgnoreModule.sendFriendRequest(viewedProfileUser.uid).then(()=>alert('تم إرسال طلب الصداقة'))" class="bg-emerald-600/20 text-emerald-400 py-2 rounded-xl text-xs font-bold">إضافة صديق</button>
-                        <button onclick="FriendsIgnoreModule.toggleIgnoreUser(viewedProfileUser.uid).then(s=>alert(s?'تم تجاهل العضو':'تم إلغاء التجاهل'))" class="bg-rose-600/20 text-rose-400 py-2 rounded-xl text-xs font-bold">تجاهل</button>
-                    </div>
-                    <div id="prof-admin-controls" class="hidden border-t border-slate-800 pt-3 space-y-2">
-                        <div class="text-xs font-bold text-orange-400">إدارة العضو (ترقية وبريميوم 30 يوم):</div>
-                        <div class="flex gap-2">
-                            <select id="acp-rank-dropdown" class="flex-1 bg-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white"></select>
-                            <button onclick="adminSetRank()" class="bg-amber-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">تعيين</button>
-                        </div>
-                        <button onclick="adminGrant30DaysVip()" class="w-full bg-purple-600 hover:bg-purple-500 text-white py-2 rounded-xl text-xs font-bold">🎁 إهداء VIP ملكي لمدة 30 يوم</button>
-                    </div>
-                </div>
-                <div id="prof-tab-album" class="hidden space-y-3">
-                    <div id="prof-album-upload-bar" class="hidden">
-                        <label class="w-full bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
-                            <i class="fa-solid fa-camera"></i> رفع صورة جديدة إلى ألبومي
-                            <input type="file" accept="image/*" onchange="ProfileSystemModule.uploadAlbumPhoto(this)" class="hidden">
-                        </label>
-                    </div>
-                    <div id="prof-album-grid" class="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto"></div>
-                </div>
-                <div id="prof-tab-settings" class="hidden space-y-2.5 max-h-72 overflow-y-auto pr-1 text-xs">
-                    <div class="grid grid-cols-2 gap-2">
-                        <div><label class="text-[10px] text-slate-400">1. الاسم المستعار:</label><input type="text" id="set-prof-name" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white"></div>
-                        <div><label class="text-[10px] text-slate-400">2. حالة المزاج:</label><input type="text" id="set-prof-mood" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white"></div>
-                    </div>
-                    <div><label class="text-[10px] text-slate-400">النبذة الشخصية (Bio):</label><input type="text" id="set-prof-bio" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white"></div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div><label class="text-[10px] text-slate-400">3. حالة التواجد:</label><select id="set-prof-status" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white"><option value="online">متصل 🟢</option><option value="busy">مشغول 🔴</option><option value="away">بالخارج 🌙</option><option value="invisible">متخفي 👻</option></select></div>
-                        <div><label class="text-[10px] text-slate-400">4. خصوصية الخاص:</label><select id="set-prof-pm" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white"><option value="all">الجميع</option><option value="friends">الأصدقاء فقط</option><option value="none">إغلاق الخاص</option></select></div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div><label class="text-[10px] text-slate-400">5. لون الغلاف:</label><select id="set-prof-cover" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white"><option value="from-blue-600 via-indigo-600 to-purple-600">أزرق ملكي</option><option value="from-orange-600 via-rose-600 to-purple-700">غروب ناري</option><option value="from-emerald-600 via-teal-600 to-cyan-700">زمردي</option><option value="from-amber-500 via-yellow-600 to-orange-700">ذهبي فاخر</option></select></div>
-                        <div><label class="text-[10px] text-slate-400">الصورة الرمزية:</label><label class="w-full bg-slate-800 hover:bg-slate-700 text-center py-1.5 rounded-lg cursor-pointer block text-sky-400 font-bold">اختر صورة 📷<input type="file" accept="image/*" onchange="ProfileSystemModule.updateProfileAvatarFile(this)" class="hidden"></label></div>
-                    </div>
-                    <div><label class="text-[10px] text-slate-400">6. رابط موسيقى البروفايل (MP3 URL):</label><input type="url" id="set-prof-mp3" placeholder="https://example.com/song.mp3" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white"></div>
-                    <button onclick="ProfileSystemModule.saveProfileSettings()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-xl font-bold">حفظ كافة الإعدادات ✔</button>
-                    <div class="border-t border-slate-800 pt-2 flex gap-2"><input type="password" id="set-new-password" placeholder="كلمة مرور جديدة..." class="flex-1 bg-slate-800 rounded-lg px-2.5 py-1.5 text-white"><button onclick="ProfileSystemModule.changeAccountPassword()" class="bg-amber-600 text-white px-3 py-1.5 rounded-lg font-bold">تغيير الباسورد</button></div>
-                    <div id="prof-my-controls" class="border-t border-slate-800 pt-2 space-y-2">
-                        <div class="font-bold text-rose-400">تخصيص الاسم بالروبي (16,777,216 لون):</div>
-                        <div class="flex items-center gap-2"><input type="color" id="prof-ruby-color" value="#ff6b00" class="w-10 h-7 rounded bg-slate-800"><select id="prof-ruby-font" class="bg-slate-800 rounded-lg px-2 py-1 text-white flex-1"><option value="Cairo">خط Cairo</option><option value="Amiri">خط Amiri</option><option value="Reem Kufi">خط Reem Kufi</option><option value="Aref Ruqaa">خط Aref Ruqaa</option></select><label class="flex items-center gap-1"><input type="checkbox" id="prof-ruby-glow"> توهج</label></div>
-                        <button onclick="applyColorFromProfile()" class="w-full bg-rose-600 text-white py-1.5 rounded-xl font-bold">تطبيق اللون والخط (10 روبي 💎)</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- نافذة الخاص العائمة -->
-    <div id="pm-floating-box" class="modal-box hidden fixed bottom-14 left-4 z-40 w-80 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
-        <div class="bg-purple-700 px-3 py-2 flex justify-between items-center text-xs font-bold">
-            <div><span id="pm-target-title">خاص</span><span id="pm-typing-indicator" class="hidden text-[10px] text-amber-200 mr-1.5">جاري الكتابة... ✍️</span></div>
-            <div class="flex items-center gap-2">
-                <button onclick="PrivateChatModule.clearPrivateHistory(activePrivateUser?.uid)" title="مسح سجل المحادثة" class="text-purple-200 hover:text-white"><i class="fa-solid fa-trash-can"></i></button>
-                <button onclick="document.getElementById('pm-floating-box').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-        </div>
-        <div id="pm-messages-box" class="h-48 overflow-y-auto p-2.5 space-y-1.5 bg-slate-950"></div>
-        <form onsubmit="sendPmMessage(event)" class="p-2 flex gap-1.5 bg-slate-900">
-            <input type="text" id="pm-text-input" oninput="PrivateChatModule.notifyTyping(activePrivateUser?.uid)" placeholder="اكتب في الخاص..." class="flex-1 bg-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white">
-            <button type="submit" class="bg-purple-600 px-3 py-1.5 rounded-lg text-xs font-bold">إرسال</button>
-        </form>
-    </div>
-
-    <!-- نافذة صندوق الرسائل الخاصة الواردة -->
-    <div id="pm-inbox-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-5 space-y-3">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3"><h3 class="font-black text-base text-purple-400">✉️ الرسائل الخاصة الواردة</h3><button onclick="document.getElementById('pm-inbox-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-            <div id="pm-inbox-list" class="h-72 overflow-y-auto space-y-2"></div>
-        </div>
-    </div>
-
-    <!-- نافذة الأصدقاء والتجاهل -->
-    <div id="friends-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-5 space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3"><h3 class="font-black text-base text-sky-400">👥 الأصدقاء والطلبات والتجاهل</h3><button onclick="document.getElementById('friends-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-            <div class="space-y-3 max-h-96 overflow-y-auto">
-                <div><div class="text-xs font-bold text-blue-400 mb-1.5">طلبات الصداقة الواردة:</div><div id="friend-requests-list" class="space-y-1.5"></div></div>
-                <div class="border-t border-slate-800 pt-2"><div class="text-xs font-bold text-emerald-400 mb-1.5">قائمة أصدقائي:</div><div id="my-friends-list" class="space-y-1.5"></div></div>
-                <div class="border-t border-slate-800 pt-2"><div class="text-xs font-bold text-rose-400 mb-1.5">قائمة التجاهل والحظر الشخصي:</div><div id="my-ignored-list" class="space-y-1.5"></div></div>
-            </div>
-        </div>
-    </div>
-
     <!-- نافذة دليل الرتب الـ 13 -->
     <div id="ranks-guide-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-2xl p-5 space-y-4">
@@ -717,7 +592,6 @@
         </div>
     </div>
 
-    <audio id="live-radio-audio" preload="none"></audio>
 
     <!-- تحميل حزم Firebase الأساسية -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>

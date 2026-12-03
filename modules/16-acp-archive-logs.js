@@ -187,8 +187,17 @@ const AcpArchiveModule = {
                         <div><b class="text-amber-400">${escapeHTML(r.reporterName)}</b> بلّغ عن <b class="text-rose-400">${escapeHTML(r.targetName)}</b></div>
                         <div class="text-slate-400 text-[11px]">الرسالة: "${escapeHTML(r.snippet)}"</div>
                     </div>
-                    <button onclick="db.ref('admin_reports/${c.key}').remove().then(()=>AcpArchiveModule.loadAcpReportsList())" class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">إغلاق</button>
+                    <button onclick="closeAdminReport('${c.key}')" class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg">إغلاق</button>
                 </div>` + box.innerHTML;
         });
     }
+};
+
+window.closeAdminReport = function(reportId) {
+  if (!reportId || typeof db === "undefined") return;
+  return db.ref("admin_reports/" + reportId).remove().then(function() {
+    if (window.AcpArchiveModule && typeof AcpArchiveModule.loadAcpReportsList === "function") {
+      AcpArchiveModule.loadAcpReportsList();
+    }
+  });
 };

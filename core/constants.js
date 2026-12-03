@@ -7,3 +7,28 @@ const APP_CONFIG = {
     ANTI_FLOOD_MS: 2000,
     MAX_MSG_LENGTH: 500
 };
+window.EliteHelpers = window.EliteHelpers || {
+    getDb() {
+        return typeof firebase !== "undefined" && typeof firebase.database === "function"
+            ? firebase.database()
+            : null;
+    },
+    getUid() {
+        if (window.currentUserProfile && window.currentUserProfile.uid) return window.currentUserProfile.uid;
+        if (window.currentUser && window.currentUser.uid) return window.currentUser.uid;
+        if (typeof firebase !== "undefined" && typeof firebase.auth === "function" && firebase.auth().currentUser) {
+            return firebase.auth().currentUser.uid;
+        }
+        return null;
+    },
+    getRoomId() {
+        return window.currentRoomId || window.activeRoom || window.currentRoom || "general";
+    },
+    notify(title, text, actionLabel, cb) {
+        if (window.LiveAlertsAndWall && typeof window.LiveAlertsAndWall.showLiveToast === "function") {
+            window.LiveAlertsAndWall.showLiveToast(title, text, actionLabel, cb);
+        } else {
+            alert(text ? `${title}\n${text}` : title);
+        }
+    }
+};

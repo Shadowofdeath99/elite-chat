@@ -229,7 +229,7 @@ function listenToWallPosts() {
             </div>
             <p class="text-sm text-slate-200 leading-relaxed">${escapeHTML(p.content)}</p>
             <div class="pt-2 border-t border-slate-800/80 flex items-center gap-4 text-xs text-slate-400">
-                <button onclick="db.ref('wall_posts/${snap.key}/likes').set(firebase.database.ServerValue.increment(1))" class="hover:text-rose-500 flex items-center gap-1 transition">
+                <button onclick="likeWallPost('${snap.key}')" class="hover:text-rose-500 flex items-center gap-1 transition">
                     <i class="fa-solid fa-heart text-rose-500"></i> <span>${p.likes || 0}</span> إعجاب
                 </button>
             </div>
@@ -365,3 +365,8 @@ function logout() {
     if (currentUser) db.ref(`online_users/${currentUser.uid}`).remove();
     auth.signOut().then(() => location.reload());
 }
+
+window.likeWallPost = function(postId) {
+  if (!postId || typeof db === "undefined") return;
+  return db.ref("wall_posts/" + postId + "/likes").set(firebase.database.ServerValue.increment(1));
+};
