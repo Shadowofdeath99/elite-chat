@@ -573,3 +573,38 @@ setTimeout(() => {
   setTimeout(applyInputExpansion, 300);
   setTimeout(applyInputExpansion, 1000);
 })();
+
+// === تحسين وضوح قائمة الأعضاء على اليمين وضمان إعادة رسمها ===
+(function fixRightUsersListVisibility() {
+  function refreshUsersCol() {
+    const col = document.getElementById("cc-right-users-col");
+    if (!col) return;
+
+    col.style.setProperty("background", "rgba(248, 250, 252, 0.98)", "important");
+    col.style.setProperty("color", "#0f172a", "important");
+    col.style.setProperty("overflow-y", "auto", "important");
+
+    const listEl = document.getElementById("online-users-list");
+    if (listEl) {
+      listEl.style.setProperty("display", "block", "important");
+      listEl.style.setProperty("opacity", "1", "important");
+      listEl.style.setProperty("visibility", "visible", "important");
+
+      listEl.querySelectorAll("div, span, a, p, li, strong, small, label").forEach((el) => {
+        if (el.closest("button")) return;
+        const comp = window.getComputedStyle(el);
+        const colRgb = comp.color || "";
+        if (colRgb.includes("255, 255, 255") || parseFloat(comp.opacity || "1") < 0.5) {
+          el.style.setProperty("color", "#0f172a", "important");
+          el.style.setProperty("opacity", "1", "important");
+        }
+      });
+    }
+
+    if (typeof window.renderOnlineUsersList === "function") {
+      try { window.renderOnlineUsersList(); } catch (_) {}
+    }
+  }
+
+  [400, 1100, 2200, 3600].forEach((ms) => setTimeout(refreshUsersCol, ms));
+})();
