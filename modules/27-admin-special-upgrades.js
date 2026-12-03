@@ -1056,6 +1056,127 @@
     }
   }, true);
 
+  
+  // =========================================================
+  // 5. زر اختصار الإدارة السريع (⚙️) + عرض الأوسمة الخاصة في قائمة المتواجدين
+  // =========================================================
+  const ADMIN_RANKS = ["founder", "honor_owner", "owner", "co_owner", "super_admin", "admin", "smart_admin", "mod"];
+  const cachedSpecialTitles = {};
+  let titlesLoaded = false;
+
+  function preloadSpecialTitles() {
+    if (titlesLoaded) return;
+    const db = getDb();
+    if (!db) return;
+    titlesLoaded = true;
+    db.ref("profiles").on("value", (snap) => {
+      const all = snap.val() || {};
+      Object.entries(all).forEach(([uid, u]) => {
+        if (u && u.specialTitle) cachedSpecialTitles[uid] = u.specialTitle;
+        else delete cachedSpecialTitles[uid];
+      });
+      decorateOnlineUsersList();
+    });
+  }
+
+  function canCurrentUserModerate() {
+    const me = getMe();
+    return ADMIN_RANKS.includes(me.rank);
+  }
+
+  function extractUidFromUserRow(row) {
+    if (!row) return null;
+    if (row.dataset.uid) return row.dataset.uid;
+    if (row.dataset.userId) return row.dataset.userId;
+    const attrUid = row.getAttribute("data-uid") || row.getAttribute("data-id");
+    if (attrUid) return attrUid;
+
+    const onclickStr = row.getAttribute("onclick") || "";
+    const m = onclickStr.match(/["']([a-zA-Z0-9_-]{8,})["']/);
+    if (m) return m[1];
+
+    const childWithUid = row.querySelector("[data-uid], [onclick]");
+    if (childWithUid) {
+      if (childWithUid.dataset.uid) return childWithUid.dataset.uid;
+      const cm = (childWithUid.getAttribute("onclick") || "").match(/["']([a-zA-Z0-9_-]{8,})["']/);
+      if (cm) return cm[1];
+    }
+    return null;
+  }
+
+  function decorateOnlineUsersList() {
+    const list = document.getElementById("online-users-list");
+    if (!list) return;
+
+    const isAdmin = canCurrentUserModerate();
+    const rows = Array.from(list.children);
+
+    rows.forEach((row) => {
+      const uid = extractUidFromUserRow(row);
+      if (!uid) return;
+      row.dataset.ccResolvedUid = uid;
+
+      // 1. إظهار الوسام الخاص للعضو إن وجد
+      const titleText = cachedSpecialTitles[uid];
+      let badgeEl = row.querySelector(".cc-special-title-pill");
+      if (titleText) {
+        if (!badgeEl) {
+          badgeEl = document.createElement("span");
+          badgeEl.className = "cc-special-title-pill";
+          badgeEl.style.cssText = "display:inline-block;margin-right:5px;padding:1px 6px;border-radius:6px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:10px;font-weight:800;vertical-align:middle;";
+          const nameTarget = row.querySelector("strong, b, .user-name, span") || row;
+          nameTarget.appendChild(badgeEl);
+        }
+        badgeEl.textContent = titleText;
+      } else if (badgeEl) {
+        badgeEl.remove();
+      }
+
+      // 2. إضافة زر الاختصار الإداري السريع (⚙️) للإدارة فقط
+      if (!isAdmin) return;
+      if (row.querySelector(".cc-quick-admin-gear")) return;
+
+      row.style.setProperty("position", "relative", "important");
+      const gearBtn = document.createElement("button");
+      gearBtn.type = "button";
+      gearBtn.className = "cc-quick-admin-gear";
+      gearBtn.title = "إدارة سريعة: طرد / كتم / باند / ترقية";
+      gearBtn.innerHTML = "⚙️";
+      gearBtn.style.cssText = "position:absolute;left:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:7px;border:1px solid rgba(37,99,235,0.35);background:rgba(37,99,235,0.12);color:#2563eb;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5;transition:all 0.15s;";
+
+      gearBtn.addEventListener("mouseenter", () => {
+        gearBtn.style.background = "#2563eb";
+        gearBtn.style.color = "#ffffff";
+      });
+      gearBtn.addEventListener("mouseleave", () => {
+        gearBtn.style.background = "rgba(37,99,235,0.12)";
+        gearBtn.style.color = "#2563eb";
+      });
+
+      gearBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const rawName = (row.querySelector("strong, b, .user-name")?.textContent || row.textContent || "عضو").replace(/⚙️/g, "").trim();
+        openDirectMemberAdminModal(uid, rawName);
+      });
+
+      row.appendChild(gearBtn);
+    });
+  }
+
+  function initOnlineUsersObserver() {
+    preloadSpecialTitles();
+    const list = document.getElementById("online-users-list");
+    if (!list || list.dataset.ccAdminObserved) return;
+    list.dataset.ccAdminObserved = "1";
+
+    decorateOnlineUsersList();
+    const observer = new MutationObserver(() => decorateOnlineUsersList());
+    observer.observe(list, { childList: true, subtree: false });
+  }
+
+  setTimeout(initOnlineUsersObserver, 2000);
+
   setTimeout(startModerationEnforcementGuard, 2500);
 
   window.AdminSpecialUpgrades = {
