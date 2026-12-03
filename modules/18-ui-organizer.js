@@ -592,6 +592,75 @@ setTimeout(() => {
       if (form) {
         form.style.setProperty("padding", "8px 10px", "important");
         form.style.setProperty("gap", "8px", "important");
+
+// === تثبيت مستطيل الكتابة في أقصى قاع الشاشة وفوقه شريط الأدوات الرفيع مباشرة ===
+(function () {
+  function forceBottomChatInputLayout() {
+    const chatContainer = document.getElementById("center-chat");
+    if (!chatContainer) return;
+
+    const form = chatContainer.querySelector("form");
+    if (!form) return;
+
+    form.style.setProperty("position", "absolute", "important");
+    form.style.setProperty("bottom", "46px", "important");
+    form.style.setProperty("left", "0", "important");
+    form.style.setProperty("right", "0", "important");
+    form.style.setProperty("width", "100%", "important");
+    form.style.setProperty("z-index", "20", "important");
+    form.style.setProperty("background", "#0f172a", "important");
+    form.style.setProperty("border-top", "1px solid #334155", "important");
+    form.style.setProperty("padding", "10px 14px", "important");
+    form.style.setProperty("box-sizing", "border-box", "important");
+
+    const input = document.getElementById("chat-msg-input");
+    if (input) {
+      input.style.setProperty("flex", "1 1 auto", "important");
+      input.style.setProperty("height", "46px", "important");
+      input.style.setProperty("font-size", "15px", "important");
+      input.style.setProperty("padding", "10px 16px", "important");
+      input.style.setProperty("border-radius", "14px", "important");
+      input.style.setProperty("background", "#1e293b", "important");
+      input.style.setProperty("color", "#ffffff", "important");
+      input.style.setProperty("border", "1.5px solid #475569", "important");
+    }
+
+    let toolbar = form.previousElementSibling;
+    if (toolbar && (toolbar.id === "composer-context-bar" || toolbar.querySelector("button, select"))) {
+      toolbar.style.setProperty("position", "absolute", "important");
+      toolbar.style.setProperty("bottom", "102px", "important");
+      toolbar.style.setProperty("left", "0", "important");
+      toolbar.style.setProperty("right", "0", "important");
+      toolbar.style.setProperty("height", "32px", "important");
+      toolbar.style.setProperty("min-height", "32px", "important");
+      toolbar.style.setProperty("max-height", "32px", "important");
+      toolbar.style.setProperty("padding", "2px 10px", "important");
+      toolbar.style.setProperty("z-index", "19", "important");
+      toolbar.style.setProperty("background", "#090d16", "important");
+      toolbar.style.setProperty("border-top", "1px solid #1e293b", "important");
+      toolbar.style.setProperty("overflow", "hidden", "important");
+    }
+
+    const messagesContainer = document.getElementById("messages-container");
+    if (messagesContainer) {
+      messagesContainer.style.setProperty("position", "absolute", "important");
+      messagesContainer.style.setProperty("top", "90px", "important");
+      messagesContainer.style.setProperty("bottom", "102px", "important");
+      messagesContainer.style.setProperty("left", "0", "important");
+      messagesContainer.style.setProperty("right", "0", "important");
+      messagesContainer.style.setProperty("height", "auto", "important");
+      messagesContainer.style.setProperty("overflow-y", "auto", "important");
+    }
+
+    chatContainer.style.setProperty("position", "relative", "important");
+    chatContainer.style.setProperty("overflow", "hidden", "important");
+  }
+
+  setInterval(forceBottomChatInputLayout, 500);
+  window.addEventListener("load", forceBottomChatInputLayout);
+  window.addEventListener("resize", forceBottomChatInputLayout);
+})();
+
         form.style.setProperty("min-height", "56px", "important");
       }
       msgInput.style.setProperty("flex", "1 1 auto", "important");

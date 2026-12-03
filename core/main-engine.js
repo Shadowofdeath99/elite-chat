@@ -955,3 +955,55 @@ window.likeWallPost = function(postId) {
   if (!postId || typeof db === "undefined") return;
   return db.ref("wall_posts/" + postId + "/likes").set(firebase.database.ServerValue.increment(1));
 };
+
+// === مدير مركزي لإدارة وتنظيف اشتراكات Firebase ===
+(function initSubscriptionsManager() {
+    if (typeof window.escapeHTML !== "function") {
+        window.escapeHTML = function escapeHTML(val) {
+            return String(val ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        };
+    }
+
+    if (window.CCSubscriptions) return;
+
+    const registry = new Map();
+
+    window.CCSubscriptions = {
+        track(key, ref, eventType, handler) {
+            if (!ref || typeof ref.on !== "function" || typeof handler !== "function") return handler;
+            if (key) {
+                this.untrack(key);
+            }
+            ref.on(eventType, handler);
+            const bucketKey = key || Symbol("anon");
+            registry.set(bucketKey, { ref, eventType, handler });
+            return handler;
+        },
+        untrack(key) {
+            if (!key || !registry.has(key)) return;
+            const entry = registry.get(key);
+            try {
+                if (entry && entry.ref && typeof entry.ref.off === "function") {
+                    entry.ref.off(entry.eventType, entry.handler);
+                }
+            } catch (_) {}
+            registry.delete(key);
+        },
+        clearPrefix(prefix) {
+            if (!prefix) return;
+            Array.from(registry.keys()).forEach((k) => {
+                if (typeof k === "string" && k.startsWith(prefix)) {
+                    this.untrack(k);
+                }
+            });
+        },
+        clearAll() {
+            Array.from(registry.keys()).forEach((k) => this.untrack(k));
+        }
+    };
+})();
