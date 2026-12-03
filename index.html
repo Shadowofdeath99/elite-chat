@@ -310,7 +310,8 @@ input#chat-msg-input {
                     <input type="text" id="chat-msg-input" autocomplete="off" placeholder="اكتب رسالتك أو الصق رابط يوتيوب..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none">
                     <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-xl text-sm"><i class="fa-solid fa-paper-plane"></i></button>
                 </form>
-            </div>class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center justify-center"><i class="fa-regular fa-face-smile text-base"></i></button>
+            </div>
+                    <button type="button" onclick="RoomsChatModule.toggleEmojiDrawer()" title="إيموجي وملصقات" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center justify-center"><i class="fa-regular fa-face-smile text-base"></i></button>
                     <button type="button" id="voice-note-btn" onclick="VoiceMicsModule.toggleVoiceNoteRecording()" title="تسجيل رسالة صوتية فورية (حتى 15 ثانية)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-microphone-lines"></i></button>
                     <label class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 flex items-center justify-center cursor-pointer" title="إرسال صورة مؤقتة لمرة واحدة">
                         <i class="fa-solid fa-image"></i>
