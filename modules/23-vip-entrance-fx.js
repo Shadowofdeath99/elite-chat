@@ -161,7 +161,8 @@
     const db = firebase.database();
     const eventId = `${p.uid}_${Date.now()}`;
 
-    db.ref(`rooms/${roomId}/vip_entrance`).set({
+    const entRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/vip_entrance`) : db.ref(`rooms/${roomId}/vip_entrance`);
+    if (entRef) entRef.set({
       id: eventId,
       uid: p.uid,
       name: p.name || "عضو النخبة",
@@ -171,7 +172,8 @@
     });
 
     const styleCfg = RANK_STYLES[rankKey];
-    db.ref(`rooms/${roomId}/messages`).push({
+    const msgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : db.ref(`rooms/${roomId}/messages`);
+    if (msgRef) msgRef.push({
       uid: "system_entrance",
       name: "✨ استقبال النخبة",
       text: `${styleCfg.label} | رحّبوا جميعاً بانضمام «${p.name || "عضو النخبة"}» إلى الغرفة!`,
@@ -186,12 +188,17 @@
     if (attachedRoom === roomId) return;
 
     const db = firebase.database();
+    const subKey = "vip_entrance:room_listener";
     if (attachedRoom) {
-      db.ref(`rooms/${attachedRoom}/vip_entrance`).off();
+      if (window.CCDB && typeof window.CCDB.off === "function") {
+        window.CCDB.off(subKey, `rooms/${attachedRoom}/vip_entrance`);
+      } else {
+        db.ref(`rooms/${attachedRoom}/vip_entrance`).off();
+      }
     }
     attachedRoom = roomId;
 
-    db.ref(`rooms/${roomId}/vip_entrance`).on("value", (snap) => {
+    const handleEntrance = (snap) => {
       const data = snap.val();
       if (!data || !data.id || data.id === lastEntranceId) return;
       // تجاهل الأحداث القديمة الأقدم من 15 ثانية
@@ -225,7 +232,12 @@
           triggerEntranceBroadcast(window.currentUserProfile);
         }, 50);
       }
-    });
+    };
+    if (window.CCDB && typeof window.CCDB.on === "function") {
+      window.CCDB.on(subKey, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
+    } else {
+      db.ref(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
+    }
   }
 
   function initVipEntranceFx() {

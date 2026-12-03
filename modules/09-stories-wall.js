@@ -4,7 +4,9 @@ const StoriesWallModule = {
     allStoriesCache: {},
 
     async publishStoryWithMedia(text, imageUrl = "") {
-        await db.ref("stories").push({
+        const storiesRef = window.CCDB ? window.CCDB.ref("stories") : (typeof db !== "undefined" && db ? db.ref("stories") : null);
+        if (!storiesRef) return;
+        await storiesRef.push({
             uid: currentUser.uid,
             name: currentUser.name,
             rank: currentUser.rank,
@@ -19,7 +21,8 @@ const StoriesWallModule = {
     openStoryViewer(storyKey) {
         const s = this.allStoriesCache[storyKey];
         if (!s) return;
-        db.ref(`stories/${storyKey}/viewers/${currentUser.uid}`).set(currentUser.name);
+        const viewerRef = window.CCDB ? window.CCDB.ref(`stories/${storyKey}/viewers/${currentUser.uid}`) : (typeof db !== "undefined" && db ? db.ref(`stories/${storyKey}/viewers/${currentUser.uid}`) : null);
+        if (viewerRef) viewerRef.set(currentUser.name);
 
         const viewersList = s.viewers ? Object.values(s.viewers) : [];
         const modal = document.getElementById("story-viewer-modal");
@@ -46,7 +49,9 @@ const StoriesWallModule = {
         const inp = document.getElementById(`wall-cmt-input-${postKey}`);
         const txt = inp ? inp.value.trim() : "";
         if (!txt) return;
-        await db.ref(`wall_posts/${postKey}/comments`).push({
+        const cmtRef = window.CCDB ? window.CCDB.ref(`wall_posts/${postKey}/comments`) : (typeof db !== "undefined" && db ? db.ref(`wall_posts/${postKey}/comments`) : null);
+        if (!cmtRef) return;
+        await cmtRef.push({
             uid: currentUser.uid,
             name: currentUser.name,
             text: txt,
