@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 /**
  * الوحدة 21: نظام مزاد الألقاب والشارات النادرة (VIP Auction)
  * متوافق مع Firebase Realtime Database ومحفظة الذهب والروبي لشات النخبة VIP
@@ -131,7 +139,7 @@
     }
 
     const db = firebase.database();
-    const profileRef = db.ref(`profiles/${uid}`);
+    const profileRef = __ccRef(`profiles/${uid}`);
 
     profileRef.once("value").then((snap) => {
       const profile = snap.val() || {};
@@ -145,14 +153,14 @@
 
       // إرجاع الذهب للمزايد السابق إن وجد
       if (activeAuction.leaderUid && activeAuction.leaderUid !== uid && activeAuction.currentBid > 0) {
-        const prevRef = db.ref(`profiles/${activeAuction.leaderUid}/coins`);
+        const prevRef = __ccRef(`profiles/${activeAuction.leaderUid}/coins`);
         prevRef.once("value").then((pSnap) => {
           prevRef.set(Number(pSnap.val() || 0) + Number(activeAuction.currentBid || 0));
         });
       }
 
       const bidderName = profile.name || window.currentUserProfile?.name || "عضو النخبة";
-      db.ref("auctions/active").update({
+      __ccRef("auctions/active").update({
         currentBid: amount,
         leaderUid: uid,
         leaderName: bidderName,
@@ -160,7 +168,7 @@
       });
 
       const roomId = getActiveRoomId();
-      db.ref(`rooms/${roomId}/messages`).push({
+      __ccRef(`rooms/${roomId}/messages`).push({
         uid: "system_auction",
         name: "🔨 مزاد النخبة",
         text: `زايد ${bidderName} بمبلغ ${amount} 🪙 على «${activeAuction.itemTitle}»!`,
@@ -179,7 +187,7 @@
     const price = Math.max(50, Number(startPrice || 100));
     const title = itemTitle.trim() || "👑 لقب إمبراطور النخبة (7 أيام)";
 
-    db.ref("auctions/active").set({
+    __ccRef("auctions/active").set({
       active: true,
       itemTitle: title,
       currentBid: price,
@@ -190,7 +198,7 @@
     });
 
     const roomId = getActiveRoomId();
-    db.ref(`rooms/${roomId}/messages`).push({
+    __ccRef(`rooms/${roomId}/messages`).push({
       uid: "system_auction",
       name: "🔨 مزاد النخبة",
       text: `بدأ الآن مزاد نادر على «${title}» بسعر افتتاحي ${price} 🪙! افتح المزاد من الشريط السفلي للمنافسة.`,

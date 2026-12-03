@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 /**
  * الوحدة 24: التطوير الاحترافي للمايكات الصوتية (Voice Mics Pro)
  * - مؤشر نبض صوتي حي (Live Audio Visualizer Ring)
@@ -191,7 +199,7 @@
 
     const roomId = getActiveRoomId();
     const db = firebase.database();
-    const reqRef = db.ref(`rooms/${roomId}/mic_requests/${uid}`);
+    const reqRef = __ccRef(`rooms/${roomId}/mic_requests/${uid}`);
     const btn = document.getElementById("cc-vpro-hand-btn");
 
     if (requestsMap[uid]) {
@@ -206,7 +214,7 @@
         btn.classList.add("active");
         btn.innerHTML = `<i class="fas fa-check"></i> <span>تم إرسال الطلب</span>`;
       }
-      db.ref(`rooms/${roomId}/messages`).push({
+      __ccRef(`rooms/${roomId}/messages`).push({
         uid: "system_mic",
         name: "🎙️ إدارة المايكات",
         text: `✋ رفع «${name}» يده لطلب التحدث على المايك!`,
@@ -268,17 +276,17 @@
 
     const db = firebase.database();
     if (attachedRoom) {
-      db.ref(`rooms/${attachedRoom}/mics_status`).off();
-      db.ref(`rooms/${attachedRoom}/mic_requests`).off();
+      __ccRef(`rooms/${attachedRoom}/mics_status`).off();
+      __ccRef(`rooms/${attachedRoom}/mic_requests`).off();
     }
     attachedRoom = roomId;
 
-    db.ref(`rooms/${roomId}/mics_status`).on("value", (snap) => {
+    __ccRef(`rooms/${roomId}/mics_status`).on("value", (snap) => {
       speakingStateMap = snap.val() || {};
       enhanceMicsBar();
     });
 
-    db.ref(`rooms/${roomId}/mic_requests`).on("value", (snap) => {
+    __ccRef(`rooms/${roomId}/mic_requests`).on("value", (snap) => {
       requestsMap = snap.val() || {};
       const count = Object.keys(requestsMap).length;
       const badge = document.getElementById("cc-vpro-requests-badge");

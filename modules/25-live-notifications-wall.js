@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 /**
  * الوحدة 25: بنر النظام العلوي التنازلي + تنظيم الإشعارات اللحظية + تفاعلات الحائط
  * متوافقة مع Firebase Realtime Database وبروفايل النخبة الموسّع
@@ -459,7 +467,7 @@
     const db = firebase.database();
 
     // مراقبة إعدادات التحديث/الريستارت والرسائل العامة من system_settings
-    db.ref("system_settings").on("value", (snap) => {
+    __ccRef("system_settings").on("value", (snap) => {
       const s = snap.val() || {};
       const msg = s.systemBannerText || s.updateNotice || s.announcementText || "";
       const countdownSec = Number(s.restartCountdownSec || s.updateCountdownSec || 0);
@@ -481,7 +489,7 @@
     });
 
     // مراقبة التنبيهات العامة الجديدة في global_alerts
-    const alertsRef = db.ref("global_alerts").limitToLast(1);
+    const alertsRef = __ccRef("global_alerts").limitToLast(1);
     alertsRef.once("value").then(() => { initialGlobalAlertsLoaded = true; });
     alertsRef.on("child_added", (snap) => {
       if (!initialGlobalAlertsLoaded) return;
@@ -508,7 +516,7 @@
     const db = firebase.database();
 
     // 1. مراقبة رسائل الصراحة السرية الجديدة
-    const sarahahRef = db.ref(`sarahah/${uid}`).limitToLast(1);
+    const sarahahRef = __ccRef(`sarahah/${uid}`).limitToLast(1);
     sarahahRef.once("value").then(() => { initialSarahahLoaded = true; });
     sarahahRef.on("child_added", (snap) => {
       if (!initialSarahahLoaded) return;
@@ -527,7 +535,7 @@
     });
 
     // 2. مراقبة تحديات الرهان بالذهب (Duels)
-    const duelsRef = db.ref(`duels/${uid}`).limitToLast(1);
+    const duelsRef = __ccRef(`duels/${uid}`).limitToLast(1);
     duelsRef.once("value").then(() => { initialDuelsLoaded = true; });
     duelsRef.on("child_added", (snap) => {
       if (!initialDuelsLoaded) return;

@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 /**
  * الوحدة 03: نظام الهمس السري داخل الغرفة والبلاغات الإدارية الفورية
  */
@@ -38,7 +46,7 @@
     if (!text || !text.trim()) return;
 
     const roomId = getRoomId();
-    db.ref(`rooms/${roomId}/whispers/${targetUid}`).push({
+    __ccRef(`rooms/${roomId}/whispers/${targetUid}`).push({
       fromUid: me.uid,
       fromName: me.name,
       toUid: targetUid,
@@ -58,7 +66,7 @@
     const reason = reasonText || prompt(`🚨 اكتب سبب البلاغ ضد «${targetName || "العضو"}»:`);
     if (!reason || !reason.trim()) return;
 
-    db.ref("admin_reports").push({
+    __ccRef("admin_reports").push({
       reporterUid: me.uid,
       reporterName: me.name,
       targetUid: targetUid || "unknown",
@@ -68,7 +76,7 @@
       status: "pending",
       timestamp: Date.now()
     }).then(() => {
-      db.ref("admin_logs").push({
+      __ccRef("admin_logs").push({
         action: `بلاغ من ${me.name} ضد ${targetName || "عضو"}: ${reason.trim()}`,
         by: me.name,
         timestamp: Date.now()
@@ -85,13 +93,13 @@
     if (boundRoom === roomId && boundUid === me.uid) return;
 
     if (boundRoom && boundUid) {
-      db.ref(`rooms/${boundRoom}/whispers/${boundUid}`).off();
+      __ccRef(`rooms/${boundRoom}/whispers/${boundUid}`).off();
     }
     boundRoom = roomId;
     boundUid = me.uid;
     initialWhispersDone = false;
 
-    const ref = db.ref(`rooms/${roomId}/whispers/${me.uid}`).limitToLast(1);
+    const ref = __ccRef(`rooms/${roomId}/whispers/${me.uid}`).limitToLast(1);
     ref.once("value").then(() => { initialWhispersDone = true; });
     ref.on("child_added", (snap) => {
       if (!initialWhispersDone) return;

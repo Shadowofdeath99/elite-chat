@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 /**
  * الوحدة 22: البوت التفاعلي الذكي والمسابقات التلقائية (Quiz & Interactive Bot)
  * متوافق مع Firebase Realtime Database ونظام الذهب والخبرة لشات النخبة VIP
@@ -62,7 +70,7 @@
   function launchNewQuiz(roomId, force) {
     if (typeof firebase === "undefined" || !firebase.database) return;
     const db = firebase.database();
-    const quizRef = db.ref(`rooms/${roomId}/active_quiz`);
+    const quizRef = __ccRef(`rooms/${roomId}/active_quiz`);
 
     quizRef.once("value").then((snap) => {
       const current = snap.val();
@@ -108,16 +116,16 @@
 
     const db = firebase.database();
     if (attachedRoom) {
-      db.ref(`rooms/${attachedRoom}/active_quiz`).off();
-      db.ref(`rooms/${attachedRoom}/messages`).off();
+      __ccRef(`rooms/${attachedRoom}/active_quiz`).off();
+      __ccRef(`rooms/${attachedRoom}/messages`).off();
     }
     attachedRoom = roomId;
 
-    db.ref(`rooms/${roomId}/active_quiz`).on("value", (snap) => {
+    __ccRef(`rooms/${roomId}/active_quiz`).on("value", (snap) => {
       activeQuiz = snap.val() || null;
     });
 
-    db.ref(`rooms/${roomId}/messages`).limitToLast(1).on("child_added", (snap) => {
+    __ccRef(`rooms/${roomId}/messages`).limitToLast(1).on("child_added", (snap) => {
       const msgKey = snap.key;
       if (lastHandledMsgKey === msgKey) return;
       lastHandledMsgKey = msgKey;
@@ -157,7 +165,7 @@
           const coins = Number(activeQuiz.rewardCoins || 100);
           const xp = Number(activeQuiz.rewardXp || 50);
 
-          db.ref(`rooms/${roomId}/active_quiz`).update({
+          __ccRef(`rooms/${roomId}/active_quiz`).update({
             active: false,
             winnerUid: myUid,
             winnerName: msg.name || "عضو النخبة",
