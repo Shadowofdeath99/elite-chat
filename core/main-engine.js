@@ -515,25 +515,38 @@ function listenOnlineUsers() {
 
 function renderOnlineUsersList() {
     const box = document.getElementById("online-users-list");
-    const q = (document.getElementById("search-users-input")?.value || "").toLowerCase();
-    box.innerHTML = allOnlineUsers
-        .filter(u => u.name.toLowerCase().includes(q))
-        .map(u => {
-            const rObj = getRankObj(u.rank);
-            return `
-            <div onclick="openProfileModal('${u.uid}')" class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-800 cursor-pointer transition">
-                <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
-                        ${u.avatarUrl ? `<img src="${escapeHTML(u.avatarUrl)}" onerror="this.outerHTML='👩🏻'" class="w-full h-full object-cover">` : rObj.getBadgeHTML()}
-                    </div>
-                    <div class="truncate">
-                        <div class="text-xs truncate">${rObj.getBadgeHTML()} ${renderStyledUserName(u)}</div>
-                        <div class="text-[10px] text-slate-400 truncate">${escapeHTML(u.mood || rObj.label)}</div>
-                    </div>
+    if (!box) return;
+    const usersCol = document.getElementById("cc-right-users-col") || box.closest("aside");
+    if (usersCol && !usersCol.classList.contains("collapsed")) {
+        usersCol.style.removeProperty("display");
+        usersCol.classList.remove("hidden");
+        usersCol.style.display = "flex";
+    }
+    const list = Array.isArray(window.allOnlineUsers) ? window.allOnlineUsers : (typeof allOnlineUsers !== "undefined" ? allOnlineUsers : []);
+    const q = (document.getElementById("search-users-input")?.value || "").trim().toLowerCase();
+    const filtered = list.filter(u => u && String(u.name || "").toLowerCase().includes(q));
+
+    if (!filtered.length) {
+        box.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">${q ? "لا توجد نتائج مطابقة للبحث." : "لا يوجد متصلون ظاهرون حالياً."}</div>`;
+        return;
+    }
+
+    box.innerHTML = filtered.map(u => {
+        const rObj = getRankObj(u.rank);
+        return `
+        <div onclick="openProfileModal('${escapeHTML(u.uid)}')" class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-800 cursor-pointer transition">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
+                    ${u.avatarUrl ? `<img src="${escapeHTML(u.avatarUrl)}" onerror="this.outerHTML='👩🏻'" class="w-full h-full object-cover">` : rObj.getBadgeHTML()}
                 </div>
-                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            </div>`;
-        }).join("");
+                <div class="truncate">
+                    <div class="text-xs truncate">${rObj.getBadgeHTML()} ${renderStyledUserName(u)}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${escapeHTML(u.mood || rObj.label)}</div>
+                </div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        </div>`;
+    }).join("");
 }
 
 // البروفايل الكامل مع الإعدادات الـ 6 والألبوم وموسيقى MP3 وتقييم النجوم

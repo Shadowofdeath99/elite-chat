@@ -232,9 +232,14 @@ setTimeout(() => {
         }
     });
 
-    // 2. إخفاء أي عناصر قديمة تحت قائمة المتواجدين داخل العمود الأيمن
+    // 2. ضمان إظهار عمود المتصلين وإخفاء أي عناصر قديمة تحته فقط
+    usersCol.classList.remove("hidden", "collapsed");
+    usersCol.style.setProperty("display", "flex", "important");
+    usersCol.style.setProperty("min-width", "240px", "important");
     const onlineList = document.getElementById("online-users-list");
     if (onlineList) {
+        onlineList.style.setProperty("display", "block", "important");
+        onlineList.style.setProperty("min-height", "120px", "important");
         let foundList = false;
         Array.from(usersCol.children).forEach(el => {
             if (el === onlineList || el.contains(onlineList)) {
@@ -243,6 +248,9 @@ setTimeout(() => {
                 el.style.setProperty("display", "none", "important");
             }
         });
+    }
+    if (typeof window.renderOnlineUsersList === "function") {
+        window.renderOnlineUsersList();
     }
 }, 900);
 
