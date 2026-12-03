@@ -1,3 +1,12 @@
+function ccSafeEscapeHtml(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 const CodyModalsSuite = {
     RANK_STORAGE_MB: {
         guest: 5,
@@ -60,7 +69,7 @@ const CodyModalsSuite = {
             <div style="display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--cc-border,#dce3ec);">
                 <img src="${u.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;">
                 <div>
-                    <div style="font-weight:800;font-size:14px;">${u.name}</div>
+                    <div style="font-weight:800;font-size:14px;">${ccSafeEscapeHtml(u.name)}</div>
                     <div style="font-size:11px;color:#64748b;">🪙 ${u.coins || 0} ذهب • 💎 ${u.rubies || 0} روبي</div>
                 </div>
             </div>
@@ -140,10 +149,10 @@ const CodyModalsSuite = {
         } else if (activeTab === "duel") {
             tabContent = `
                 <div style="display:grid;gap:10px;text-align:center;padding:10px;">
-                    <div style="font-weight:800;font-size:14px;">⚔️ تحدي رهان حر بالذهب ضد ${u.name}</div>
+                    <div style="font-weight:800;font-size:14px;">⚔️ تحدي رهان حر بالذهب ضد ${ccSafeEscapeHtml(u.name)}</div>
                     <p style="margin:0;font-size:12px;color:#64748b;">حدّد أي مبلغ ذهب للرهان الحر (بدون حد أقصى) وسيتم إرسال التحدي فوراً:</p>
                     <input id="cc-duel-stake" type="number" min="10" value="250" style="max-width:200px;margin:0 auto;padding:10px;border-radius:10px;border:1px solid #cbd5e1;text-align:center;font-weight:800;">
-                    <button onclick="CodyModalsSuite.sendGoldDuel('${targetUid}','${u.name}')" style="max-width:220px;margin:0 auto;padding:10px 20px;border-radius:10px;border:none;background:#f58220;color:#fff;font-weight:800;cursor:pointer;">🔥 إرسال التحدي الآن</button>
+                    <button onclick="CodyModalsSuite.sendGoldDuel('${targetUid}','${ccSafeEscapeHtml(u.name)}')" style="max-width:220px;margin:0 auto;padding:10px 20px;border-radius:10px;border:none;background:#f58220;color:#fff;font-weight:800;cursor:pointer;">🔥 إرسال التحدي الآن</button>
                 </div>
             `;
         } else if (activeTab === "sarahah") {
@@ -181,7 +190,7 @@ const CodyModalsSuite = {
                         { icon: "💎", name: "ألماسة VIP", price: 150 },
                         { icon: "👑", name: "تاج الملك", price: 500 }
                     ].map(g => `
-                        <div onclick="CodyModalsSuite.sendQuickGift('${targetUid}','${u.name}','${g.icon} ${g.name}',${g.price})" style="padding:12px;border:1px solid var(--cc-border,#dce3ec);border-radius:12px;cursor:pointer;">
+                        <div onclick="CodyModalsSuite.sendQuickGift('${targetUid}','${ccSafeEscapeHtml(u.name)}','${g.icon} ${g.name}',${g.price})" style="padding:12px;border:1px solid var(--cc-border,#dce3ec);border-radius:12px;cursor:pointer;">
                             <div style="font-size:26px;">${g.icon}</div>
                             <div style="font-weight:700;font-size:12px;margin-top:4px;">${g.name}</div>
                             <div style="font-size:11px;color:#f59e0b;font-weight:800;">${g.price} 🪙</div>
@@ -193,7 +202,7 @@ const CodyModalsSuite = {
             tabContent = `
                 <div style="display:grid;gap:8px;">
                     <div style="font-size:12px;color:#64748b;">خيارات الإشراف والإدارة السريعة على العضو:</div>
-                    <button onclick="alert('تم إرسال تنبيه إداري للعضو ${u.name}')" style="padding:9px;border-radius:10px;border:none;background:#f59e0b;color:#fff;font-weight:700;cursor:pointer;">⚠️ إرسال تحذير</button>
+                    <button onclick="alert('تم إرسال تنبيه إداري للعضو ${ccSafeEscapeHtml(u.name)}')" style="padding:9px;border-radius:10px;border:none;background:#f59e0b;color:#fff;font-weight:700;cursor:pointer;">⚠️ إرسال تحذير</button>
                     <button onclick="if(typeof openAcpModal==='function') openAcpModal()" style="padding:9px;border-radius:10px;border:none;background:#dc2626;color:#fff;font-weight:700;cursor:pointer;">🛡️ فتح لوحة الإدارة والتحكم</button>
                 </div>
             `;
@@ -204,7 +213,7 @@ const CodyModalsSuite = {
                 <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:linear-gradient(135deg,${grad[0]}22,${grad[2]}22);border:1px solid var(--cc-border,#dce3ec);">
                     <img src="${u.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name)}" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid ${grad[1]};">
                     <div>
-                        <div style="${nameStyle}">${u.name}</div>
+                        <div style="${nameStyle}">${ccSafeEscapeHtml(u.name)}</div>
                         <div style="font-size:12px;color:#64748b;">الرتبة: <b>${u.rank || "عضو"}</b></div>
                     </div>
                 </div>
@@ -446,7 +455,7 @@ Object.assign(CodyModalsSuite, {
         await db.ref(`rooms/${roomId}/messages`).push({
             uid: currentUser.uid,
             name: currentUser.name,
-            text: `🧧 أسقط ظرفاً أحمر بقيمة ${totalCoins} ذهب (${shares} حصص): "${note}"`,
+            text: `🧧 أسقط ظرفاً أحمر بقيمة ${totalCoins} ذهب (${shares} حصص): "${ccSafeEscapeHtml(note)}"`,
             isSystem: true,
             timestamp: firebase.database.ServerValue.TIMESTAMP
         });

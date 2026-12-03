@@ -1,3 +1,12 @@
+function ccSafeEscapeHtml(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 
 // دعم إكمال الدخول عبر Redirect تلقائياً إذا حظر المتصفح الـ Popup
 if (typeof auth !== "undefined" && auth.getRedirectResult) {
@@ -804,7 +813,7 @@ function renderShopCatalog() {
     const box = document.getElementById("shop-items-grid");
     box.innerHTML = ShopInventoryModule.catalog.map(item => `
         <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between">
-            <div class="font-bold text-sm text-white mb-1">${item.name}</div>
+            <div class="font-bold text-sm text-white mb-1">${ccSafeEscapeHtml(item.name)}</div>
             <div class="text-xs text-amber-400 mb-3">${item.price} عملة ذهبية</div>
             <button onclick="ShopInventoryModule.buyItem('${item.id}').then(()=>alert('تم الشراء بنجاح!')).catch(e=>alert(e.message))" class="bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded-xl text-xs font-bold">شراء وتفعيل</button>
         </div>
@@ -875,7 +884,7 @@ function renderShopCatalog() {
         return `
         <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between">
             <div>
-                <div class="font-bold text-sm text-white mb-1">${item.name}</div>
+                <div class="font-bold text-sm text-white mb-1">${ccSafeEscapeHtml(item.name)}</div>
                 <div class="text-xs text-amber-400 mb-3">${owned ? "مملوك في خزانتك ✔" : item.price + " عملة ذهبية"}</div>
             </div>
             ${owned
