@@ -542,3 +542,34 @@ setTimeout(() => {
   setTimeout(packFontControls, 350);
   setTimeout(packFontControls, 1100);
 })();
+
+// === إزالة شريط الخط من منطقة الإدخال وتكبير مستطيل الكتابة ===
+(function expandChatInputOnly() {
+  function applyInputExpansion() {
+    const msgInput = document.getElementById("chat-msg-input");
+    const boldBtn = document.getElementById("fmt-bold-btn");
+    const fontBar = boldBtn ? boldBtn.closest("div") : null;
+
+    if (fontBar) {
+      fontBar.remove();
+    }
+
+    if (msgInput) {
+      const form = msgInput.closest("form");
+      if (form) {
+        form.style.setProperty("padding", "8px 10px", "important");
+        form.style.setProperty("gap", "8px", "important");
+        form.style.setProperty("min-height", "56px", "important");
+      }
+      msgInput.style.setProperty("flex", "1 1 auto", "important");
+      msgInput.style.setProperty("width", "100%", "important");
+      msgInput.style.setProperty("min-width", "0", "important");
+      msgInput.style.setProperty("height", "44px", "important");
+      msgInput.style.setProperty("font-size", "14px", "important");
+      msgInput.style.setProperty("padding", "8px 14px", "important");
+    }
+  }
+
+  setTimeout(applyInputExpansion, 300);
+  setTimeout(applyInputExpansion, 1000);
+})();
