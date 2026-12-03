@@ -762,23 +762,55 @@ input#chat-msg-input {
 
 <style id="aside-collapse-styles">
   aside.mpc-aside-collapsed {
-    width: 44px !important;
-    min-width: 44px !important;
-    max-width: 44px !important;
-    flex: 0 0 44px !important;
+    display: none !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    flex: 0 0 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
     overflow: hidden !important;
   }
-  aside.mpc-aside-collapsed #rooms-list-container,
-  aside.mpc-aside-collapsed > div:nth-child(n+2):not(.mpc-aside-keep),
-  aside.mpc-aside-collapsed #search-users-input,
-  aside.mpc-aside-collapsed #online-users-list,
-  aside.mpc-aside-collapsed #my-header-rank {
-    display: none !important;
+
+  .mpc-expand-bar {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: #0f172a;
+    border-bottom: 1px solid #1e293b;
+    flex-wrap: wrap;
+    z-index: 25;
   }
-  aside.mpc-aside-collapsed #my-header-name {
-    writing-mode: vertical-rl;
+
+  .mpc-expand-bar.is-visible {
+    display: flex !important;
+  }
+
+  .mpc-expand-btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 3px 9px;
     font-size: 11px;
-    padding: 4px 0;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mpc-expand-btn:hover {
+    background: #334155;
+  }
+
+  main,
+  #center-chat,
+  #chat_center,
+  #container_chat,
+  #wrap_chat {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
   }
 </style>
 <script id="aside-collapse-script">
@@ -793,6 +825,42 @@ input#chat-msg-input {
     return { roomsAside, usersAside };
   }
 
+  function ensureExpandBar() {
+    let bar = document.getElementById("mpc-aside-expand-bar");
+    if (bar) return bar;
+
+    const mainEl = document.querySelector("main") || document.getElementById("center-chat");
+    if (!mainEl || !mainEl.parentNode) return null;
+
+    bar = document.createElement("div");
+    bar.id = "mpc-aside-expand-bar";
+    bar.className = "mpc-expand-bar";
+    bar.innerHTML = `
+      <button type="button" id="reopen-rooms-aside-btn" class="mpc-expand-btn hidden" onclick="toggleAsidePanel('rooms', false)">فتح قائمة الغرف</button>
+      <button type="button" id="reopen-users-aside-btn" class="mpc-expand-btn hidden" onclick="toggleAsidePanel('users', false)">فتح قائمة الأعضاء</button>
+    `;
+    mainEl.parentNode.insertBefore(bar, mainEl);
+    return bar;
+  }
+
+  function syncExpandBar() {
+    const { roomsAside, usersAside } = getAsides();
+    const bar = ensureExpandBar();
+    if (!bar) return;
+
+    const roomsCollapsed = !!(roomsAside && roomsAside.classList.contains("mpc-aside-collapsed"));
+    const usersCollapsed = !!(usersAside && usersAside.classList.contains("mpc-aside-collapsed"));
+
+    const rBtn = document.getElementById("reopen-rooms-aside-btn");
+    const uBtn = document.getElementById("reopen-users-aside-btn");
+
+    if (rBtn) rBtn.classList.toggle("hidden", !roomsCollapsed);
+    if (uBtn) uBtn.classList.toggle("hidden", !usersCollapsed);
+
+    bar.classList.toggle("is-visible", roomsCollapsed || usersCollapsed);
+    window.dispatchEvent(new Event("resize"));
+  }
+
   function applyState(panel, collapsed) {
     const { roomsAside, usersAside } = getAsides();
     const target = panel === "rooms" ? roomsAside : usersAside;
@@ -804,19 +872,22 @@ input#chat-msg-input {
       btn.textContent = collapsed ? "فتح" : "طي";
     }
     localStorage.setItem(panel === "rooms" ? KEY_ROOMS : KEY_USERS, collapsed ? "1" : "0");
+    syncExpandBar();
   }
 
-  window.toggleAsidePanel = function (panel) {
+  window.toggleAsidePanel = function (panel, forceState) {
     const { roomsAside, usersAside } = getAsides();
     const target = panel === "rooms" ? roomsAside : usersAside;
     if (!target) return;
-    const next = !target.classList.contains("mpc-aside-collapsed");
+    const next = typeof forceState === "boolean" ? forceState : !target.classList.contains("mpc-aside-collapsed");
     applyState(panel, next);
   };
 
   function restoreStates() {
+    ensureExpandBar();
     if (localStorage.getItem(KEY_ROOMS) === "1") applyState("rooms", true);
     if (localStorage.getItem(KEY_USERS) === "1") applyState("users", true);
+    syncExpandBar();
   }
 
   if (document.readyState === "loading") {
@@ -824,6 +895,7 @@ input#chat-msg-input {
   } else {
     restoreStates();
   }
+  setTimeout(restoreStates, 300);
 })();
 </script>
 
