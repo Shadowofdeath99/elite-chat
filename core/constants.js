@@ -80,3 +80,46 @@ window.EliteHelpers = window.EliteHelpers || {
         }
     };
 })();
+
+// === غلاف وصول موحد لقاعدة البيانات ===
+(function initCCDB() {
+    if (window.CCDB) return;
+
+    function getDb() {
+        if (typeof db !== "undefined" && db && typeof db.ref === "function") return db;
+        if (typeof window.db !== "undefined" && window.db && typeof window.db.ref === "function") return window.db;
+        return null;
+    }
+
+    window.CCDB = {
+        ref(path) {
+            const instance = getDb();
+            if (!instance) return null;
+            return path ? instance.ref(path) : instance.ref();
+        },
+        once(path, eventType = "value") {
+            const r = this.ref(path);
+            if (!r || typeof r.once !== "function") return Promise.resolve(null);
+            return r.once(eventType);
+        },
+        on(key, path, eventType, handler) {
+            const r = this.ref(path);
+            if (!r || typeof r.on !== "function" || typeof handler !== "function") return null;
+            if (window.CCSubscriptions && typeof window.CCSubscriptions.track === "function") {
+                return window.CCSubscriptions.track(key, r, eventType, handler);
+            }
+            r.on(eventType, handler);
+            return handler;
+        },
+        off(key, path, eventType, handler) {
+            if (key && window.CCSubscriptions && typeof window.CCSubscriptions.untrack === "function") {
+                window.CCSubscriptions.untrack(key);
+                return;
+            }
+            const r = this.ref(path);
+            if (r && typeof r.off === "function") {
+                try { r.off(eventType, handler); } catch (_) {}
+            }
+        }
+    };
+})();
