@@ -703,8 +703,17 @@ async function adminGrant30DaysVip() {
 }
 
 async function adminSetRank() {
-    if (!viewedProfileUser) return;
-    const newRank = document.getElementById("acp-rank-dropdown").value;
+    if (!viewedProfileUser || !viewedProfileUser.uid) return;
+    const actorRank = typeof getRankObj === "function" && typeof currentUser !== "undefined"
+        ? getRankObj(currentUser.rank)
+        : { level: 0 };
+    if ((actorRank.level || 0) < 7) {
+        alert("لا تملك صلاحية تغيير رتب الأعضاء.");
+        return;
+    }
+    const dropdown = document.getElementById("acp-rank-dropdown");
+    const newRank = dropdown ? dropdown.value : "";
+    if (!newRank) return;
     await db.ref(`profiles/${viewedProfileUser.uid}/rank`).set(newRank);
     alert("تم تحديث رتبة العضو بنجاح!");
 }
@@ -949,6 +958,16 @@ function loadCustomRoomsFromDB() {
 
 window.deleteRoomMessage = function(roomId, msgKey) {
   if (!roomId || !msgKey || typeof db === "undefined") return;
+  const actor = typeof currentUser !== "undefined" ? currentUser : null;
+  if (!actor || !actor.uid) {
+    alert("يجب تسجيل الدخول أولاً لحذف الرسائل.");
+    return;
+  }
+  const actorRank = typeof getRankObj === "function" ? getRankObj(actor.rank) : { level: 0 };
+  if ((actorRank.level || 0) < 5) {
+    alert("لا تملك صلاحية حذف رسائل الغرفة.");
+    return;
+  }
   return db.ref("rooms/" + roomId + "/messages/" + msgKey).remove();
 };
 window.likeWallPost = function(postId) {
