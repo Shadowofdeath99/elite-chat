@@ -1,3 +1,5 @@
+
+
 const UIOrganizerModule = {
     isDark: false,
 
@@ -368,33 +370,114 @@ setTimeout(() => {
 })();
 
 
-// === ضبط موضع عمود المتصلين على اليمين بوضوح ===
+// === ضبط موضع عمود المتصلين على اليمين مع دعم الطي والفرد الكامل ===
 (function enforceRightUsersCol() {
+  function ensureStyles() {
+    if (document.getElementById("cc-collapsible-arabic-layout")) return;
+    const style = document.createElement("style");
+    style.id = "cc-collapsible-arabic-layout";
+    style.textContent = `
+      #cc-main-grid {
+        display: flex !important;
+        flex-direction: row !important;
+        direction: rtl !important;
+        width: 100% !important;
+        overflow: hidden !important;
+      }
+      #cc-right-users-col {
+        width: 268px !important;
+        min-width: 240px !important;
+        max-width: 290px !important;
+        flex-shrink: 0 !important;
+        order: 1 !important;
+        transition: width 0.22s ease, min-width 0.22s ease, max-width 0.22s ease, opacity 0.2s ease !important;
+      }
+      #cc-right-users-col.collapsed {
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        overflow: hidden !important;
+        opacity: 0 !important;
+      }
+      #center-chat {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        order: 2 !important;
+      }
+      #voice-mics-bar.collapsed,
+      #stories-bar.collapsed,
+      #envelopes-bar.collapsed {
+        display: none !important;
+      }
+      .cc-collapse-pill {
+        background: rgba(15, 23, 42, 0.78);
+        color: #e2e8f0;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        border-radius: 9999px;
+        padding: 2px 9px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .cc-collapse-pill:hover {
+        background: rgba(30, 41, 59, 0.96);
+        color: #ffffff;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function ensureCollapseControls() {
+    ensureStyles();
+    const usersCol = document.getElementById("cc-right-users-col");
+    const centerChat = document.getElementById("center-chat");
+
+    if (usersCol && !document.getElementById("cc-toggle-users-btn")) {
+      const headerRow = usersCol.querySelector("div");
+      if (headerRow) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "cc-toggle-users-btn";
+        btn.className = "cc-collapse-pill";
+        btn.title = "طي أو إظهار قائمة المتصلين";
+        btn.innerText = "طي ⇄";
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const isCollapsed = usersCol.classList.toggle("collapsed");
+          btn.innerText = isCollapsed ? "فتح ⇄" : "طي ⇄";
+        };
+        headerRow.appendChild(btn);
+      }
+    }
+
+    if (centerChat && !document.getElementById("cc-top-bars-toggle-wrap")) {
+      const wrap = document.createElement("div");
+      wrap.id = "cc-top-bars-toggle-wrap";
+      wrap.style.cssText = "display:flex;gap:6px;align-items:center;padding:6px 10px 2px;flex-wrap:wrap;";
+      wrap.innerHTML = `
+        <button type="button" class="cc-collapse-pill" onclick="document.getElementById('stories-bar')?.classList.toggle('collapsed')">📌 القصص</button>
+        <button type="button" class="cc-collapse-pill" onclick="document.getElementById('voice-mics-bar')?.classList.toggle('collapsed')">🎙️ المايكات</button>
+        <button type="button" class="cc-collapse-pill" onclick="document.getElementById('envelopes-bar')?.classList.toggle('collapsed')">✉️ الظروف</button>
+      `;
+      centerChat.prepend(wrap);
+    }
+  }
+
   function applyLayout() {
     const grid = document.getElementById("cc-main-grid");
     const usersCol = document.getElementById("cc-right-users-col");
     const centerChat = document.getElementById("center-chat");
     if (!grid || !usersCol || !centerChat) return;
 
-    grid.style.setProperty("display", "flex", "important");
-    grid.style.setProperty("flex-direction", "row", "important");
-    grid.style.setProperty("direction", "rtl", "important");
-    grid.style.setProperty("width", "100%", "important");
-    grid.style.setProperty("overflow", "hidden", "important");
+    ensureCollapseControls();
 
-    usersCol.classList.remove("hidden", "collapsed");
+    usersCol.classList.remove("hidden");
     usersCol.style.setProperty("display", "flex", "important");
     usersCol.style.setProperty("flex-direction", "column", "important");
-    usersCol.style.setProperty("width", "260px", "important");
-    usersCol.style.setProperty("min-width", "240px", "important");
-    usersCol.style.setProperty("max-width", "280px", "important");
-    usersCol.style.setProperty("flex-shrink", "0", "important");
-    usersCol.style.setProperty("order", "1", "important");
     usersCol.style.setProperty("visibility", "visible", "important");
-
-    centerChat.style.setProperty("flex", "1", "important");
-    centerChat.style.setProperty("min-width", "0", "important");
-    centerChat.style.setProperty("order", "2", "important");
 
     if (typeof window.renderOnlineUsersList === "function") {
       window.renderOnlineUsersList();
