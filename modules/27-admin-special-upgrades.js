@@ -690,7 +690,7 @@
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:12px;">
               <label style="display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;background:rgba(239,68,68,0.08);cursor:pointer;">
                 <input type="checkbox" id="sys-maintenance" ${s.maintenanceMode ? "checked" : ""}>
-                <div><strong style="font-size:12px;">🚧 تفعيل وضع الصيانة الشامل</strong><div style="font-size:10px;opacity:0.75;">يمنع دخول الزوار والأعضاء مؤقتاً</div></div>
+                <div><strong style="font-size:12px;">🚧 تفعيل وضع الصيانة الشامل</strong><div style="font-size:10px;opacity:0.75;">يحجب الجميع ويسمح للمطور فقط عبر زر الدخول</div></div>
               </label>
               <label style="display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;background:rgba(59,130,246,0.08);cursor:pointer;">
                 <input type="checkbox" id="sys-allow-guests" ${s.allowGuests !== false ? "checked" : ""}>
@@ -963,6 +963,107 @@
   // =========================================================
   // 4. حارس التنفيذ الفعلي للعقوبات والصيانة
   // =========================================================
+  
+  // =========================================================
+  // وضع الصيانة + بوابة دخول المطور الحصري (Developer Maintenance Bypass)
+  // =========================================================
+  const DEV_BYPASS_SESSION_KEY = "cc_dev_maint_bypass_v1";
+
+  function isDeveloperUser(userObj) {
+    if (!userObj) return false;
+    const rank = String(userObj.rank || "").toLowerCase();
+    const email = String(userObj.email || "").toLowerCase();
+    const uid = String(userObj.uid || "");
+    return rank === "founder" || Boolean(userObj.isDeveloper);
+  }
+
+  function hasActiveDevBypass() {
+    try {
+      return sessionStorage.getItem(DEV_BYPASS_SESSION_KEY) === "granted";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function renderMaintenanceScreenWithDevLogin(messageText) {
+    const safeMsg = String(messageText || "المنصة في وضع الصيانة والتطوير حالياً، سنعود خلال دقائق!")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    document.body.innerHTML = `
+      <div id="cc-maint-screen" dir="rtl" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at top,#1e293b,#090d16);color:#f8fafc;padding:20px;font-family:'Cairo',sans-serif;box-sizing:border-box;">
+        <div style="max-width:460px;width:100%;background:#111827;border:1px solid rgba(251,191,36,0.45);border-radius:18px;padding:26px;text-align:center;box-shadow:0 25px 60px rgba(0,0,0,0.6);">
+          <div style="font-size:46px;margin-bottom:10px;">🚧</div>
+          <h2 style="margin:0 0 10px 0;color:#fbbf24;font-size:20px;font-weight:900;">شات النخبة VIP في وضع الصيانة</h2>
+          <p style="font-size:13px;color:#e2e8f0;line-height:1.7;margin:0 0 18px 0;">${safeMsg}</p>
+
+          <button type="button" id="cc-open-dev-login-btn" style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid rgba(56,189,248,0.45);background:linear-gradient(135deg,#1d4ed8,#0f172a);color:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;">
+            🔐 ولوج المطور فقط (Developer Login)
+          </button>
+
+          <form id="cc-dev-login-form" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.25);text-align:right;">
+            <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:8px;">تحقق هوية المطور لتجاوز الصيانة:</div>
+            <input type="email" id="cc-dev-email" placeholder="البريد الإلكتروني لحساب المطور" required style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;margin-bottom:8px;box-sizing:border-box;font-family:inherit;">
+            <input type="password" id="cc-dev-pass" placeholder="كلمة المرور" required style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;margin-bottom:10px;box-sizing:border-box;font-family:inherit;">
+            <button type="submit" id="cc-dev-submit-btn" style="width:100%;padding:9px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;">
+              ✅ تأكيد الدخول كـ مطور
+            </button>
+            <div id="cc-dev-login-error" style="color:#f87171;font-size:11px;margin-top:8px;min-height:16px;"></div>
+          </form>
+        </div>
+      </div>
+    `;
+
+    const openBtn = document.getElementById("cc-open-dev-login-btn");
+    const form = document.getElementById("cc-dev-login-form");
+    const errEl = document.getElementById("cc-dev-login-error");
+
+    openBtn?.addEventListener("click", () => {
+      if (!form) return;
+      form.style.display = form.style.display === "none" ? "block" : "none";
+    });
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (errEl) errEl.textContent = "جاري التحقق من صلاحيات المطور...";
+
+      const email = (document.getElementById("cc-dev-email")?.value || "").trim();
+      const pass = document.getElementById("cc-dev-pass")?.value || "";
+      const db = getDb();
+      const auth = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth() : null;
+
+      if (!auth || !db) {
+        if (errEl) errEl.textContent = "خدمات المصادقة غير متاحة حالياً.";
+        return;
+      }
+
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const uid = cred?.user?.uid;
+        if (!uid) throw new Error("تعذر تحديد هوية الحساب.");
+
+        const profSnap = await db.ref(`profiles/${uid}`).once("value");
+        const prof = profSnap.val() || {};
+        prof.uid = uid;
+        prof.email = cred.user.email || email;
+
+        if (!isDeveloperUser(prof)) {
+          await auth.signOut();
+          if (errEl) errEl.textContent = "مرفوض: هذا الحساب ليس حساب المطور المصرح له بدخول وضع الصيانة.";
+          return;
+        }
+
+        sessionStorage.setItem(DEV_BYPASS_SESSION_KEY, "granted");
+        if (window.AiBlueprintExporter && typeof window.AiBlueprintExporter.recordLedgerEvent === "function") {
+          window.AiBlueprintExporter.recordLedgerEvent("دخول المطور أثناء وضع الصيانة", `المطور: ${prof.name || email}`);
+        }
+        window.location.reload();
+      } catch (err) {
+        if (errEl) errEl.textContent = "فشل التحقق: تأكد من البريد الإلكتروني وكلمة المرور الخاصة بالمطور.";
+      }
+    });
+  }
+
   function startModerationEnforcementGuard() {
     if (guardStarted) return;
     const db = getDb();
@@ -972,19 +1073,13 @@
 
     const isAdminRank = ["founder", "honor_owner", "owner", "co_owner", "super_admin", "admin", "smart_admin", "mod"].includes(me.rank);
 
-    // مراقبة وضع الصيانة الشامل
+    // مراقبة وضع الصيانة الشامل — السماح للمطور فقط عبر زر الدخول والتحقق
     db.ref("system_settings").on("value", (snap) => {
       const s = snap.val() || {};
-      if (s.maintenanceMode && !isAdminRank) {
-        document.body.innerHTML = `
-          <div dir="rtl" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;padding:20px;font-family:Cairo,sans-serif;">
-            <div style="max-width:460px;width:100%;background:#1e293b;border:2px solid #f59e0b;border-radius:18px;padding:28px;text-align:center;">
-              <div style="font-size:48px;margin-bottom:10px;">🚧</div>
-              <h2 style="margin:0 0 10px 0;color:#fbbf24;">شات النخبة VIP في وضع الصيانة</h2>
-              <p style="font-size:14px;opacity:0.9;">${s.maintenanceMessage || "نقوم بتحديث المنصة الآن، سنعود خلال دقائق!"}</p>
-            </div>
-          </div>
-        `;
+      const currentProfile = window.currentUserProfile || {};
+      const allowedDev = hasActiveDevBypass() && isDeveloperUser(currentProfile);
+      if (s.maintenanceMode && !allowedDev) {
+        renderMaintenanceScreenWithDevLogin(s.maintenanceMessage);
       }
     });
 
