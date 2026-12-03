@@ -36,6 +36,12 @@ function switchAuthMode(mode) {
 
 let currentUser = null;
 let currentRoom = "general";
+function syncAppState(key, value) {
+    if (window.CCState && typeof window.CCState.set === "function") {
+        window.CCState.set(key, value);
+    }
+}
+
 let allOnlineUsers = [];
 let activePrivateUser = null;
 let viewedProfileUser = null;
@@ -206,6 +212,7 @@ function bootChatSession(triggerBotWelcome) {
     db.ref(`profiles/${currentUser.uid}`).on("value", (snap) => {
         if (!snap.exists()) return;
         currentUser = { ...currentUser, ...snap.val() };
+        syncAppState("currentUser", currentUser);
         if (currentUser.vipExpiresAt && currentUser.vipExpiresAt <= Date.now()) {
             db.ref(`profiles/${currentUser.uid}`).update({ rank: "member", vipExpiresAt: null });
         }
@@ -288,6 +295,7 @@ function switchRoom(roomId, roomName) {
         return alert("هذه الغرفة مخصصة للإدارة والمشرفين فقط!");
     }
     currentRoom = roomId;
+    syncAppState("currentRoom", currentRoom);
     document.getElementById("active-room-title").innerText = roomName;
     db.ref(`online_users/${currentUser.uid}/room`).set(roomId);
     switchCenterView("chat");
