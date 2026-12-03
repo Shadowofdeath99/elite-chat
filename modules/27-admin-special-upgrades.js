@@ -557,6 +557,7 @@
             <button type="button" class="cc-acp-nav-item" data-tab="bots"><span>🤖 البوتات والمسابقات</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="broadcast"><span>📢 البث والإعلانات</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="logs"><span>📜 السجل والنسخ الاحتياطي</span><span>›</span></button>
+            <button type="button" class="cc-acp-nav-item" data-tab="blueprint"><span>🧬 البروفايل الهندسي والبرومبت</span><span>›</span></button>
           </aside>
 
           <main id="cc-acp-content-area" class="cc-acp-main"></main>
@@ -918,7 +919,9 @@
     }
 
     // 8. السجل الرقابي والنسخ الاحتياطي
-    else if (tabName === "logs") {
+    else if (tabName === "blueprint") {
+      if (window.AiBlueprintExporter) window.AiBlueprintExporter.renderBlueprintTab(area);
+    } else if (tabName === "logs") {
       area.innerHTML = `
         <div class="cc-acp-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
           <strong>📜 السجل الرقابي والتصدير الاحتياطي</strong>
