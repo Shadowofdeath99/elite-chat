@@ -407,7 +407,7 @@ setTimeout(() => {
     }
   }
 
-  setInterval(fixChatInputBarAndClear, 600);
+  setTimeout(fixChatInputBarAndClear, 150);
   window.addEventListener("resize", fixChatInputBarAndClear);
 })();
 
@@ -617,7 +617,7 @@ setTimeout(() => {
     form.style.setProperty("right", "0", "important");
     form.style.setProperty("width", "100%", "important");
     form.style.setProperty("z-index", "20", "important");
-    form.style.setProperty("background", "#0f172a", "important");
+    form.style.setProperty("background", "#ffffff", "important");
     form.style.setProperty("border-top", "1px solid #334155", "important");
     form.style.setProperty("padding", "10px 14px", "important");
     form.style.setProperty("box-sizing", "border-box", "important");
@@ -665,7 +665,7 @@ setTimeout(() => {
     chatContainer.style.setProperty("overflow", "hidden", "important");
   }
 
-  setInterval(forceBottomChatInputLayout, 500);
+  setTimeout(forceBottomChatInputLayout, 200);
   window.addEventListener("load", forceBottomChatInputLayout);
   window.addEventListener("resize", forceBottomChatInputLayout);
 })();

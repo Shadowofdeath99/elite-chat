@@ -661,18 +661,18 @@ input#chat-msg-input::placeholder {
                     </select>
                 </div>
 
-                <form onsubmit="sendChatMessage(event)" class="p-2.5 bg-slate-900 border-t border-slate-800 flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="RoomsChatModule.toggleEmojiDrawer()" title="إيموجي وملصقات" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center justify-center"><i class="fa-regular fa-face-smile text-base"></i></button>
+                <form onsubmit="sendChatMessage(event)" class="p-2.5  border-t border-slate-800 flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="RoomsChatModule.toggleEmojiDrawer()" title="إيموجي وملصقات" center">🧧</button>
+                    <input type="text" id="chat-msg-input" autocomplete="off" placeholder="اكتب رسالتك أو الصق رابط يوتيوب..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-xl text-sm"><i class="fa-solid fa-paper-plane"></i></button>
+                </form>
+            </div>class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center justify-center"><i class="fa-regular fa-face-smile text-base"></i></button>
                     <button type="button" id="voice-note-btn" onclick="VoiceMicsModule.toggleVoiceNoteRecording()" title="تسجيل رسالة صوتية فورية (حتى 15 ثانية)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-microphone-lines"></i></button>
                     <label class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 flex items-center justify-center cursor-pointer" title="إرسال صورة مؤقتة لمرة واحدة">
                         <i class="fa-solid fa-image"></i>
                         <input type="file" accept="image/*" onchange="handleImageUploadInput(this)" class="hidden">
                     </label>
-                    <button type="button" onclick="GamesEnvelopesModule.openGamesHubModal()" title="إرسال ظرف أحمر بـ 100 عملة" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-500 flex items-center justify-center">🧧</button>
-                    <input type="text" id="chat-msg-input" autocomplete="off" placeholder="اكتب رسالتك أو الصق رابط يوتيوب..." class="flex-1 rounded-2xl px-4 py-2.5 text-sm focus:outline-none">
-                    <button type="submit" class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition flex items-center justify-center shrink-0"><i class="fa-solid fa-paper-plane"></i></button>
-                </form>
-            </div>
+                    <button type="button" onclick="GamesEnvelopesModule.openGamesHubModal()" title="إرسال ظرف أحمر بـ 100 عملة" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-500 flex items-center justify-
 
             <!-- ساحة الحائط -->
             <div id="center-wall" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
