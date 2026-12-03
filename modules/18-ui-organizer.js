@@ -488,3 +488,57 @@ setTimeout(() => {
   setTimeout(applyLayout, 1100);
   window.addEventListener("resize", applyLayout);
 })();
+
+// === دمج بنر الخطوط واستغلال مساحته داخل منطقة الإدخال ===
+(function compactFontBarIntoInput() {
+  function packFontControls() {
+    const msgInput = document.getElementById("chat-msg-input");
+    const boldBtn = document.getElementById("fmt-bold-btn");
+    const fontBar = boldBtn ? boldBtn.closest("div") : null;
+    if (!msgInput) return;
+
+    const form = msgInput.closest("form");
+
+    if (fontBar && !fontBar.dataset.packedCompact) {
+      fontBar.dataset.packedCompact = "1";
+      fontBar.classList.remove("px-3", "py-1", "gap-1.5");
+      fontBar.style.cssText = [
+        "display:flex",
+        "align-items:center",
+        "justify-content:space-between",
+        "gap:6px",
+        "padding:2px 8px",
+        "min-height:28px",
+        "max-height:32px",
+        "overflow:hidden",
+        "font-size:11px"
+      ].join(";");
+
+      fontBar.querySelectorAll("span").forEach((sp) => {
+        const t = sp.textContent.trim();
+        if (t === "لون النص:" || t === "خلفية:") {
+          sp.style.setProperty("display", "none", "important");
+        }
+      });
+
+      fontBar.querySelectorAll("select, button, input").forEach((ctrl) => {
+        ctrl.style.setProperty("height", "22px", "important");
+        ctrl.style.setProperty("padding", "1px 6px", "important");
+        ctrl.style.setProperty("font-size", "11px", "important");
+      });
+    }
+
+    if (form) {
+      form.style.setProperty("padding", "6px 8px", "important");
+      form.style.setProperty("gap", "6px", "important");
+    }
+
+    msgInput.style.setProperty("flex", "1 1 auto", "important");
+    msgInput.style.setProperty("min-width", "0", "important");
+    msgInput.style.setProperty("height", "38px", "important");
+    msgInput.style.setProperty("padding", "6px 12px", "important");
+  }
+
+  setTimeout(packFontControls, 350);
+  setTimeout(packFontControls, 1100);
+})();
