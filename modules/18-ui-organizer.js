@@ -366,3 +366,42 @@ setTimeout(() => {
   setInterval(fixChatInputBarAndClear, 600);
   window.addEventListener("resize", fixChatInputBarAndClear);
 })();
+
+
+// === ضبط موضع عمود المتصلين على اليمين بوضوح ===
+(function enforceRightUsersCol() {
+  function applyLayout() {
+    const grid = document.getElementById("cc-main-grid");
+    const usersCol = document.getElementById("cc-right-users-col");
+    const centerChat = document.getElementById("center-chat");
+    if (!grid || !usersCol || !centerChat) return;
+
+    grid.style.setProperty("display", "flex", "important");
+    grid.style.setProperty("flex-direction", "row", "important");
+    grid.style.setProperty("direction", "rtl", "important");
+    grid.style.setProperty("width", "100%", "important");
+    grid.style.setProperty("overflow", "hidden", "important");
+
+    usersCol.classList.remove("hidden", "collapsed");
+    usersCol.style.setProperty("display", "flex", "important");
+    usersCol.style.setProperty("flex-direction", "column", "important");
+    usersCol.style.setProperty("width", "260px", "important");
+    usersCol.style.setProperty("min-width", "240px", "important");
+    usersCol.style.setProperty("max-width", "280px", "important");
+    usersCol.style.setProperty("flex-shrink", "0", "important");
+    usersCol.style.setProperty("order", "1", "important");
+    usersCol.style.setProperty("visibility", "visible", "important");
+
+    centerChat.style.setProperty("flex", "1", "important");
+    centerChat.style.setProperty("min-width", "0", "important");
+    centerChat.style.setProperty("order", "2", "important");
+
+    if (typeof window.renderOnlineUsersList === "function") {
+      window.renderOnlineUsersList();
+    }
+  }
+
+  setTimeout(applyLayout, 350);
+  setTimeout(applyLayout, 1100);
+  window.addEventListener("resize", applyLayout);
+})();
