@@ -24,13 +24,18 @@ const WelcomeBotsModule = {
     ],
 
     syncSettingsFromDB() {
-        db.ref("system/bots_config").on("value", (snap) => {
-            const cfg = snap.val();
+        const handleCfg = (snap) => {
+            const cfg = snap && typeof snap.val === "function" ? snap.val() : null;
             if (cfg) {
                 this.enabled = cfg.enabled !== false;
                 if (cfg.welcomeTemplate) this.customWelcomeTemplate = cfg.welcomeTemplate;
             }
-        });
+        };
+        if (window.CCDB && typeof window.CCDB.on === "function") {
+            window.CCDB.on("welcome_bots:config", "system/bots_config", "value", handleCfg);
+        } else if (typeof db !== "undefined" && db) {
+            db.ref("system/bots_config").on("value", handleCfg);
+        }
     },
 
     getOnlineBotsList(roomId) {
@@ -52,7 +57,9 @@ const WelcomeBotsModule = {
             .replace("{name}", newUser.name)
             .replace("{room}", roomTitle);
 
-        db.ref(`rooms/${roomId}/messages`).push({
+        const roomMsgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : (typeof db !== "undefined" && db ? db.ref(`rooms/${roomId}/messages`) : null);
+        if (!roomMsgRef) return;
+        roomMsgRef.push({
             uid: bot.uid,
             name: bot.name,
             rank: "smart_admin",
@@ -73,7 +80,9 @@ const WelcomeBotsModule = {
                 `تحياتي لك يا ${sender.name} 💎 استمتع بوقتك معنا.`
             ];
             setTimeout(() => {
-                db.ref(`rooms/${roomId}/messages`).push({
+                const roomMsgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : (typeof db !== "undefined" && db ? db.ref(`rooms/${roomId}/messages`) : null);
+        if (!roomMsgRef) return;
+        roomMsgRef.push({
                     uid: mentionedBot.uid,
                     name: mentionedBot.name,
                     rank: "smart_admin",

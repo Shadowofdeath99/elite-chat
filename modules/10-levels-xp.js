@@ -21,8 +21,9 @@
     const uid = (p && p.uid) || (firebase.auth && firebase.auth().currentUser ? firebase.auth().currentUser.uid : null);
     if (!uid) return;
 
-    const db = firebase.database();
-    const profileRef = db.ref(`profiles/${uid}`);
+    const fallbackDb = (typeof db !== "undefined" && db) ? db : firebase.database();
+    const profileRef = window.CCDB ? window.CCDB.ref(`profiles/${uid}`) : fallbackDb.ref(`profiles/${uid}`);
+    if (!profileRef) return;
     profileRef.once("value").then((snap) => {
       const data = snap.val() || {};
       const oldXp = Number(data.xp || 0);
@@ -38,7 +39,8 @@
         const levelUpCoins = newLvl * 50;
         updates.coins = Number(updates.coins !== undefined ? updates.coins : (data.coins || 0)) + levelUpCoins;
         const roomId = window.currentRoomId || window.activeRoom || "general";
-        db.ref(`rooms/${roomId}/messages`).push({
+        const msgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : fallbackDb.ref(`rooms/${roomId}/messages`);
+        if (msgRef) msgRef.push({
           uid: "system_levels",
           name: "⭐ نظام المستويات",
           text: `🎉 ارتقى «${data.name || (p && p.name) || "عضو النخبة"}» إلى المستوى (${newLvl}) وحصل على مكافأة ${levelUpCoins} 🪙!`,
