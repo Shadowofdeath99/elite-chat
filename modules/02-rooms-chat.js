@@ -1,3 +1,12 @@
+function ccSafeEscapeHtml(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // وحدة الغرف المتعددة، شريط تنسيق النصوص الحي، لوحة الإيموجي والملصقات، والرد المقتبس
 const RoomsChatModule = {
     defaultRooms: [
