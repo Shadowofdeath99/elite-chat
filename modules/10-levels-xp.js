@@ -81,9 +81,17 @@
 
   setInterval(bindChatXpTracker, 2000);
 
+  function getLevelInfo(xp = 0) {
+    const safeXp = Math.max(0, Number(xp) || 0);
+    const level = calculateLevel(safeXp);
+    const nextLevelXp = getNextLevelXp(level);
+    return { level, nextLevelXp, xp: safeXp };
+  }
+
   window.LevelsXpModule = {
     calculateLevel,
     getNextLevelXp,
+    getLevelInfo,
     grantChatActivityXp,
     startAutoEarnLoop,
     stopAutoEarnLoop

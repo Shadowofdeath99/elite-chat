@@ -980,11 +980,17 @@
   const DEV_BYPASS_SESSION_KEY = "cc_dev_maint_bypass_v1";
 
   function isDeveloperUser(userObj) {
-    if (!userObj) return false;
-    const rank = String(userObj.rank || "").toLowerCase();
-    const email = String(userObj.email || "").toLowerCase();
-    const uid = String(userObj.uid || "");
-    return rank === "founder" || Boolean(userObj.isDeveloper);
+    const authUser = (typeof firebase !== "undefined" && typeof firebase.auth === "function" && firebase.auth().currentUser)
+      ? firebase.auth().currentUser
+      : null;
+    const candidate = userObj || window.currentUserProfile || window.currentUser || {};
+    const rank = String(candidate.rank || "").toLowerCase();
+    const email = String(candidate.email || (authUser && authUser.email) || "").toLowerCase();
+    const uid = String(candidate.uid || (authUser && authUser.uid) || "");
+    const founderUid = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.FOUNDER_UID)
+      ? String(APP_CONFIG.FOUNDER_UID)
+      : "gveONO4LahXiInaCgPio48GFenX2";
+    return rank === "founder" || Boolean(candidate.isDeveloper) || (uid !== "" && uid === founderUid);
   }
 
   function hasActiveDevBypass() {
@@ -1083,12 +1089,18 @@
 
     const isAdminRank = ["founder", "honor_owner", "owner", "co_owner", "super_admin", "admin", "smart_admin", "mod"].includes(me.rank);
 
-    // مراقبة وضع الصيانة الشامل — السماح للمطور فقط عبر زر الدخول والتحقق
+    // مراقبة وضع الصيانة الشامل — السماح للمطور دون قفل مبكر أثناء مزامنة البروفايل
     db.ref("system_settings").on("value", (snap) => {
       const s = snap.val() || {};
-      const currentProfile = window.currentUserProfile || {};
-      const allowedDev = hasActiveDevBypass() && isDeveloperUser(currentProfile);
-      if (s.maintenanceMode && !allowedDev) {
+      if (!s.maintenanceMode) return;
+      const currentProfile = window.currentUserProfile || window.currentUser || null;
+      const hasAuthSession = Boolean(
+        typeof firebase !== "undefined" &&
+        typeof firebase.auth === "function" &&
+        firebase.auth().currentUser
+      );
+      const allowedDev = isDeveloperUser(currentProfile) || (hasActiveDevBypass() && hasAuthSession);
+      if (!allowedDev) {
         renderMaintenanceScreenWithDevLogin(s.maintenanceMessage);
       }
     });

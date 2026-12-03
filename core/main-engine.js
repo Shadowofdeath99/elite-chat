@@ -241,7 +241,10 @@ function bootChatSession(triggerBotWelcome) {
 
 function updateHeaderUserUI() {
     const rankObj = getRankObj(currentUser.rank);
-    const lvlInfo = LevelsXpModule.getLevelInfo(currentUser.xp || 0);
+    const safeXp = Number(currentUser && currentUser.xp) || 0;
+    const lvlInfo = (window.LevelsXpModule && typeof window.LevelsXpModule.getLevelInfo === "function")
+        ? window.LevelsXpModule.getLevelInfo(safeXp)
+        : { level: Math.max(1, Math.floor(safeXp / 100) + 1), nextLevelXp: 100, xp: safeXp };
     document.getElementById("my-header-name").innerHTML = renderStyledUserName(currentUser);
     document.getElementById("my-header-rank").innerHTML = `${rankObj.getBadgeHTML()} ${rankObj.label} • مستوى ${lvlInfo.level}`;
     document.getElementById("header-coins").innerText = currentUser.coins ?? 0;
