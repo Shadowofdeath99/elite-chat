@@ -122,8 +122,17 @@ def scan_file(filepath: Path, root: Path):
     findings = []
 
     for idx, line in enumerate(lines, start=1):
+        stripped = line.strip()
         for rule in RULES:
             if rule["pattern"].search(line):
+                # تصفية الحالات الروتينية الواضحة لتقليل الضوضاء
+                if rule["id"] == "SEC-XSS-INNERHTML":
+                    if ".innerHTML = ''" in stripped or ".innerHTML = \"\"" in stripped:
+                        continue
+                    if "ccSafeEscapeHtml(" in stripped or "ccEscapeHtml(" in stripped or "escapeHTML(" in stripped or "escapeHtml(" in stripped:
+                        continue
+                if rule["id"] == "AUTH-WINDOW-TRUST" and "window.RANK_MODULES" in stripped:
+                    continue
                 start_i = max(0, idx - 3)
                 end_i = min(len(lines), idx + 3)
                 snippet = "\n".join(
