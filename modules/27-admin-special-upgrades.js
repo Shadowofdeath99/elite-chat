@@ -1164,14 +1164,95 @@
     });
   }
 
+  
+  let currentOnlineFilterText = "";
+  let currentOnlineRoleFilter = "all";
+
+  function applyOnlineUsersFilter() {
+    const list = document.getElementById("online-users-list");
+    if (!list) return;
+    const q = currentOnlineFilterText.trim().toLowerCase();
+    const role = currentOnlineRoleFilter;
+
+    Array.from(list.children).forEach((row) => {
+      const txt = (row.textContent || "").toLowerCase();
+      const html = (row.innerHTML || "").toLowerCase();
+      const matchName = !q || txt.includes(q);
+
+      let matchRole = true;
+      if (role === "admin") {
+        matchRole = /founder|owner|admin|mod|مؤسس|أونر|إدار|مشرف/.test(txt) || /founder|owner|admin|mod/.test(html);
+      } else if (role === "vip") {
+        matchRole = /vip|ملكي|ذهبي|ماسي|فضي/.test(txt) || /vip_/.test(html);
+      }
+
+      row.style.setProperty("display", (matchName && matchRole) ? "" : "none", "important");
+    });
+  }
+
+  function ensureOnlineUsersSearchBar() {
+    const list = document.getElementById("online-users-list");
+    if (!list || !list.parentElement) return;
+    if (document.getElementById("cc-online-search-wrapper")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.id = "cc-online-search-wrapper";
+    wrapper.style.cssText = "padding:8px;border-bottom:1px solid rgba(59,153,216,0.25);background:rgba(59,153,216,0.06);direction:rtl;display:flex;flex-direction:column;gap:6px;flex-shrink:0;";
+
+    wrapper.innerHTML = `
+      <div style="position:relative;display:flex;align-items:center;">
+        <input type="text" id="cc-online-search-input" placeholder="🔍 ابحث عن متصل الآن..." style="width:100%;padding:6px 10px 6px 26px;border-radius:8px;border:1px solid #93c5fd;background:#ffffff;color:#0f172a;font-size:12px;font-family:inherit;box-sizing:border-box;">
+        <button type="button" id="cc-online-search-clear" title="مسح البحث" style="position:absolute;left:6px;background:none;border:none;color:#64748b;font-size:14px;cursor:pointer;display:none;">&times;</button>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="cc-onl-tab active" data-role="all" style="flex:1;padding:4px 6px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-size:11px;font-weight:800;cursor:pointer;">الكل</button>
+        <button type="button" class="cc-onl-tab" data-role="admin" style="flex:1;padding:4px 6px;border-radius:6px;border:none;background:rgba(37,99,235,0.12);color:inherit;font-size:11px;font-weight:700;cursor:pointer;">🛡️ الإدارة</button>
+        <button type="button" class="cc-onl-tab" data-role="vip" style="flex:1;padding:4px 6px;border-radius:6px;border:none;background:rgba(37,99,235,0.12);color:inherit;font-size:11px;font-weight:700;cursor:pointer;">👑 VIP</button>
+      </div>
+    `;
+
+    list.parentElement.insertBefore(wrapper, list);
+
+    const inputEl = document.getElementById("cc-online-search-input");
+    const clearBtn = document.getElementById("cc-online-search-clear");
+
+    inputEl.addEventListener("input", () => {
+      currentOnlineFilterText = inputEl.value;
+      clearBtn.style.display = currentOnlineFilterText ? "block" : "none";
+      applyOnlineUsersFilter();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      inputEl.value = "";
+      currentOnlineFilterText = "";
+      clearBtn.style.display = "none";
+      applyOnlineUsersFilter();
+    });
+
+    const tabs = wrapper.querySelectorAll(".cc-onl-tab");
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabs.forEach((b) => {
+          b.style.background = "rgba(37,99,235,0.12)";
+          b.style.color = "inherit";
+        });
+        btn.style.background = "#2563eb";
+        btn.style.color = "#ffffff";
+        currentOnlineRoleFilter = btn.dataset.role;
+        applyOnlineUsersFilter();
+      });
+    });
+  }
+
   function initOnlineUsersObserver() {
+    ensureOnlineUsersSearchBar();
     preloadSpecialTitles();
     const list = document.getElementById("online-users-list");
     if (!list || list.dataset.ccAdminObserved) return;
     list.dataset.ccAdminObserved = "1";
 
     decorateOnlineUsersList();
-    const observer = new MutationObserver(() => decorateOnlineUsersList());
+    const observer = new MutationObserver(() => { decorateOnlineUsersList(); applyOnlineUsersFilter(); });
     observer.observe(list, { childList: true, subtree: false });
   }
 
