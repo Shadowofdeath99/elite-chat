@@ -104,14 +104,14 @@
             <span id="active-room-title" class="bg-slate-800 text-blue-400 text-xs font-bold px-2.5 py-1 rounded-full hidden md:inline">الغرفة العامة الرئيسية 💬</span>
         </div>
 
-        <nav class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            <button onclick="switchCenterView('chat')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white">الشات</button>
-            <button onclick="switchCenterView('wall')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800">الحائط</button>
-            <button onclick="openLeaderboardModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-300 hover:bg-slate-800">🏆 المتصدرون</button>
-            <button onclick="openRanksGuideModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-purple-300 hover:bg-slate-800">👑 الرتب</button>
-            <button onclick="switchCenterView('shop')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800">المتجر</button>
-            <button onclick="GamesEnvelopesModule.spinDailyWheel().then(w=>alert('ربحت '+w+' عملة!')).catch(e=>alert(e.message))" class="px-3 py-1.5 rounded-lg text-xs font-bold text-amber-400 hover:bg-slate-800" title="عجلة الحظ اليومية">🎡 الحظ</button>
-            <button id="acp-nav-btn" onclick="openAcpArchiveModal()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white">🛡️ الإدارة والأرشيف</button>
+        <nav class="flex items-center gap-1 bg-slate-950 p-1.5 rounded-xl border border-slate-800 overflow-x-auto max-w-[50vw] sm:max-w-none shrink-0">
+            <button onclick="switchCenterView('chat')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition shrink-0">الشات</button>
+            <button onclick="switchCenterView('wall')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition shrink-0">الحائط</button>
+            <button onclick="openLeaderboardModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-300 hover:bg-slate-800 transition shrink-0">🏆 المتصدرون</button>
+            <button onclick="openRanksGuideModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-purple-300 hover:bg-slate-800 transition shrink-0">👑 الرتب</button>
+            <button onclick="switchCenterView('shop')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition shrink-0">المتجر</button>
+            <button onclick="GamesEnvelopesModule.spinDailyWheel().then(w=>alert('ربحت '+w+' عملة!')).catch(e=>alert(e.message))" class="px-3 py-1.5 rounded-lg text-xs font-bold text-amber-400 hover:bg-slate-800 transition shrink-0" title="عجلة الحظ اليومية">🎡 الحظ</button>
+            <button id="acp-nav-btn" onclick="openAcpArchiveModal()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white transition shrink-0">🛡️ الإدارة والأرشيف</button>
         </nav>
 
         <div class="flex items-center gap-2">
