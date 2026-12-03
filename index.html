@@ -380,6 +380,23 @@ input[name="content"] {
   transition: none !important;
   filter: none !important;
 }
+
+/* Lock #chat-msg-input to prevent black/white flicker */
+#chat-msg-input,
+input#chat-msg-input {
+  background-color: #ffffff !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+#chat-msg-input::placeholder {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
 </style>
 </head>
 <body class="h-screen flex flex-col select-none">
