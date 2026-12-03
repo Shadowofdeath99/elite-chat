@@ -522,32 +522,59 @@ function renderOnlineUsersList() {
         usersCol.classList.remove("hidden");
         usersCol.style.display = "flex";
     }
-    const list = Array.isArray(window.allOnlineUsers) ? window.allOnlineUsers : (typeof allOnlineUsers !== "undefined" ? allOnlineUsers : []);
+
+    const rawList = Array.isArray(window.allOnlineUsers)
+        ? window.allOnlineUsers
+        : (typeof allOnlineUsers !== "undefined" && Array.isArray(allOnlineUsers) ? allOnlineUsers : []);
+
     const q = (document.getElementById("search-users-input")?.value || "").trim().toLowerCase();
-    const filtered = list.filter(u => u && String(u.name || "").toLowerCase().includes(q));
+
+    const filtered = rawList.filter((u) => {
+        if (!u || typeof u !== "object") return false;
+        const candidateName = String(u.name || u.displayName || u.username || u.uid || "").toLowerCase();
+        return !q || candidateName.includes(q);
+    });
+
+    const badge = document.getElementById("total-online-badge");
+    if (badge) {
+        badge.innerText = String(rawList.length);
+    }
 
     if (!filtered.length) {
-        box.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">${q ? "لا توجد نتائج مطابقة للبحث." : "لا يوجد متصلون ظاهرون حالياً."}</div>`;
+        box.innerHTML = `<div class="text-xs text-slate-600 text-center py-6 font-medium">${q ? "لا توجد نتائج مطابقة للبحث." : "لا يوجد متصلون ظاهرون حالياً."}</div>`;
         return;
     }
 
-    box.innerHTML = filtered.map(u => {
-        const rObj = getRankObj(u.rank);
+    box.innerHTML = filtered.map((u) => {
+        const safeUid = String(u.uid || u.id || "").replace(/['"\\]/g, "");
+        const displayNameText = String(u.name || u.displayName || u.username || "عضو");
+        const normalizedUser = { ...u, name: displayNameText };
+        const rObj = typeof getRankObj === "function"
+            ? getRankObj(u.rank)
+            : { label: u.rank || "عضو", getBadgeHTML: () => "" };
+        const badgeHtml = typeof rObj.getBadgeHTML === "function" ? rObj.getBadgeHTML() : "";
+        const styledName = typeof renderStyledUserName === "function"
+            ? renderStyledUserName(normalizedUser)
+            : escapeHTML(displayNameText);
+        const subLabel = escapeHTML(u.mood || rObj.label || "متصل الآن");
+        const safeAvatar = u.avatarUrl ? String(u.avatarUrl).replace(/"/g, "&quot;") : "";
+
         return `
-        <div onclick="openProfileModal('${escapeHTML(u.uid)}')" class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-800 cursor-pointer transition">
+        <div onclick="if(typeof openProfileModal==='function' && '${escapeHTML(safeUid)}'){openProfileModal('${escapeHTML(safeUid)}')}" class="flex items-center justify-between p-2 rounded-xl bg-white/90 hover:bg-sky-50 border border-slate-200/80 cursor-pointer transition shadow-sm">
             <div class="flex items-center gap-2 min-w-0">
-                <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
-                    ${u.avatarUrl ? `<img src="${escapeHTML(u.avatarUrl)}" onerror="this.outerHTML='👩🏻'" class="w-full h-full object-cover">` : rObj.getBadgeHTML()}
+                <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center shrink-0 overflow-hidden text-slate-800">
+                    ${safeAvatar ? `<img src="${safeAvatar}" onerror="this.outerHTML='👩🏻'" class="w-full h-full object-cover">` : badgeHtml || `<span class="text-xs font-bold">👤</span>`}
                 </div>
                 <div class="truncate">
-                    <div class="text-xs truncate">${rObj.getBadgeHTML()} ${renderStyledUserName(u)}</div>
-                    <div class="text-[10px] text-slate-400 truncate">${escapeHTML(u.mood || rObj.label)}</div>
+                    <div class="text-xs font-bold text-slate-900 truncate">${badgeHtml} ${styledName}</div>
+                    <div class="text-[10px] text-slate-600 truncate">${subLabel}</div>
                 </div>
             </div>
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" title="متصل"></span>
         </div>`;
     }).join("");
 }
+window.renderOnlineUsersList = renderOnlineUsersList;
 
 // البروفايل الكامل مع الإعدادات الـ 6 والألبوم وموسيقى MP3 وتقييم النجوم
 async function openProfileModal(targetUid) {
