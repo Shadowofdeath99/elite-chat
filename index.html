@@ -488,6 +488,31 @@ input#chat-msg-input::placeholder {
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+/* Fill full width cleanly without right-side black space */
+html,
+body,
+#global_chat,
+#chat_center,
+#container_chat,
+#wrap_chat,
+#center-chat,
+main {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+body:not(.dark-theme),
+body:not(.dark-theme) #global_chat,
+body:not(.dark-theme) #chat_center,
+body:not(.dark-theme) #container_chat,
+body:not(.dark-theme) #wrap_chat,
+body:not(.dark-theme) #center-chat,
+body:not(.dark-theme) aside {
+  background-color: #ffffff !important;
+  background-image: none !important;
+}
 </style>
 </head>
 <body class="h-screen flex flex-col select-none">
