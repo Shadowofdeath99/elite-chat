@@ -719,3 +719,28 @@ setTimeout(() => {
 
   [400, 1100, 2200, 3600].forEach((ms) => setTimeout(refreshUsersCol, ms));
 })();
+
+
+// Lock #chat-msg-input appearance without re-triggering style churn
+(function lockChatMsgInputStyle() {
+  function applyCleanInputStyle() {
+    const el = document.getElementById("chat-msg-input");
+    if (!el) return;
+    if (el.dataset.mpcLocked === "1") return;
+    el.dataset.mpcLocked = "1";
+    el.style.setProperty("background", "#ffffff", "important");
+    el.style.setProperty("background-color", "#ffffff", "important");
+    el.style.setProperty("color", "#0f172a", "important");
+    el.style.setProperty("border", "1.5px solid #cbd5e1", "important");
+    el.style.setProperty("border-radius", "16px", "important");
+    el.style.setProperty("box-shadow", "0 1px 4px rgba(15, 23, 42, 0.05)", "important");
+    el.style.setProperty("animation", "none", "important");
+    el.style.setProperty("transition", "border-color 150ms ease", "important");
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyCleanInputStyle, { once: true });
+  } else {
+    applyCleanInputStyle();
+  }
+  setTimeout(applyCleanInputStyle, 400);
+})();
