@@ -155,7 +155,7 @@ header {
 #cc-main-grid {
     display: flex !important;
     flex-direction: row !important;
-    width: 100vw !important;
+    width: 100% !important;
     height: calc(100vh - 104px) !important;
     overflow: hidden !important;
 }
