@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 /**
  * الوحدة 28: رادار التطوير الحي ومولّد البرومبت المعماري والتقارير الشاملة (AI Blueprint & Prompt Engine)
  * - يرصد التغييرات الحية في Firebase ويسجلها زمنياً في project_dev_ledger
@@ -77,20 +85,20 @@
     watcherInitialized = true;
 
     let initialSys = true;
-    db.ref("system_settings").on("value", (snap) => {
+    __ccRef("system_settings").on("value", (snap) => {
       if (initialSys) { initialSys = false; return; }
       recordLedgerEvent("تعديل إعدادات النظام أو وضع الصيانة", JSON.stringify(snap.val() || {}));
     });
 
     let initialRooms = true;
-    db.ref("rooms_meta").on("child_added", (snap) => {
+    __ccRef("rooms_meta").on("child_added", (snap) => {
       if (initialRooms) return;
       const r = snap.val() || {};
       recordLedgerEvent(`إضافة غرفة جديدة: ${r.name || snap.key}`, r.desc || "");
     });
-    db.ref("rooms_meta").once("value").then(() => { initialRooms = false; });
+    __ccRef("rooms_meta").once("value").then(() => { initialRooms = false; });
 
-    db.ref("rooms_meta").on("child_removed", (snap) => {
+    __ccRef("rooms_meta").on("child_removed", (snap) => {
       const r = snap.val() || {};
       recordLedgerEvent(`حذف غرفة: ${r.name || snap.key}`, "");
     });
@@ -99,7 +107,7 @@
   function recordLedgerEvent(title, details) {
     const db = getDb();
     if (!db) return Promise.resolve();
-    return db.ref("project_dev_ledger").push({
+    return __ccRef("project_dev_ledger").push({
       title: String(title || "تحديث هندسي"),
       details: String(details || ""),
       by: getMe().name,
@@ -128,14 +136,14 @@
 
     if (db) {
       const [profSnap, roomsSnap, banSnap, muteSnap, repSnap, sysSnap, logsSnap, ledgerSnap] = await Promise.all([
-        db.ref("profiles").once("value"),
-        db.ref("rooms_meta").once("value"),
-        db.ref("banned_users").once("value"),
-        db.ref("muted_users").once("value"),
-        db.ref("admin_reports").once("value"),
-        db.ref("system_settings").once("value"),
-        db.ref("admin_logs").limitToLast(25).once("value"),
-        db.ref("project_dev_ledger").limitToLast(60).once("value")
+        __ccRef("profiles").once("value"),
+        __ccRef("rooms_meta").once("value"),
+        __ccRef("banned_users").once("value"),
+        __ccRef("muted_users").once("value"),
+        __ccRef("admin_reports").once("value"),
+        __ccRef("system_settings").once("value"),
+        __ccRef("admin_logs").limitToLast(25).once("value"),
+        __ccRef("project_dev_ledger").limitToLast(60).once("value")
       ]);
 
       const profiles = profSnap.val() || {};

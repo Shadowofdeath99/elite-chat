@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 /**
  * الوحدة 26: الجسر الشامل لتفعيل كافة أزرار وتبويبات لوحة التحكم والمحادثة والبروفايل
  * يربط كل الدوال المستدعاة في index.html بقاعدة بيانات Firebase Realtime Database
@@ -96,7 +104,7 @@
       if (!name.trim()) return notify("يرجى إدخال اسم الغرفة.");
 
       const roomId = "room_" + Date.now();
-      db.ref(`rooms_meta/${roomId}`).set({
+      __ccRef(`rooms_meta/${roomId}`).set({
         id: roomId,
         name: name.trim(),
         desc: descInput ? descInput.value.trim() : "غرفة تفاعلية في شات النخبة VIP",
@@ -113,7 +121,7 @@
       if (!db) return;
       const welcomeInput = document.getElementById("acp-bot-welcome") || document.querySelector("textarea[id*='bot'], input[id*='bot']");
       const text = welcomeInput ? welcomeInput.value.trim() : "أهلاً بك في شات النخبة VIP!";
-      db.ref("admin_config/bots").set({
+      __ccRef("admin_config/bots").set({
         welcomeMessage: text,
         updatedAt: Date.now(),
         updatedBy: getMyProfile().name || "الإدارة"
@@ -128,7 +136,7 @@
       if (!msg.trim()) return notify("يرجى كتابة نص الإعلان أولاً.");
 
       const roomId = getRoomId();
-      db.ref(`rooms/${roomId}/messages`).push({
+      __ccRef(`rooms/${roomId}/messages`).push({
         uid: "system_admin_broadcast",
         name: "📢 إعلان إدارة النخبة",
         text: msg.trim(),
@@ -143,7 +151,7 @@
     updateUserRankOrCoins(targetUid, newRank, addCoins) {
       const db = getDb();
       if (!db || !targetUid) return;
-      const ref = db.ref(`profiles/${targetUid}`);
+      const ref = __ccRef(`profiles/${targetUid}`);
       ref.once("value").then((snap) => {
         const p = snap.val() || {};
         const updates = {};
@@ -163,7 +171,7 @@
       const version = (verInput ? verInput.value.trim() : "") || "v2.2-pro";
       const notes = (notesInput ? notesInput.value.trim() : "") || "تحديث شامل للميزات ولوحة التحكم";
 
-      db.ref("system/release").set({
+      __ccRef("system/release").set({
         version,
         notes,
         publishedAt: Date.now(),
@@ -266,7 +274,7 @@
       const db = getDb();
       const uid = getMyUid();
       if (!db || !uid) return;
-      db.ref(`private_chats/${uid}`).remove().then(() => notify("🗑️ تم مسح سجل المحادثات الخاصة."));
+      __ccRef(`private_chats/${uid}`).remove().then(() => notify("🗑️ تم مسح سجل المحادثات الخاصة."));
     }
   });
 
@@ -276,7 +284,7 @@
       const uid = getMyUid();
       if (!db || !uid) return notify("يرجى تسجيل الدخول لعرض قائمة الأصدقاء.");
 
-      db.ref(`friends/${uid}`).once("value").then((snap) => {
+      __ccRef(`friends/${uid}`).once("value").then((snap) => {
         const friends = snap.val() || {};
         const names = Object.values(friends).map(f => f.name || "صديق").join("، ");
         notify(names ? `👥 أصدقاؤك الحاليون: ${names}` : "👥 قائمة أصدقائك فارغة حالياً — أضف أصدقاء من بروفايلهم!");
@@ -287,7 +295,7 @@
       const db = getDb();
       const uid = getMyUid();
       if (!db || !uid || !targetUid) return;
-      db.ref(`friends/${uid}/${targetUid}`).set({
+      __ccRef(`friends/${uid}/${targetUid}`).set({
         uid: targetUid,
         name: targetName || "عضو النخبة",
         addedAt: Date.now()
@@ -298,7 +306,7 @@
       const db = getDb();
       const uid = getMyUid();
       if (!db || !uid || !targetUid) return;
-      const ref = db.ref(`ignored/${uid}/${targetUid}`);
+      const ref = __ccRef(`ignored/${uid}/${targetUid}`);
       ref.once("value").then((snap) => {
         if (snap.exists()) {
           ref.remove().then(() => notify(`✅ تم إلغاء تجاهل «${targetName || "العضو"}».`));
@@ -328,7 +336,7 @@
       const updates = {};
       if (bioEl) updates.bio = bioEl.value.trim();
       if (nameEl && nameEl.value.trim()) updates.name = nameEl.value.trim();
-      db.ref(`profiles/${uid}`).update(updates).then(() => notify("✅ تم حفظ إعدادات البروفايل بنجاح!"));
+      __ccRef(`profiles/${uid}`).update(updates).then(() => notify("✅ تم حفظ إعدادات البروفايل بنجاح!"));
     },
     changeAccountPassword() {
       if (typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser) {
@@ -359,7 +367,7 @@
       if (!db || !uid) return notify("سجل الدخول لتدوير عجلة الحظ!");
       const prizes = [50, 100, 150, 250, 500];
       const won = prizes[Math.floor(Math.random() * prizes.length)];
-      const ref = db.ref(`profiles/${uid}/coins`);
+      const ref = __ccRef(`profiles/${uid}/coins`);
       ref.once("value").then((s) => {
         ref.set(Number(s.val() || 0) + won);
         notify(`🎡 مبروك! ربحت ${won} 🪙 من عجلة الحظ!`);
@@ -382,7 +390,7 @@
       if (!db) return;
       const num = Math.floor(Math.random() * 6) + 1;
       const name = getMyProfile().name || "عضو النخبة";
-      db.ref(`rooms/${getRoomId()}/messages`).push({
+      __ccRef(`rooms/${getRoomId()}/messages`).push({
         uid: "system_dice",
         name: "🎲 نرد النخبة",
         text: `رمى «${name}» النرد وحصل على الرقم (${num})!`,
@@ -415,7 +423,7 @@
     exportAdminArchiveToCSV() {
       const db = getDb();
       if (!db) return;
-      db.ref("admin_logs").limitToLast(100).once("value").then((snap) => {
+      __ccRef("admin_logs").limitToLast(100).once("value").then((snap) => {
         const logs = snap.val() || {};
         const rows = ["ID,Action,By,Timestamp"];
         Object.entries(logs).forEach(([k, v]) => {

@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 // وحدة البوتات الترحيبية الـ 10 (إداري ذكي - Smart Admin) مع التحكم الكامل من لوحة الإدارة
 const WelcomeBotsModule = {
     async triggerWelcomeSequence(user, roomId) {
@@ -34,7 +42,7 @@ const WelcomeBotsModule = {
         if (window.CCDB && typeof window.CCDB.on === "function") {
             window.CCDB.on("welcome_bots:config", "system/bots_config", "value", handleCfg);
         } else if (typeof db !== "undefined" && db) {
-            db.ref("system/bots_config").on("value", handleCfg);
+            __ccRef("system/bots_config").on("value", handleCfg);
         }
     },
 
@@ -57,7 +65,7 @@ const WelcomeBotsModule = {
             .replace("{name}", newUser.name)
             .replace("{room}", roomTitle);
 
-        const roomMsgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : (typeof db !== "undefined" && db ? db.ref(`rooms/${roomId}/messages`) : null);
+        const roomMsgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : (typeof db !== "undefined" && db ? __ccRef(`rooms/${roomId}/messages`) : null);
         if (!roomMsgRef) return;
         roomMsgRef.push({
             uid: bot.uid,
@@ -80,7 +88,7 @@ const WelcomeBotsModule = {
                 `تحياتي لك يا ${sender.name} 💎 استمتع بوقتك معنا.`
             ];
             setTimeout(() => {
-                const roomMsgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : (typeof db !== "undefined" && db ? db.ref(`rooms/${roomId}/messages`) : null);
+                const roomMsgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : (typeof db !== "undefined" && db ? __ccRef(`rooms/${roomId}/messages`) : null);
         if (!roomMsgRef) return;
         roomMsgRef.push({
                     uid: mentionedBot.uid,

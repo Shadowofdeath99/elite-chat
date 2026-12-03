@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 /**
  * الوحدة 23: تأثيرات الدخول الملكية المتقدمة (VIP Entrance FX)
  * متوافقة مع Firebase Realtime Database والهوية البصرية لشات النخبة VIP
@@ -161,7 +169,7 @@
     const db = firebase.database();
     const eventId = `${p.uid}_${Date.now()}`;
 
-    const entRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/vip_entrance`) : db.ref(`rooms/${roomId}/vip_entrance`);
+    const entRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/vip_entrance`) : __ccRef(`rooms/${roomId}/vip_entrance`);
     if (entRef) entRef.set({
       id: eventId,
       uid: p.uid,
@@ -172,7 +180,7 @@
     });
 
     const styleCfg = RANK_STYLES[rankKey];
-    const msgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : db.ref(`rooms/${roomId}/messages`);
+    const msgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : __ccRef(`rooms/${roomId}/messages`);
     if (msgRef) msgRef.push({
       uid: "system_entrance",
       name: "✨ استقبال النخبة",
@@ -193,7 +201,7 @@
       if (window.CCDB && typeof window.CCDB.off === "function") {
         window.CCDB.off(subKey, `rooms/${attachedRoom}/vip_entrance`);
       } else {
-        db.ref(`rooms/${attachedRoom}/vip_entrance`).off();
+        __ccRef(`rooms/${attachedRoom}/vip_entrance`).off();
       }
     }
     attachedRoom = roomId;
@@ -209,7 +217,12 @@
       lastEntranceId = data.id;
       fxQueue.push(data);
       processQueue();
-    });
+    };
+    if (window.CCDB && typeof window.CCDB.on === "function") {
+      window.CCDB.on(subKey, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
+    } else {
+      __ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
+    }
   }
 
   function watchOwnProfileForEntrance() {
@@ -232,11 +245,11 @@
           triggerEntranceBroadcast(window.currentUserProfile);
         }, 50);
       }
-    };
+    });
     if (window.CCDB && typeof window.CCDB.on === "function") {
       window.CCDB.on(subKey, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
     } else {
-      db.ref(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
+      __ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
     }
   }
 

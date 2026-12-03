@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 /**
  * الوحدة 27 (الإصدار الاحترافي المتكامل): مركز القيادة والتحكم المطلق (ACP Pro Command Center)
  * - تخطيط Dashboard احترافي (قائمة جانبية يمين + منطقة عمل عريضة يسار + إحصائيات لحظية)
@@ -281,7 +289,7 @@
     const me = getMe();
     if (!db) return;
 
-    db.ref("admin_logs").push({
+    __ccRef("admin_logs").push({
       action: actionText,
       by: me.name,
       byUid: me.uid || "",
@@ -289,7 +297,7 @@
     });
 
     if (publicAnnouncement) {
-      db.ref(`rooms/${getRoomId()}/messages`).push({
+      __ccRef(`rooms/${getRoomId()}/messages`).push({
         uid: "system_moderation",
         name: "🛡️ الرقابة الإدارية",
         text: publicAnnouncement,
@@ -315,31 +323,31 @@
     const durLabel = durObj ? durObj.label : (Number(durationMs) > 0 ? formatDurationRemaining(Date.now() + Number(durationMs)) : "دائم");
     const expiresAt = Number(durationMs) > 0 ? Date.now() + Number(durationMs) : 0;
 
-    db.ref(`profiles/${targetUid}`).once("value").then((snap) => {
+    __ccRef(`profiles/${targetUid}`).once("value").then((snap) => {
       const target = snap.val() || {};
       const targetName = target.name || "عضو النخبة";
 
       if (type === "warn") {
-        db.ref(`warnings/${targetUid}`).push({ byUid: me.uid, byName: me.name, reason, timestamp: Date.now() });
+        __ccRef(`warnings/${targetUid}`).push({ byUid: me.uid, byName: me.name, reason, timestamp: Date.now() });
         logAndAnnounce(`تحذير إداري لـ ${targetName} بواسطة ${me.name}: ${reason}`, `⚠️ تم توجيه تحذير إداري رسمي إلى «${targetName}» بواسطة ${me.name} — السبب: ${reason}`);
         notify("⚠️ تم إرسال التحذير", `تم تسجيل تحذير رسمي ضد «${targetName}».`);
       } else if (type === "mute") {
-        db.ref(`muted_users/${targetUid}`).set({ uid: targetUid, name: targetName, reason, durationLabel: durLabel, expiresAt, byName: me.name, timestamp: Date.now() });
+        __ccRef(`muted_users/${targetUid}`).set({ uid: targetUid, name: targetName, reason, durationLabel: durLabel, expiresAt, byName: me.name, timestamp: Date.now() });
         logAndAnnounce(`كتم مؤقت لـ ${targetName} (${durLabel}) بواسطة ${me.name}: ${reason}`, `🔇 تم كتم «${targetName}» عن الكتابة لمدة (${durLabel}) بواسطة ${me.name} — السبب: ${reason}`);
         notify("🔇 تم تنفيذ الكتم", `تم كتم «${targetName}» لمدة ${durLabel}.`);
       } else if (type === "kick") {
-        db.ref(`kicked_users/${targetUid}`).set({ uid: targetUid, name: targetName, roomId: getRoomId(), reason, byName: me.name, timestamp: Date.now() });
+        __ccRef(`kicked_users/${targetUid}`).set({ uid: targetUid, name: targetName, roomId: getRoomId(), reason, byName: me.name, timestamp: Date.now() });
         logAndAnnounce(`طرد فوري لـ ${targetName} بواسطة ${me.name}: ${reason}`, `👢 تم طرد «${targetName}» من الغرفة بواسطة ${me.name} — السبب: ${reason}`);
         notify("👢 تم الطرد الفوري", `تم طرد «${targetName}» من الغرفة بنجاح.`);
       } else if (type === "ban") {
-        db.ref(`banned_users/${targetUid}`).set({ uid: targetUid, name: targetName, reason, durationLabel: durLabel, expiresAt, byName: me.name, timestamp: Date.now() });
-        db.ref(`profiles/${targetUid}`).update({ isBanned: true, banExpiresAt: expiresAt });
+        __ccRef(`banned_users/${targetUid}`).set({ uid: targetUid, name: targetName, reason, durationLabel: durLabel, expiresAt, byName: me.name, timestamp: Date.now() });
+        __ccRef(`profiles/${targetUid}`).update({ isBanned: true, banExpiresAt: expiresAt });
         logAndAnnounce(`باند (${durLabel}) لـ ${targetName} بواسطة ${me.name}: ${reason}`, `⛔ تم حظر «${targetName}» من المنصة لمدة (${durLabel}) بواسطة ${me.name} — السبب: ${reason}`);
         notify("⛔ تم تنفيذ الباند", `تم حظر «${targetName}» لمدة ${durLabel}.`);
       } else if (type === "unban") {
-        db.ref(`banned_users/${targetUid}`).remove();
-        db.ref(`muted_users/${targetUid}`).remove();
-        db.ref(`profiles/${targetUid}`).update({ isBanned: false, banExpiresAt: null });
+        __ccRef(`banned_users/${targetUid}`).remove();
+        __ccRef(`muted_users/${targetUid}`).remove();
+        __ccRef(`profiles/${targetUid}`).update({ isBanned: false, banExpiresAt: null });
         logAndAnnounce(`فك الحظر والكتم عن ${targetName} بواسطة ${me.name}`, `✅ تم رفع الحظر والكتم عن «${targetName}» بقرار من ${me.name}.`);
         notify("✅ تم فك الحظر والكتم", `أصبح بإمكان «${targetName}» الدخول والكتابة الآن.`);
       }
@@ -351,7 +359,7 @@
     const me = getMe();
     if (!db || !targetUid) return notify("⚠️ تنبيه", "يرجى تحديد العضو أولاً.");
 
-    const ref = db.ref(`profiles/${targetUid}`);
+    const ref = __ccRef(`profiles/${targetUid}`);
     ref.once("value").then((snap) => {
       const target = snap.val() || {};
       const targetName = target.name || "عضو النخبة";
@@ -407,7 +415,7 @@
     document.getElementById("cc-full-acp-overlay")?.remove();
     document.getElementById("cc-direct-member-admin-overlay")?.remove();
 
-    db.ref(`profiles/${targetUid}`).once("value").then((snap) => {
+    __ccRef(`profiles/${targetUid}`).once("value").then((snap) => {
       const target = snap.val() || {};
       const memberName = target.name || fallbackName || "عضو النخبة";
       const memberRank = target.rank || "member";
@@ -595,19 +603,19 @@
   function loadLiveKpis() {
     const db = getDb();
     if (!db) return;
-    db.ref("profiles").once("value").then(s => {
+    __ccRef("profiles").once("value").then(s => {
       const el = document.getElementById("kpi-total-users");
       if (el) el.textContent = s.exists() ? Object.keys(s.val()).length : 0;
     });
-    db.ref(`rooms/${getRoomId()}/online`).once("value").then(s => {
+    __ccRef(`rooms/${getRoomId()}/online`).once("value").then(s => {
       const el = document.getElementById("kpi-online-users");
       if (el) el.textContent = s.exists() ? Object.keys(s.val()).length : 1;
     });
-    Promise.all([db.ref("banned_users").once("value"), db.ref("muted_users").once("value")]).then(([b, m]) => {
+    Promise.all([__ccRef("banned_users").once("value"), __ccRef("muted_users").once("value")]).then(([b, m]) => {
       const el = document.getElementById("kpi-banned-users");
       if (el) el.textContent = (b.exists() ? Object.keys(b.val()).length : 0) + (m.exists() ? Object.keys(m.val()).length : 0);
     });
-    db.ref("admin_reports").once("value").then(s => {
+    __ccRef("admin_reports").once("value").then(s => {
       const el = document.getElementById("kpi-reports-count");
       if (el) el.textContent = s.exists() ? Object.keys(s.val()).length : 0;
     });
@@ -633,7 +641,7 @@
         <div id="cc-acp-members-list">جاري تحميل الأعضاء...</div>
       `;
 
-      db.ref("profiles").limitToLast(100).once("value").then((snap) => {
+      __ccRef("profiles").limitToLast(100).once("value").then((snap) => {
         const profiles = snap.val() || {};
         const listEl = document.getElementById("cc-acp-members-list");
         if (!listEl) return;
@@ -692,7 +700,7 @@
 
     // 2. إعدادات النظام والصيانة وقوانين الغرفة
     else if (tabName === "system") {
-      db.ref("system_settings").once("value").then(snap => {
+      __ccRef("system_settings").once("value").then(snap => {
         const s = snap.val() || {};
         area.innerHTML = `
           <div class="cc-acp-card">
@@ -732,7 +740,7 @@
             maintenanceMessage: document.getElementById("sys-maint-msg").value.trim(),
             updatedAt: Date.now()
           };
-          db.ref("system_settings").set(payload).then(() => {
+          __ccRef("system_settings").set(payload).then(() => {
             logAndAnnounce("تحديث إعدادات النظام والصيانة من لوحة ACP", "");
             notify("✅ تم الحفظ", "تم تطبيق إعدادات النظام على المنصة فوراً.");
           });
@@ -741,7 +749,7 @@
         document.getElementById("cc-purge-room-btn")?.addEventListener("click", () => {
           if (!confirm("هل أنت متأكد من مسح جميع رسائل الغرفة الحالية؟")) return;
           const rId = getRoomId();
-          db.ref(`rooms/${rId}/messages`).remove().then(() => {
+          __ccRef(`rooms/${rId}/messages`).remove().then(() => {
             logAndAnnounce(`تفريغ رسائل الغرفة (${rId})`, `🧹 تم تنظيف وتفريغ سجل المحادثة في الغرفة بواسطة ${getMe().name}.`);
             notify("🧹 تم التنظيف", "تم مسح رسائل الغرفة الحالية بنجاح.");
           });
@@ -752,7 +760,7 @@
     // 3. المحظورون والمكتومون
     else if (tabName === "banned") {
       area.innerHTML = `<div id="cc-acp-banned-list">جاري تحميل قائمة المحظورين والمكتومين...</div>`;
-      Promise.all([db.ref("banned_users").once("value"), db.ref("muted_users").once("value")]).then(([bSnap, mSnap]) => {
+      Promise.all([__ccRef("banned_users").once("value"), __ccRef("muted_users").once("value")]).then(([bSnap, mSnap]) => {
         const banned = Object.values(bSnap.val() || {});
         const muted = Object.values(mSnap.val() || {});
         const listEl = document.getElementById("cc-acp-banned-list");
@@ -796,7 +804,7 @@
     // 4. البلاغات الواردة
     else if (tabName === "reports") {
       area.innerHTML = `<div id="cc-acp-reports-list">جاري تحميل البلاغات الواردة...</div>`;
-      db.ref("admin_reports").limitToLast(40).once("value").then(snap => {
+      __ccRef("admin_reports").limitToLast(40).once("value").then(snap => {
         const reports = snap.val() || {};
         const entries = Object.entries(reports).reverse();
         const el = document.getElementById("cc-acp-reports-list");
@@ -826,7 +834,7 @@
             if (btn.dataset.act === "manage") {
               openDirectMemberAdminModal(btn.dataset.uid, btn.dataset.name);
             } else {
-              db.ref(`admin_reports/${btn.dataset.id}`).remove().then(() => {
+              __ccRef(`admin_reports/${btn.dataset.id}`).remove().then(() => {
                 loadLiveKpis();
                 renderAcpTab("reports");
               });
@@ -854,7 +862,7 @@
         setTimeout(() => renderAcpTab("rooms"), 400);
       });
 
-      db.ref("rooms_meta").once("value").then((snap) => {
+      __ccRef("rooms_meta").once("value").then((snap) => {
         const rooms = snap.val() || {};
         const el = document.getElementById("cc-acp-rooms-list");
         if (!el) return;
@@ -867,7 +875,7 @@
         `).join("") : `<div style="opacity:0.75;text-align:center;padding:16px;">لا توجد غرف مخصصة إضافية حالياً.</div>`;
 
         el.querySelectorAll(".cc-del-room").forEach(btn => {
-          btn.addEventListener("click", () => db.ref(`rooms_meta/${btn.dataset.id}`).remove().then(() => renderAcpTab("rooms")));
+          btn.addEventListener("click", () => __ccRef(`rooms_meta/${btn.dataset.id}`).remove().then(() => renderAcpTab("rooms")));
         });
       });
     }
@@ -917,7 +925,7 @@
       document.getElementById("cc-send-live-alert-btn")?.addEventListener("click", () => {
         const txt = document.getElementById("cc-live-alert-input")?.value.trim();
         if (!txt) return notify("⚠️ تنبيه", "اكتب نص الإشعار أولاً.");
-        db.ref("global_alerts").push({
+        __ccRef("global_alerts").push({
           title: `📢 تنبيه من ${getMe().name}`,
           text: txt,
           timestamp: Date.now()
@@ -944,7 +952,7 @@
       `;
       document.getElementById("cc-acp-csv-btn")?.addEventListener("click", () => window.ExportLogsModule?.exportAdminArchiveToCSV());
       document.getElementById("cc-acp-json-backup")?.addEventListener("click", () => {
-        db.ref("profiles").once("value").then(s => {
+        __ccRef("profiles").once("value").then(s => {
           const blob = new Blob([JSON.stringify(s.val() || {}, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
@@ -956,7 +964,7 @@
         });
       });
 
-      db.ref("admin_logs").limitToLast(50).once("value").then((snap) => {
+      __ccRef("admin_logs").limitToLast(50).once("value").then((snap) => {
         const logs = Object.values(snap.val() || {}).reverse();
         const el = document.getElementById("cc-acp-logs-list");
         if (!el) return;
@@ -1058,7 +1066,7 @@
         const uid = cred?.user?.uid;
         if (!uid) throw new Error("تعذر تحديد هوية الحساب.");
 
-        const profSnap = await db.ref(`profiles/${uid}`).once("value");
+        const profSnap = await __ccRef(`profiles/${uid}`).once("value");
         const prof = profSnap.val() || {};
         prof.uid = uid;
         prof.email = cred.user.email || email;
@@ -1090,7 +1098,7 @@
     const isAdminRank = ["founder", "honor_owner", "owner", "co_owner", "super_admin", "admin", "smart_admin", "mod"].includes(me.rank);
 
     // مراقبة وضع الصيانة الشامل — السماح للمطور دون قفل مبكر أثناء مزامنة البروفايل
-    db.ref("system_settings").on("value", (snap) => {
+    __ccRef("system_settings").on("value", (snap) => {
       const s = snap.val() || {};
       if (!s.maintenanceMode) return;
       const currentProfile = window.currentUserProfile || window.currentUser || null;
@@ -1106,12 +1114,12 @@
     });
 
     // مراقبة الباند
-    db.ref(`banned_users/${me.uid}`).on("value", (snap) => {
+    __ccRef(`banned_users/${me.uid}`).on("value", (snap) => {
       const ban = snap.val();
       if (!ban) return;
       if (ban.expiresAt && Number(ban.expiresAt) > 0 && Date.now() >= Number(ban.expiresAt)) {
-        db.ref(`banned_users/${me.uid}`).remove();
-        db.ref(`profiles/${me.uid}`).update({ isBanned: false, banExpiresAt: null });
+        __ccRef(`banned_users/${me.uid}`).remove();
+        __ccRef(`profiles/${me.uid}`).update({ isBanned: false, banExpiresAt: null });
         return;
       }
       document.body.innerHTML = `
@@ -1127,18 +1135,18 @@
     });
 
     // مراقبة الطرد
-    db.ref(`kicked_users/${me.uid}`).on("value", (snap) => {
+    __ccRef(`kicked_users/${me.uid}`).on("value", (snap) => {
       const kick = snap.val();
       if (!kick) return;
       if (Date.now() - Number(kick.timestamp || 0) < 12000) {
-        db.ref(`kicked_users/${me.uid}`).remove();
+        __ccRef(`kicked_users/${me.uid}`).remove();
         alert(`👢 تم طردك من الغرفة بواسطة ${kick.byName || "الإدارة"}\nالسبب: ${kick.reason || "مخالفة القوانين"}`);
         window.location.reload();
       }
     });
 
     // مراقبة الكتم
-    db.ref(`muted_users/${me.uid}`).on("value", (snap) => {
+    __ccRef(`muted_users/${me.uid}`).on("value", (snap) => {
       const mute = snap.val();
       const inp = document.getElementById("chat-msg-input");
       if (!mute) {
@@ -1150,7 +1158,7 @@
         return;
       }
       if (mute.expiresAt && Number(mute.expiresAt) > 0 && Date.now() >= Number(mute.expiresAt)) {
-        db.ref(`muted_users/${me.uid}`).remove();
+        __ccRef(`muted_users/${me.uid}`).remove();
         return;
       }
       if (inp) {
@@ -1186,7 +1194,7 @@
     const db = getDb();
     if (!db) return;
     titlesLoaded = true;
-    db.ref("profiles").on("value", (snap) => {
+    __ccRef("profiles").on("value", (snap) => {
       const all = snap.val() || {};
       Object.entries(all).forEach(([uid, u]) => {
         if (u && u.specialTitle) cachedSpecialTitles[uid] = u.specialTitle;

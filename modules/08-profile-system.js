@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 const ProfileSystemModule = {
     activeProfileUid: null,
     activeTab: "overview",
@@ -34,7 +42,7 @@ const ProfileSystemModule = {
         const container = document.getElementById("profile-modal-content");
         if (!container || !this.activeProfileUid) return;
 
-        const snap = await db.ref(`profiles/${this.activeProfileUid}`).once("value");
+        const snap = await __ccRef(`profiles/${this.activeProfileUid}`).once("value");
         const prof = snap.val();
         if (!prof) {
             container.innerHTML = `<div style="padding:30px;text-align:center;">تعذر تحميل بيانات العضو.</div>`;
@@ -239,7 +247,7 @@ const ProfileSystemModule = {
     },
 
     async renderSarahaTab(prof, isOwner) {
-        const snap = await db.ref(`saraha/${prof.uid}`).limitToLast(25).once("value");
+        const snap = await __ccRef(`saraha/${prof.uid}`).limitToLast(25).once("value");
         const msgs = snap.val() ? Object.entries(snap.val()).reverse() : [];
         const visibleMsgs = isOwner ? msgs : msgs.filter(([, m]) => m.isPublic);
 
@@ -282,8 +290,8 @@ const ProfileSystemModule = {
 
     async renderGuestbookTab(prof, isOwner) {
         const [notesSnap, visitsSnap] = await Promise.all([
-            db.ref(`guestbook/${prof.uid}`).limitToLast(20).once("value"),
-            db.ref(`profile_visits/${prof.uid}`).limitToLast(12).once("value")
+            __ccRef(`guestbook/${prof.uid}`).limitToLast(20).once("value"),
+            __ccRef(`profile_visits/${prof.uid}`).limitToLast(12).once("value")
         ]);
         const notes = notesSnap.val() ? Object.entries(notesSnap.val()).reverse() : [];
         const visits = visitsSnap.val() ? Object.values(visitsSnap.val()).reverse() : [];
@@ -389,7 +397,7 @@ const ProfileSystemModule = {
             bgGrad2: document.getElementById("bg-g2")?.value || "",
             bgGrad3: document.getElementById("bg-g3")?.value || ""
         };
-        await db.ref(`profiles/${currentUser.uid}`).update(updates);
+        await __ccRef(`profiles/${currentUser.uid}`).update(updates);
         Object.assign(currentUser, updates);
         alert("تم حفظ إعدادات الفخامة بنجاح ✨");
         this.renderFullProfile();
@@ -403,7 +411,7 @@ const ProfileSystemModule = {
 
         const reader = new FileReader();
         reader.onload = async (e) => {
-            await db.ref(`profiles/${currentUser.uid}`).update({ [fieldName]: e.target.result });
+            await __ccRef(`profiles/${currentUser.uid}`).update({ [fieldName]: e.target.result });
             currentUser[fieldName] = e.target.result;
             this.renderFullProfile();
         };
@@ -418,7 +426,7 @@ const ProfileSystemModule = {
 
         const reader = new FileReader();
         reader.onload = async (e) => {
-            await db.ref(`profiles/${currentUser.uid}/album`).push(e.target.result);
+            await __ccRef(`profiles/${currentUser.uid}/album`).push(e.target.result);
             this.renderFullProfile();
         };
         reader.readAsDataURL(file);
@@ -426,7 +434,7 @@ const ProfileSystemModule = {
 
     async deleteAlbumAsset(id) {
         if (!currentUser) return;
-        await db.ref(`profiles/${currentUser.uid}/album/${id}`).remove();
+        await __ccRef(`profiles/${currentUser.uid}/album/${id}`).remove();
         this.renderFullProfile();
     },
 
@@ -442,7 +450,7 @@ const ProfileSystemModule = {
                 if (!check.allowed) return alert(check.message);
                 const reader = new FileReader();
                 reader.onload = async (ev) => {
-                    await db.ref(`profiles/${currentUser.uid}`).update({ voiceIntroData: ev.target.result });
+                    await __ccRef(`profiles/${currentUser.uid}`).update({ voiceIntroData: ev.target.result });
                     currentUser.voiceIntroData = ev.target.result;
                     this.renderFullProfile();
                 };
@@ -465,7 +473,7 @@ const ProfileSystemModule = {
 
     async saveMusicUrl() {
         const url = document.getElementById("prof-music-input")?.value.trim() || "";
-        await db.ref(`profiles/${currentUser.uid}`).update({ profileMusicUrl: url });
+        await __ccRef(`profiles/${currentUser.uid}`).update({ profileMusicUrl: url });
         currentUser.profileMusicUrl = url;
         alert("تم حفظ رابط الموسيقى 🎵");
         this.renderFullProfile();
@@ -508,7 +516,7 @@ const ProfileSystemModule = {
     async postGuestbook(targetUid) {
         const text = document.getElementById("guestbook-input")?.value.trim();
         if (!text || !currentUser) return;
-        await db.ref(`guestbook/${targetUid}`).push({
+        await __ccRef(`guestbook/${targetUid}`).push({
             fromUid: currentUser.uid,
             fromName: currentUser.name,
             text,
@@ -518,9 +526,9 @@ const ProfileSystemModule = {
     },
 
     async issueBehavioralWarning(targetUid) {
-        const snap = await db.ref(`profiles/${targetUid}/warningsCount`).once("value");
+        const snap = await __ccRef(`profiles/${targetUid}/warningsCount`).once("value");
         const nextCount = (snap.val() || 0) + 1;
-        await db.ref(`profiles/${targetUid}`).update({ warningsCount: nextCount });
+        await __ccRef(`profiles/${targetUid}`).update({ warningsCount: nextCount });
         alert(`تم تسجيل تنبيه سلوكي على العضو (إجمالي التنبيهات: ${nextCount}).`);
         this.renderFullProfile();
     },

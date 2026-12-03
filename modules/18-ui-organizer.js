@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 
 
 const UIOrganizerModule = {
@@ -153,7 +161,7 @@ const UIOrganizerModule = {
         if (!dropList || (!window.CCDB && typeof db === "undefined")) return;
 
         try {
-            const profilesRef = window.CCDB ? window.CCDB.ref("profiles") : db.ref("profiles");
+            const profilesRef = window.CCDB ? window.CCDB.ref("profiles") : __ccRef("profiles");
             const snap = profilesRef ? await profilesRef.limitToFirst(40).once("value") : null;
             const profiles = (snap && typeof snap.val === "function" && snap.val()) ? Object.values(snap.val()) : [];
             const topUsers = profiles

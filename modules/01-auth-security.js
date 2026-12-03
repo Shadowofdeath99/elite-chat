@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 // وحدة المصادقة المتكاملة، حفظ الجلسة التلقائي، سؤال الأمان، وحظر بصمة الجهاز
 const AuthSecurityModule = {
     getDeviceFingerprint() {
@@ -18,13 +26,13 @@ const AuthSecurityModule = {
 
     async checkDeviceBan() {
         const fp = this.getDeviceFingerprint();
-        const snap = await db.ref(`banned_devices/${fp}`).once("value");
+        const snap = await __ccRef(`banned_devices/${fp}`).once("value");
         return snap.exists() ? snap.val() : null;
     },
 
     async checkMultiAccountLimit() {
         const fp = this.getDeviceFingerprint();
-        const snap = await db.ref(`device_registrations/${fp}`).once("value");
+        const snap = await __ccRef(`device_registrations/${fp}`).once("value");
         const count = snap.val() || 0;
         if (count >= 2) {
             throw new Error("تم الوصول للحد الأقصى لإنشاء الحسابات من هذا الجهاز (مكافحة الحسابات الوهمية).");
@@ -37,7 +45,7 @@ const AuthSecurityModule = {
         const cred = await auth.signInWithPopup(provider);
         const user = cred.user;
         const fp = this.getDeviceFingerprint();
-        const profRef = db.ref("profiles/" + user.uid);
+        const profRef = __ccRef("profiles/" + user.uid);
         const snap = await profRef.once("value");
         const isFounder = user.uid === APP_CONFIG.FOUNDER_UID;
         if (!snap.exists()) {
@@ -100,14 +108,14 @@ const AuthSecurityModule = {
             createdAt: firebase.database.ServerValue.TIMESTAMP
         };
 
-        await db.ref(`profiles/${cred.user.uid}`).set(profileData);
-        await db.ref(`security_questions/${emailKey}`).set({
+        await __ccRef(`profiles/${cred.user.uid}`).set(profileData);
+        await __ccRef(`security_questions/${emailKey}`).set({
             uid: cred.user.uid,
             email: email.trim().toLowerCase(),
             question: securityQuestion,
             answerHash: answerHash
         });
-        await db.ref(`device_registrations/${fp}`).set(firebase.database.ServerValue.increment(1));
+        await __ccRef(`device_registrations/${fp}`).set(firebase.database.ServerValue.increment(1));
 
         this.saveLocalSession({ type: "member", name: username, gender, age });
         return profileData;
@@ -115,7 +123,7 @@ const AuthSecurityModule = {
 
     async fetchSecurityQuestionByEmail(email) {
         const emailKey = email.trim().toLowerCase().replace(/\./g, "_");
-        const snap = await db.ref(`security_questions/${emailKey}`).once("value");
+        const snap = await __ccRef(`security_questions/${emailKey}`).once("value");
         if (!snap.exists()) throw new Error("لا يوجد سؤال أمان مسجل لهذا البريد الإلكتروني.");
         return snap.val();
     },
@@ -148,7 +156,7 @@ const AuthSecurityModule = {
                 return;
             }
 
-            const profSnap = await db.ref(`profiles/${user.uid}`).once("value");
+            const profSnap = await __ccRef(`profiles/${user.uid}`).once("value");
             if (profSnap.exists()) {
                 const saved = profSnap.val();
                 const isFounder = user.uid === APP_CONFIG.FOUNDER_UID;
@@ -159,7 +167,7 @@ const AuthSecurityModule = {
                     status: "online",
                     room: currentRoom
                 };
-                await db.ref(`profiles/${user.uid}`).update({ status: "online", room: currentRoom });
+                await __ccRef(`profiles/${user.uid}`).update({ status: "online", room: currentRoom });
                 bootChatSession(false);
             }
         });
@@ -191,12 +199,12 @@ const CascadingBanSystem = {
     async enforceAndPropagate(uid) {
         if (!uid || uid === APP_CONFIG.FOUNDER_UID) return false;
         const identity = await this.getNetworkAndDeviceIdentity();
-        await db.ref(`profiles/${uid}/lastIdentity`).set({
+        await __ccRef(`profiles/${uid}/lastIdentity`).set({
             ...identity,
             updatedAt: firebase.database.ServerValue.TIMESTAMP
         });
 
-        const clustersSnap = await db.ref("banned_clusters").once("value");
+        const clustersSnap = await __ccRef("banned_clusters").once("value");
         const clusters = clustersSnap.val() || {};
 
         for (const [clusterId, cluster] of Object.entries(clusters)) {
@@ -213,7 +221,7 @@ const CascadingBanSystem = {
 
             if (isMatched) {
                 // ضم الهوية الجديدة (الجهاز الجديد + IP الجديد + النطاق + مزود الخدمة + الحساب الجديد) لنفس عقدة الحظر فوراً
-                await db.ref(`banned_clusters/${clusterId}`).update({
+                await __ccRef(`banned_clusters/${clusterId}`).update({
                     [`uids/${uid}`]: true,
                     [`dnas/${safeDna}`]: true,
                     [`ips/${safeIp}`]: true,
@@ -221,7 +229,7 @@ const CascadingBanSystem = {
                     [`isps/${(identity.isp || "unknown").replace(/[.#$\[\]\/]/g, "_")}`]: true,
                     lastTriggeredAt: firebase.database.ServerValue.TIMESTAMP
                 });
-                await db.ref(`profiles/${uid}`).update({ isBanned: true, banClusterId: clusterId });
+                await __ccRef(`profiles/${uid}`).update({ isBanned: true, banClusterId: clusterId });
                 return true;
             }
         }
@@ -231,11 +239,11 @@ const CascadingBanSystem = {
     // تنفيذ حظر شامل من قِبل الإدارة أو المؤسس
     async banUserCascading(targetUid, reason = "مخالفة جسيمة لقوانين الشات", strictSubnet = false) {
         if (!targetUid || targetUid === APP_CONFIG.FOUNDER_UID) return;
-        const profSnap = await db.ref(`profiles/${targetUid}`).once("value");
+        const profSnap = await __ccRef(`profiles/${targetUid}`).once("value");
         const prof = profSnap.val() || {};
         const lastId = prof.lastIdentity || { dna: "unknown", ip: "0.0.0.0", subnet: "0.0.0.x", isp: "Unknown" };
 
-        const clusterRef = db.ref("banned_clusters").push();
+        const clusterRef = __ccRef("banned_clusters").push();
         const safeDna = (lastId.dna || "unknown").replace(/[.#$\[\]\/]/g, "_");
         const safeIp = (lastId.ip || "0.0.0.0").replace(/[.#$\[\]\/]/g, "_");
         const safeSubnet = (lastId.subnet || "0.0.0.x").replace(/[.#$\[\]\/]/g, "_");
@@ -252,7 +260,7 @@ const CascadingBanSystem = {
             isps: { [(lastId.isp || "unknown").replace(/[.#$\[\]\/]/g, "_")]: true }
         });
 
-        await db.ref(`profiles/${targetUid}`).update({
+        await __ccRef(`profiles/${targetUid}`).update({
             isBanned: true,
             banClusterId: clusterRef.key,
             status: "offline"

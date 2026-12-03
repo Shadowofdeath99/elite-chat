@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 function ccSafeEscapeHtml(v) {
   return String(v ?? "")
     .replace(/&/g, "&amp;")
@@ -91,7 +99,7 @@ const CodyModalsSuite = {
         if (!targetUid && typeof currentUser !== "undefined") targetUid = currentUser.uid;
         if (!targetUid || typeof db === "undefined") return;
 
-        const snap = await db.ref(`profiles/${targetUid}`).once("value");
+        const snap = await __ccRef(`profiles/${targetUid}`).once("value");
         const u = snap.val() || { uid: targetUid, name: "عضو", rank: "member", coins: 0, rubies: 0, xp: 0 };
         const isMe = typeof currentUser !== "undefined" && currentUser && currentUser.uid === targetUid;
         const maxStorage = this.RANK_STORAGE_MB[u.rank || "member"] || 25;
@@ -156,7 +164,7 @@ const CodyModalsSuite = {
                 </div>
             `;
         } else if (activeTab === "sarahah") {
-            const sSnap = await db.ref(`sarahah/${targetUid}`).limitToLast(10).once("value");
+            const sSnap = await __ccRef(`sarahah/${targetUid}`).limitToLast(10).once("value");
             const msgs = sSnap.val() ? Object.values(sSnap.val()).reverse() : [];
             tabContent = `
                 <div style="display:grid;gap:10px;">
@@ -233,7 +241,7 @@ const CodyModalsSuite = {
         const stake = Math.floor(Number(document.getElementById("cc-duel-stake")?.value));
         if (!currentUser || isNaN(stake) || stake < 10) return alert("الحد الأدنى للرهان 10 ذهب.");
         if ((currentUser.coins || 0) < stake) return alert("رصيدك من الذهب لا يكفي.");
-        await db.ref(`duels/${targetUid}`).push({
+        await __ccRef(`duels/${targetUid}`).push({
             fromUid: currentUser.uid,
             fromName: currentUser.name,
             amount: stake,
@@ -245,7 +253,7 @@ const CodyModalsSuite = {
     async sendSarahah(targetUid) {
         const text = document.getElementById("cc-sarahah-msg")?.value.trim();
         if (!text) return alert("اكتب رسالتك أولاً.");
-        await db.ref(`sarahah/${targetUid}`).push({
+        await __ccRef(`sarahah/${targetUid}`).push({
             text,
             timestamp: firebase.database.ServerValue.TIMESTAMP
         });
@@ -258,7 +266,7 @@ const CodyModalsSuite = {
         const c1 = document.getElementById("tri-c1")?.value || "#3b99d8";
         const c2 = document.getElementById("tri-c2")?.value || "#8b5cf6";
         const c3 = document.getElementById("tri-c3")?.value || "#ec4899";
-        await db.ref(`profiles/${currentUser.uid}`).update({ triGradient: [c1, c2, c3] });
+        await __ccRef(`profiles/${currentUser.uid}`).update({ triGradient: [c1, c2, c3] });
         currentUser.triGradient = [c1, c2, c3];
         alert("🎨 تم حفظ التدرج الثلاثي لاسمك وإطارك!");
         this.openExtendedProfile(currentUser.uid, "about");
@@ -266,7 +274,7 @@ const CodyModalsSuite = {
 
     async sendQuickGift(targetUid, targetName, giftLabel, price) {
         if (!currentUser || (currentUser.coins || 0) < price) return alert("رصيدك الذهبي لا يكفي.");
-        await db.ref(`profiles/${currentUser.uid}`).update({ coins: currentUser.coins - price });
+        await __ccRef(`profiles/${currentUser.uid}`).update({ coins: currentUser.coins - price });
         currentUser.coins -= price;
         alert(`🎁 أرسلت ${giftLabel} إلى ${targetName}!`);
     },
@@ -285,7 +293,7 @@ CodyModalsSuite.init();
 // === المرحلة الرابعة: الغرف، البنك والمحفظة، المتجر، الظرف الأحمر، مركز الألعاب، والإعدادات ===
 Object.assign(CodyModalsSuite, {
     async openRoomsBrowser() {
-        const snap = await db.ref("rooms_meta").once("value");
+        const snap = await __ccRef("rooms_meta").once("value");
         const customRooms = snap.val() ? Object.entries(snap.val()).map(([id, r]) => ({ id, ...r })) : [];
         const baseRooms = [
             { id: "general", name: "🏠 الغرفة العامة", desc: "الدردشة الرئيسية للجميع" },
@@ -333,7 +341,7 @@ Object.assign(CodyModalsSuite, {
     async createRoomQuick() {
         const name = document.getElementById("cc-new-room-name")?.value.trim();
         if (!name) return alert("اكتب اسم الغرفة أولاً.");
-        const ref = db.ref("rooms_meta").push();
+        const ref = __ccRef("rooms_meta").push();
         await ref.set({ name: "💬 " + name, desc: "غرفة أنشأها " + (currentUser?.name || "عضو"), createdAt: Date.now() });
         this.openRoomsBrowser();
     },
@@ -379,7 +387,7 @@ Object.assign(CodyModalsSuite, {
             return alert("لقد استلمت مكافأتك اليومية بالفعل! عد غداً.");
         }
         const next = (currentUser.coins || 0) + 150;
-        await db.ref(`profiles/${currentUser.uid}`).update({ coins: next });
+        await __ccRef(`profiles/${currentUser.uid}`).update({ coins: next });
         currentUser.coins = next;
         localStorage.setItem("cc_daily_" + currentUser.uid, today);
         alert("🎉 تم إضافة +150 ذهب إلى محفظتك!");
@@ -391,7 +399,7 @@ Object.assign(CodyModalsSuite, {
         if (!currentUser || isNaN(amt) || amt < 1 || (currentUser.rubies || 0) < amt) return alert("رصيد الروبي لا يكفي.");
         const nextRubies = currentUser.rubies - amt;
         const nextCoins = (currentUser.coins || 0) + (amt * 100);
-        await db.ref(`profiles/${currentUser.uid}`).update({ rubies: nextRubies, coins: nextCoins });
+        await __ccRef(`profiles/${currentUser.uid}`).update({ rubies: nextRubies, coins: nextCoins });
         currentUser.rubies = nextRubies;
         currentUser.coins = nextCoins;
         alert(`✅ تم تحويل ${amt} روبي إلى ${amt * 100} ذهب!`);
@@ -424,7 +432,7 @@ Object.assign(CodyModalsSuite, {
         if (!currentUser || (currentUser.coins || 0) < price) return alert("رصيدك من الذهب لا يكفي.");
         const updates = { coins: currentUser.coins - price };
         if (type === "rank") updates.rank = val;
-        await db.ref(`profiles/${currentUser.uid}`).update(updates);
+        await __ccRef(`profiles/${currentUser.uid}`).update(updates);
         Object.assign(currentUser, updates);
         alert(`🎉 مبروك! تم شراء (${name}) بنجاح!`);
         this.openFullStore();
@@ -450,9 +458,9 @@ Object.assign(CodyModalsSuite, {
         if (isNaN(totalCoins) || totalCoins < 10 || isNaN(shares) || shares < 2 || shares > 50) return alert("تحقق من المبلغ وعدد الحصص.");
         if ((currentUser.coins || 0) < totalCoins) return alert("رصيدك لا يكفي.");
         const roomId = typeof currentRoom !== "undefined" ? currentRoom : "general";
-        await db.ref(`profiles/${currentUser.uid}`).update({ coins: currentUser.coins - totalCoins });
+        await __ccRef(`profiles/${currentUser.uid}`).update({ coins: currentUser.coins - totalCoins });
         currentUser.coins -= totalCoins;
-        await db.ref(`rooms/${roomId}/messages`).push({
+        await __ccRef(`rooms/${roomId}/messages`).push({
             uid: currentUser.uid,
             name: currentUser.name,
             text: `🧧 أسقط ظرفاً أحمر بقيمة ${totalCoins} ذهب (${shares} حصص): "${ccSafeEscapeHtml(note)}"`,
@@ -502,7 +510,7 @@ Object.assign(CodyModalsSuite, {
         setTimeout(async () => {
             if (currentUser) {
                 const next = (currentUser.coins || 0) + prize;
-                await db.ref(`profiles/${currentUser.uid}`).update({ coins: next });
+                await __ccRef(`profiles/${currentUser.uid}`).update({ coins: next });
                 currentUser.coins = next;
             }
             alert(`🎉 مبروك! ربحت ${prize} ذهب!`);
@@ -515,7 +523,7 @@ Object.assign(CodyModalsSuite, {
         const n = Math.floor(Math.random() * 6) + 1;
         const win = n >= 5;
         const next = (currentUser.coins || 0) + (win ? bet : -bet);
-        await db.ref(`profiles/${currentUser.uid}`).update({ coins: next });
+        await __ccRef(`profiles/${currentUser.uid}`).update({ coins: next });
         currentUser.coins = next;
         alert(`🎲 النتيجة: (${n}) — ${win ? `ربحت +${bet} ذهب!` : `خسرت ${bet} ذهب.`}`);
     },
@@ -525,7 +533,7 @@ Object.assign(CodyModalsSuite, {
         if (val.includes("حفرة") || val.includes("الحفرة")) {
             if (currentUser) {
                 const next = (currentUser.coins || 0) + 50;
-                await db.ref(`profiles/${currentUser.uid}`).update({ coins: next });
+                await __ccRef(`profiles/${currentUser.uid}`).update({ coins: next });
                 currentUser.coins = next;
             }
             alert("🎉 إجابة صحيحة (الحفرة)! +50 ذهب");
@@ -539,11 +547,11 @@ Object.assign(CodyModalsSuite, {
             <div style="display:grid;gap:10px;font-size:13px;">
                 <label style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--cc-border,#dce3ec);border-radius:10px;">
                     <span>🙈 إخفاء رصيد الذهب من لوحة الشرف</span>
-                    <input type="checkbox" ${u.hideCoins ? "checked" : ""} onchange="db.ref('profiles/'+currentUser.uid).update({hideCoins:this.checked})">
+                    <input type="checkbox" ${u.hideCoins ? "checked" : ""} onchange="__ccRef('profiles/'+currentUser.uid).update({hideCoins:this.checked})">
                 </label>
                 <label style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--cc-border,#dce3ec);border-radius:10px;">
                     <span>🔒 إغلاق الرسائل الخاصة من غير الأصدقاء</span>
-                    <input type="checkbox" ${u.pmFriendsOnly ? "checked" : ""} onchange="db.ref('profiles/'+currentUser.uid).update({pmFriendsOnly:this.checked})">
+                    <input type="checkbox" ${u.pmFriendsOnly ? "checked" : ""} onchange="__ccRef('profiles/'+currentUser.uid).update({pmFriendsOnly:this.checked})">
                 </label>
                 <button onclick="if(typeof handleLogout==='function') handleLogout(); else auth.signOut().then(()=>location.reload());" style="padding:10px;border-radius:10px;border:none;background:#dc2626;color:#fff;font-weight:700;cursor:pointer;">🚪 تسجيل الخروج</button>
             </div>
@@ -614,11 +622,11 @@ Object.assign(CodyModalsSuite, {
 
         // 1. خصم الذهب من المُرسل
         const newCoins = currentUser.coins - price;
-        await db.ref(`profiles/${currentUser.uid}`).update({ coins: newCoins });
+        await __ccRef(`profiles/${currentUser.uid}`).update({ coins: newCoins });
         currentUser.coins = newCoins;
 
         // 2. إعلان الهدية على العام في الغرفة
-        await db.ref(`rooms/${roomId}/messages`).push({
+        await __ccRef(`rooms/${roomId}/messages`).push({
             uid: currentUser.uid,
             name: currentUser.name,
             text: `🎁 أرسل ${currentUser.name} هدية (${giftLabel}) بقيمة ${price} 🪙 إلى ${targetName}!`,
@@ -627,7 +635,7 @@ Object.assign(CodyModalsSuite, {
         });
 
         // 3. بث أنيميشن الهدية بملء الشاشة لكل المتواجدين في الغرفة
-        await db.ref(`rooms/${roomId}/gift_broadcast`).set({
+        await __ccRef(`rooms/${roomId}/gift_broadcast`).set({
             id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
             icon,
             giftName: cleanName,
@@ -647,7 +655,7 @@ Object.assign(CodyModalsSuite, {
             if (this._boundGiftRoom === roomId) return;
             this._boundGiftRoom = roomId;
 
-            db.ref(`rooms/${roomId}/gift_broadcast`).on("value", (snap) => {
+            __ccRef(`rooms/${roomId}/gift_broadcast`).on("value", (snap) => {
                 const g = snap.val();
                 if (!g || !g.id || g.id === lastId) return;
                 // تجاهل الهدايا القديمة التي مر عليها أكثر من 8 ثوانٍ عند دخول الغرفة

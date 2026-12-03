@@ -1,10 +1,18 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 // وحدة القصص (Stories 24h) مع قائمة المشاهدين وحائط اليوميات والتعليقات
 const StoriesWallModule = {
     TWENTY_FOUR_HOURS_MS: 24 * 60 * 60 * 1000,
     allStoriesCache: {},
 
     async publishStoryWithMedia(text, imageUrl = "") {
-        const storiesRef = window.CCDB ? window.CCDB.ref("stories") : (typeof db !== "undefined" && db ? db.ref("stories") : null);
+        const storiesRef = window.CCDB ? window.CCDB.ref("stories") : (typeof db !== "undefined" && db ? __ccRef("stories") : null);
         if (!storiesRef) return;
         await storiesRef.push({
             uid: currentUser.uid,
@@ -21,7 +29,7 @@ const StoriesWallModule = {
     openStoryViewer(storyKey) {
         const s = this.allStoriesCache[storyKey];
         if (!s) return;
-        const viewerRef = window.CCDB ? window.CCDB.ref(`stories/${storyKey}/viewers/${currentUser.uid}`) : (typeof db !== "undefined" && db ? db.ref(`stories/${storyKey}/viewers/${currentUser.uid}`) : null);
+        const viewerRef = window.CCDB ? window.CCDB.ref(`stories/${storyKey}/viewers/${currentUser.uid}`) : (typeof db !== "undefined" && db ? __ccRef(`stories/${storyKey}/viewers/${currentUser.uid}`) : null);
         if (viewerRef) viewerRef.set(currentUser.name);
 
         const viewersList = s.viewers ? Object.values(s.viewers) : [];
@@ -49,7 +57,7 @@ const StoriesWallModule = {
         const inp = document.getElementById(`wall-cmt-input-${postKey}`);
         const txt = inp ? inp.value.trim() : "";
         if (!txt) return;
-        const cmtRef = window.CCDB ? window.CCDB.ref(`wall_posts/${postKey}/comments`) : (typeof db !== "undefined" && db ? db.ref(`wall_posts/${postKey}/comments`) : null);
+        const cmtRef = window.CCDB ? window.CCDB.ref(`wall_posts/${postKey}/comments`) : (typeof db !== "undefined" && db ? __ccRef(`wall_posts/${postKey}/comments`) : null);
         if (!cmtRef) return;
         await cmtRef.push({
             uid: currentUser.uid,
