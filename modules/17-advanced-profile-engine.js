@@ -1,3 +1,11 @@
+const __ccRef = (path) => {
+  if (window.CCDB && typeof window.CCDB.ref === "function") {
+    const r = window.CCDB.ref(path);
+    if (r) return r;
+  }
+  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+};
 const AdvancedProfileEngine = {
     // 1. حصص التخزين المتدرجة حسب الرتبة (بالميجابايت)
     RANK_QUOTAS_MB: {
@@ -63,7 +71,7 @@ const AdvancedProfileEngine = {
         if (!uid) return;
         const hour = new Date().getHours();
         const len = (messageText || "").trim().length;
-        const ref = db.ref(`user_behavior/${uid}`);
+        const ref = __ccRef(`user_behavior/${uid}`);
         const snap = await ref.once("value");
         const data = snap.val() || { hours: {}, totalMsgs: 0, totalChars: 0, warnings: 0 };
 
@@ -86,10 +94,10 @@ const AdvancedProfileEngine = {
     async calculateBehavioralCompatibility(uidA, uidB) {
         if (uidA === uidB) return { score: 100, details: ["هذا ملفك الشخصي!"] };
         const [snapA, snapB, profA, profB] = await Promise.all([
-            db.ref(`user_behavior/${uidA}`).once("value"),
-            db.ref(`user_behavior/${uidB}`).once("value"),
-            db.ref(`profiles/${uidA}`).once("value"),
-            db.ref(`profiles/${uidB}`).once("value")
+            __ccRef(`user_behavior/${uidA}`).once("value"),
+            __ccRef(`user_behavior/${uidB}`).once("value"),
+            __ccRef(`profiles/${uidA}`).once("value"),
+            __ccRef(`profiles/${uidB}`).once("value")
         ]);
 
         const behA = snapA.val() || { hours: {}, totalMsgs: 0, totalChars: 0 };
@@ -152,7 +160,7 @@ const AdvancedProfileEngine = {
         if ((currentUser.coins || 0) < amount) throw new Error("رصيدك من الذهب لا يكفي لهذا الرهان!");
         if (targetUid === currentUser.uid) throw new Error("لا يمكنك تحدي نفسك!");
 
-        const duelRef = db.ref(`duels/${targetUid}`).push();
+        const duelRef = __ccRef(`duels/${targetUid}`).push();
         await duelRef.set({
             id: duelRef.key,
             fromUid: currentUser.uid,
@@ -171,11 +179,11 @@ const AdvancedProfileEngine = {
         const cleanText = (text || "").trim();
         if (cleanText.length < 3) throw new Error("رسالة الصراحة قصيرة جداً.");
 
-        const targetSnap = await db.ref(`profiles/${targetUid}`).once("value");
+        const targetSnap = await __ccRef(`profiles/${targetUid}`).once("value");
         const targetProf = targetSnap.val() || {};
         if (targetProf.sarahaLocked) throw new Error("هذا العضو قام بقفل صندوق الصراحة حالياً.");
 
-        const msgRef = db.ref(`saraha/${targetUid}`).push();
+        const msgRef = __ccRef(`saraha/${targetUid}`).push();
         await msgRef.set({
             id: msgRef.key,
             text: cleanText,
@@ -189,7 +197,7 @@ const AdvancedProfileEngine = {
 
     async replyToSaraha(msgId, replyText) {
         if (!currentUser) return;
-        await db.ref(`saraha/${currentUser.uid}/${msgId}`).update({
+        await __ccRef(`saraha/${currentUser.uid}/${msgId}`).update({
             reply: replyText.trim(),
             isPublic: true,
             repliedAt: firebase.database.ServerValue.TIMESTAMP
@@ -198,14 +206,14 @@ const AdvancedProfileEngine = {
 
     async toggleSarahaLock(locked) {
         if (!currentUser) return;
-        await db.ref(`profiles/${currentUser.uid}`).update({ sarahaLocked: !!locked });
+        await __ccRef(`profiles/${currentUser.uid}`).update({ sarahaLocked: !!locked });
         currentUser.sarahaLocked = !!locked;
     },
 
     // 6. تسجيل زيارة البروفايل (للزوار في التاب)
     async recordProfileVisit(targetUid) {
         if (!currentUser || currentUser.uid === targetUid) return;
-        await db.ref(`profile_visits/${targetUid}/${currentUser.uid}`).set({
+        await __ccRef(`profile_visits/${targetUid}/${currentUser.uid}`).set({
             uid: currentUser.uid,
             name: currentUser.name,
             avatarUrl: currentUser.avatarUrl || "",
