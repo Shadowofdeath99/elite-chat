@@ -8,14 +8,6 @@ if (typeof window.__ccRef !== "function") {
     return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
   };
 }
-const __ccRef = (path) => {
-  if (window.CCDB && typeof window.CCDB.ref === "function") {
-    const r = window.CCDB.ref(path);
-    if (r) return r;
-  }
-  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
-  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
-};
 // وحدة البوتات الترحيبية الـ 10 (إداري ذكي - Smart Admin) مع التحكم الكامل من لوحة الإدارة
 const WelcomeBotsModule = {
     async triggerWelcomeSequence(user, roomId) {

@@ -8,14 +8,6 @@ if (typeof window.__ccRef !== "function") {
     return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
   };
 }
-const __ccRef = (path) => {
-  if (window.CCDB && typeof window.CCDB.ref === "function") {
-    const r = window.CCDB.ref(path);
-    if (r) return r;
-  }
-  const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
-  return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
-};
 // وحدة لوحة تحكم الإدارة الشاملة (Full ACP): الإحصائيات، الغرف، البوتات، الأعضاء، البلاغات، والأرشيف
 const AcpArchiveModule = {
     badWords: ["شتيمة1", "رابط_مخالف"],
