@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -34,7 +44,7 @@ const MediaEphemeralModule = {
         });
     },
     sendEphemeralImage(roomId, base64Data) {
-        const msgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : (typeof db !== "undefined" ? __ccRef(`rooms/${roomId}/messages`) : null);
+        const msgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : (typeof db !== "undefined" ? window.__ccRef(`rooms/${roomId}/messages`) : null);
         if (!msgRef) return;
         msgRef.push({
             uid: currentUser.uid,

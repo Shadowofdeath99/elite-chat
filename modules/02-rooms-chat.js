@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -130,7 +140,7 @@ const RoomsChatModule = {
 
     async loadOlderMessages(roomId) {
         if (!this.oldestLoadedTimestamp) return alert("لا توجد رسائل أقدم لعرضها.");
-        const msgsRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : __ccRef(`rooms/${roomId}/messages`);
+        const msgsRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : window.__ccRef(`rooms/${roomId}/messages`);
         const snap = msgsRef ? await msgsRef.orderByChild("timestamp").endBefore(this.oldestLoadedTimestamp).limitToLast(30).once("value") : null;
         if (!snap || typeof snap.exists !== "function" || !snap.exists()) return alert("وصلت لبداية سجل الغرفة.");
         const box = document.getElementById("messages-container");

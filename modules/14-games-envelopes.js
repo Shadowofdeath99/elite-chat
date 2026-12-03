@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -55,7 +65,7 @@ const GamesEnvelopesModule = {
         if (wheelEl) wheelEl.style.transform = `rotate(${deg}deg)`;
 
         setTimeout(async () => {
-            await __ccRef(`profiles/${currentUser.uid}`).update({
+            await window.__ccRef(`profiles/${currentUser.uid}`).update({
                 coins: firebase.database.ServerValue.increment(prize.coins),
                 rubies: firebase.database.ServerValue.increment(prize.rubies),
                 xp: firebase.database.ServerValue.increment(prize.xp),
@@ -75,8 +85,8 @@ const GamesEnvelopesModule = {
         if (maxClaims < 1 || maxClaims > 15) return alert("عدد الفائزين يجب أن يكون بين 1 و 15.");
         if ((currentUser.coins || 0) < totalCoins) return alert("رصيدك من الذهب لا يكفي!");
 
-        await __ccRef(`profiles/${currentUser.uid}/coins`).set(currentUser.coins - totalCoins);
-        const envRef = __ccRef(`rooms/${currentRoom}/envelopes`).push();
+        await window.__ccRef(`profiles/${currentUser.uid}/coins`).set(currentUser.coins - totalCoins);
+        const envRef = window.__ccRef(`rooms/${currentRoom}/envelopes`).push();
         await envRef.set({
             senderUid: currentUser.uid,
             senderName: currentUser.name,
@@ -89,7 +99,7 @@ const GamesEnvelopesModule = {
             timestamp: firebase.database.ServerValue.TIMESTAMP
         });
 
-        __ccRef(`rooms/${currentRoom}/messages`).push({
+        window.__ccRef(`rooms/${currentRoom}/messages`).push({
             uid: "system",
             name: "الظروف الحمراء 🧧",
             rank: "founder",
@@ -100,7 +110,7 @@ const GamesEnvelopesModule = {
     },
 
     async claimRedEnvelope(roomId, envId) {
-        const envRef = __ccRef(`rooms/${roomId}/envelopes/${envId}`);
+        const envRef = window.__ccRef(`rooms/${roomId}/envelopes/${envId}`);
         let wonAmount = 0;
 
         await envRef.transaction((env) => {
@@ -121,7 +131,7 @@ const GamesEnvelopesModule = {
         });
 
         if (wonAmount > 0) {
-            await __ccRef(`profiles/${currentUser.uid}/coins`).set(firebase.database.ServerValue.increment(wonAmount));
+            await window.__ccRef(`profiles/${currentUser.uid}/coins`).set(firebase.database.ServerValue.increment(wonAmount));
             VoiceMicsModule.playTone("pm");
             alert(`🧧 مبروك! حصلت على ${wonAmount} عملة ذهبية من الظرف الأحمر!`);
         } else {
@@ -131,14 +141,14 @@ const GamesEnvelopesModule = {
 
     async startRoomTriviaQuiz() {
         const item = this.triviaBank[Math.floor(Math.random() * this.triviaBank.length)];
-        await __ccRef(`rooms/${currentRoom}/active_quiz`).set({
+        await window.__ccRef(`rooms/${currentRoom}/active_quiz`).set({
             question: item.q,
             answer: item.a,
             startedBy: currentUser.name,
             solved: false,
             timestamp: firebase.database.ServerValue.TIMESTAMP
         });
-        __ccRef(`rooms/${currentRoom}/messages`).push({
+        window.__ccRef(`rooms/${currentRoom}/messages`).push({
             uid: "system",
             name: "مسابقة الغرفة 🏆",
             rank: "smart_admin",
@@ -149,18 +159,18 @@ const GamesEnvelopesModule = {
     },
 
     async checkQuizAnswer(roomId, messageText) {
-        const quizRef = __ccRef(`rooms/${roomId}/active_quiz`);
+        const quizRef = window.__ccRef(`rooms/${roomId}/active_quiz`);
         const snap = await quizRef.once("value");
         const quiz = snap.val();
         if (!quiz || quiz.solved) return;
 
         if (messageText.trim().includes(quiz.answer)) {
             await quizRef.update({ solved: true, winnerName: currentUser.name });
-            await __ccRef(`profiles/${currentUser.uid}`).update({
+            await window.__ccRef(`profiles/${currentUser.uid}`).update({
                 coins: firebase.database.ServerValue.increment(150),
                 xp: firebase.database.ServerValue.increment(50)
             });
-            __ccRef(`rooms/${roomId}/messages`).push({
+            window.__ccRef(`rooms/${roomId}/messages`).push({
                 uid: "system",
                 name: "مسابقة الغرفة 🏆",
                 rank: "smart_admin",
@@ -173,7 +183,7 @@ const GamesEnvelopesModule = {
     rollDiceInRoom() {
         const num = Math.floor(Math.random() * 6) + 1;
         const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
-        __ccRef(`rooms/${currentRoom}/messages`).push({
+        window.__ccRef(`rooms/${currentRoom}/messages`).push({
             uid: "system",
             name: "نرد الحظ 🎲",
             rank: "smart_admin",

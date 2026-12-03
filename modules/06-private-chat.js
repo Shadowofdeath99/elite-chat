@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -50,7 +60,7 @@ const PrivateChatModule = {
 
     initInboxListener() {
         if (!currentUser) return;
-        __ccRef(`pm_inbox/${currentUser.uid}`).on("value", (snap) => {
+        window.__ccRef(`pm_inbox/${currentUser.uid}`).on("value", (snap) => {
             this.conversations = snap.val() || {};
             let total = 0;
             Object.values(this.conversations).forEach(c => {
@@ -111,7 +121,7 @@ const PrivateChatModule = {
             }
         });
         if (Object.keys(updates).length > 0) {
-            await __ccRef().update(updates);
+            await window.__ccRef().update(updates);
         }
         this.unreadTotal = 0;
         const badge = document.getElementById("pm-unread-badge");
@@ -135,24 +145,24 @@ const PrivateChatModule = {
 
     markChatAsRead(partnerUid) {
         if (!currentUser || !partnerUid) return;
-        __ccRef(`pm_inbox/${currentUser.uid}/${partnerUid}/unread`).set(0);
+        window.__ccRef(`pm_inbox/${currentUser.uid}/${partnerUid}/unread`).set(0);
     },
 
     notifyTyping(partnerUid) {
         if (!currentUser || !partnerUid) return;
         const chatId = this.getChatId(currentUser.uid, partnerUid);
-        __ccRef(`pm_typing/${chatId}/${currentUser.uid}`).set(true);
+        window.__ccRef(`pm_typing/${chatId}/${currentUser.uid}`).set(true);
         clearTimeout(this.typingTimeout);
         this.typingTimeout = setTimeout(() => {
-            __ccRef(`pm_typing/${chatId}/${currentUser.uid}`).remove();
+            window.__ccRef(`pm_typing/${chatId}/${currentUser.uid}`).remove();
         }, 2000);
     },
 
     async clearPrivateHistory(targetUid) {
         if (!currentUser || !targetUid) return;
         const chatId = this.getChatId(currentUser.uid, targetUid);
-        await __ccRef(`private_chats/${chatId}`).remove();
-        await __ccRef(`pm_inbox/${currentUser.uid}/${targetUid}`).remove();
+        await window.__ccRef(`private_chats/${chatId}`).remove();
+        await window.__ccRef(`pm_inbox/${currentUser.uid}/${targetUid}`).remove();
         const box = document.getElementById("pm-messages-box");
         if (box) {
             box.innerHTML = `<div class="text-[11px] text-slate-500 text-center py-4">تم مسح سجل المحادثة.</div>`;

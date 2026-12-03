@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -19,7 +29,7 @@ const AcpArchiveModule = {
     },
 
     logConversation(type, senderUid, senderName, target, text) {
-        __ccRef("admin_logs").push({
+        window.__ccRef("admin_logs").push({
             type: type,
             senderUid: senderUid,
             senderName: senderName,
@@ -31,20 +41,20 @@ const AcpArchiveModule = {
 
     async autoPurgeSevenDaysLogs() {
         const cutoff = Date.now() - APP_CONFIG.SEVEN_DAYS_MS;
-        const snap = await __ccRef("admin_logs").orderByChild("timestamp").endAt(cutoff).once("value");
+        const snap = await window.__ccRef("admin_logs").orderByChild("timestamp").endAt(cutoff).once("value");
         if (!snap.exists()) return 0;
         const updates = {};
         let deleted = 0;
         snap.forEach(c => { updates[c.key] = null; deleted++; });
-        await __ccRef("admin_logs").update(updates);
+        await window.__ccRef("admin_logs").update(updates);
         return deleted;
     },
 
     async clearRoomMessages(roomId) {
         if (getRankObj(currentUser.rank).level < 8) return alert("هذه الصلاحية للمشرفين فأعلى.");
         if (!confirm("هل أنت متأكد من مسح جميع رسائل هذه الغرفة؟")) return;
-        await __ccRef(`rooms/${roomId}/messages`).remove();
-        __ccRef(`rooms/${roomId}/messages`).push({
+        await window.__ccRef(`rooms/${roomId}/messages`).remove();
+        window.__ccRef(`rooms/${roomId}/messages`).push({
             uid: "system",
             name: "النظام 🛡️",
             rank: "founder",
@@ -55,7 +65,7 @@ const AcpArchiveModule = {
 
     async sendGlobalBroadcast(messageText) {
         if (!messageText.trim()) return;
-        await __ccRef("system/broadcast").set({
+        await window.__ccRef("system/broadcast").set({
             text: messageText.trim(),
             sender: currentUser.name,
             timestamp: firebase.database.ServerValue.TIMESTAMP
@@ -65,19 +75,19 @@ const AcpArchiveModule = {
 
     async banUserDevice(targetUid, deviceFp, reason = "مخالفة القوانين") {
         if (deviceFp) {
-            await __ccRef(`banned_devices/${deviceFp}`).set({
+            await window.__ccRef(`banned_devices/${deviceFp}`).set({
                 uid: targetUid,
                 reason: reason,
                 bannedBy: currentUser.name,
                 timestamp: firebase.database.ServerValue.TIMESTAMP
             });
         }
-        await __ccRef(`online_users/${targetUid}`).remove();
+        await window.__ccRef(`online_users/${targetUid}`).remove();
         alert("تم حظر الجهاز وطرد العضو من الشات نهائياً!");
     },
 
     async rechargeUserBalance(targetUid, addCoins, addRubies) {
-        await __ccRef(`profiles/${targetUid}`).update({
+        await window.__ccRef(`profiles/${targetUid}`).update({
             coins: firebase.database.ServerValue.increment(Number(addCoins) || 0),
             rubies: firebase.database.ServerValue.increment(Number(addRubies) || 0)
         });
@@ -101,7 +111,7 @@ const AcpArchiveModule = {
     },
 
     async refreshAcpStats() {
-        const profSnap = await __ccRef("profiles").once("value");
+        const profSnap = await window.__ccRef("profiles").once("value");
         const totalRegistered = profSnap.numChildren();
         const onlineCount = allOnlineUsers.length;
         const roomsCount = RoomsChatModule.defaultRooms.length;
@@ -114,7 +124,7 @@ const AcpArchiveModule = {
     async loadAcpUsersList() {
         const box = document.getElementById("acp-users-table");
         if (!box) return;
-        const snap = await __ccRef("profiles").limitToLast(40).once("value");
+        const snap = await window.__ccRef("profiles").limitToLast(40).once("value");
         box.innerHTML = "";
         snap.forEach(c => {
             const u = c.val();
@@ -155,7 +165,7 @@ const AcpArchiveModule = {
         if (!name) return alert("يرجى كتابة اسم الغرفة.");
         const id = "room_" + Date.now();
         const newRoom = { id, name, category, minLevel };
-        await __ccRef(`system/custom_rooms/${id}`).set(newRoom);
+        await window.__ccRef(`system/custom_rooms/${id}`).set(newRoom);
         RoomsChatModule.defaultRooms.push(newRoom);
         renderRoomsSidebar();
         this.loadAcpRoomsManager();
@@ -178,14 +188,14 @@ const AcpArchiveModule = {
     async saveBotsConfig() {
         const enabled = document.getElementById("acp-bots-enabled").checked;
         const welcomeTemplate = document.getElementById("acp-bots-template").value.trim();
-        await __ccRef("system/bots_config").set({ enabled, welcomeTemplate });
+        await window.__ccRef("system/bots_config").set({ enabled, welcomeTemplate });
         alert("تم حفظ إعدادات البوتات الذكية الـ 10 بنجاح!");
     },
 
     async loadAcpReportsList() {
         const box = document.getElementById("acp-reports-table");
         if (!box) return;
-        const snap = await __ccRef("admin_reports").limitToLast(30).once("value");
+        const snap = await window.__ccRef("admin_reports").limitToLast(30).once("value");
         box.innerHTML = snap.exists() ? "" : `<div class="text-xs text-slate-500 text-center py-6">لا توجد بلاغات حالياً.</div>`;
         snap.forEach(c => {
             const r = c.val();
@@ -203,7 +213,7 @@ const AcpArchiveModule = {
 
 window.closeAdminReport = function(reportId) {
   if (!reportId || typeof db === "undefined") return;
-  return __ccRef("admin_reports/" + reportId).remove().then(function() {
+  return window.__ccRef("admin_reports/" + reportId).remove().then(function() {
     if (window.AcpArchiveModule && typeof AcpArchiveModule.loadAcpReportsList === "function") {
       AcpArchiveModule.loadAcpReportsList();
     }

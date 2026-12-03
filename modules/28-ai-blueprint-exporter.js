@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -85,20 +95,20 @@ const __ccRef = (path) => {
     watcherInitialized = true;
 
     let initialSys = true;
-    __ccRef("system_settings").on("value", (snap) => {
+    window.__ccRef("system_settings").on("value", (snap) => {
       if (initialSys) { initialSys = false; return; }
       recordLedgerEvent("تعديل إعدادات النظام أو وضع الصيانة", JSON.stringify(snap.val() || {}));
     });
 
     let initialRooms = true;
-    __ccRef("rooms_meta").on("child_added", (snap) => {
+    window.__ccRef("rooms_meta").on("child_added", (snap) => {
       if (initialRooms) return;
       const r = snap.val() || {};
       recordLedgerEvent(`إضافة غرفة جديدة: ${r.name || snap.key}`, r.desc || "");
     });
-    __ccRef("rooms_meta").once("value").then(() => { initialRooms = false; });
+    window.__ccRef("rooms_meta").once("value").then(() => { initialRooms = false; });
 
-    __ccRef("rooms_meta").on("child_removed", (snap) => {
+    window.__ccRef("rooms_meta").on("child_removed", (snap) => {
       const r = snap.val() || {};
       recordLedgerEvent(`حذف غرفة: ${r.name || snap.key}`, "");
     });
@@ -107,7 +117,7 @@ const __ccRef = (path) => {
   function recordLedgerEvent(title, details) {
     const db = getDb();
     if (!db) return Promise.resolve();
-    return __ccRef("project_dev_ledger").push({
+    return window.__ccRef("project_dev_ledger").push({
       title: String(title || "تحديث هندسي"),
       details: String(details || ""),
       by: getMe().name,
@@ -136,14 +146,14 @@ const __ccRef = (path) => {
 
     if (db) {
       const [profSnap, roomsSnap, banSnap, muteSnap, repSnap, sysSnap, logsSnap, ledgerSnap] = await Promise.all([
-        __ccRef("profiles").once("value"),
-        __ccRef("rooms_meta").once("value"),
-        __ccRef("banned_users").once("value"),
-        __ccRef("muted_users").once("value"),
-        __ccRef("admin_reports").once("value"),
-        __ccRef("system_settings").once("value"),
-        __ccRef("admin_logs").limitToLast(25).once("value"),
-        __ccRef("project_dev_ledger").limitToLast(60).once("value")
+        window.__ccRef("profiles").once("value"),
+        window.__ccRef("rooms_meta").once("value"),
+        window.__ccRef("banned_users").once("value"),
+        window.__ccRef("muted_users").once("value"),
+        window.__ccRef("admin_reports").once("value"),
+        window.__ccRef("system_settings").once("value"),
+        window.__ccRef("admin_logs").limitToLast(25).once("value"),
+        window.__ccRef("project_dev_ledger").limitToLast(60).once("value")
       ]);
 
       const profiles = profSnap.val() || {};

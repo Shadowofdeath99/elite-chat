@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -139,7 +149,7 @@ const __ccRef = (path) => {
     }
 
     const db = firebase.database();
-    const profileRef = __ccRef(`profiles/${uid}`);
+    const profileRef = window.__ccRef(`profiles/${uid}`);
 
     profileRef.once("value").then((snap) => {
       const profile = snap.val() || {};
@@ -153,14 +163,14 @@ const __ccRef = (path) => {
 
       // إرجاع الذهب للمزايد السابق إن وجد
       if (activeAuction.leaderUid && activeAuction.leaderUid !== uid && activeAuction.currentBid > 0) {
-        const prevRef = __ccRef(`profiles/${activeAuction.leaderUid}/coins`);
+        const prevRef = window.__ccRef(`profiles/${activeAuction.leaderUid}/coins`);
         prevRef.once("value").then((pSnap) => {
           prevRef.set(Number(pSnap.val() || 0) + Number(activeAuction.currentBid || 0));
         });
       }
 
       const bidderName = profile.name || window.currentUserProfile?.name || "عضو النخبة";
-      __ccRef("auctions/active").update({
+      window.__ccRef("auctions/active").update({
         currentBid: amount,
         leaderUid: uid,
         leaderName: bidderName,
@@ -168,7 +178,7 @@ const __ccRef = (path) => {
       });
 
       const roomId = getActiveRoomId();
-      __ccRef(`rooms/${roomId}/messages`).push({
+      window.__ccRef(`rooms/${roomId}/messages`).push({
         uid: "system_auction",
         name: "🔨 مزاد النخبة",
         text: `زايد ${bidderName} بمبلغ ${amount} 🪙 على «${activeAuction.itemTitle}»!`,
@@ -187,7 +197,7 @@ const __ccRef = (path) => {
     const price = Math.max(50, Number(startPrice || 100));
     const title = itemTitle.trim() || "👑 لقب إمبراطور النخبة (7 أيام)";
 
-    __ccRef("auctions/active").set({
+    window.__ccRef("auctions/active").set({
       active: true,
       itemTitle: title,
       currentBid: price,
@@ -198,7 +208,7 @@ const __ccRef = (path) => {
     });
 
     const roomId = getActiveRoomId();
-    __ccRef(`rooms/${roomId}/messages`).push({
+    window.__ccRef(`rooms/${roomId}/messages`).push({
       uid: "system_auction",
       name: "🔨 مزاد النخبة",
       text: `بدأ الآن مزاد نادر على «${title}» بسعر افتتاحي ${price} 🪙! افتح المزاد من الشريط السفلي للمنافسة.`,

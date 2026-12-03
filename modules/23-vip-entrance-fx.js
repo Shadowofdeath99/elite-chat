@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -169,7 +179,7 @@ const __ccRef = (path) => {
     const db = firebase.database();
     const eventId = `${p.uid}_${Date.now()}`;
 
-    const entRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/vip_entrance`) : __ccRef(`rooms/${roomId}/vip_entrance`);
+    const entRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/vip_entrance`) : window.__ccRef(`rooms/${roomId}/vip_entrance`);
     if (entRef) entRef.set({
       id: eventId,
       uid: p.uid,
@@ -180,7 +190,7 @@ const __ccRef = (path) => {
     });
 
     const styleCfg = RANK_STYLES[rankKey];
-    const msgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : __ccRef(`rooms/${roomId}/messages`);
+    const msgRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/messages`) : window.__ccRef(`rooms/${roomId}/messages`);
     if (msgRef) msgRef.push({
       uid: "system_entrance",
       name: "✨ استقبال النخبة",
@@ -201,7 +211,7 @@ const __ccRef = (path) => {
       if (window.CCDB && typeof window.CCDB.off === "function") {
         window.CCDB.off(subKey, `rooms/${attachedRoom}/vip_entrance`);
       } else {
-        __ccRef(`rooms/${attachedRoom}/vip_entrance`).off();
+        window.__ccRef(`rooms/${attachedRoom}/vip_entrance`).off();
       }
     }
     attachedRoom = roomId;
@@ -221,7 +231,7 @@ const __ccRef = (path) => {
     if (window.CCDB && typeof window.CCDB.on === "function") {
       window.CCDB.on(subKey, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
     } else {
-      __ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
+      window.__ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
     }
   }
 
@@ -249,7 +259,7 @@ const __ccRef = (path) => {
     if (window.CCDB && typeof window.CCDB.on === "function") {
       window.CCDB.on(subKey, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
     } else {
-      __ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
+      window.__ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
     }
   }
 

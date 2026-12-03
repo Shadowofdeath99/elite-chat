@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -104,7 +114,7 @@ const __ccRef = (path) => {
       if (!name.trim()) return notify("يرجى إدخال اسم الغرفة.");
 
       const roomId = "room_" + Date.now();
-      __ccRef(`rooms_meta/${roomId}`).set({
+      window.__ccRef(`rooms_meta/${roomId}`).set({
         id: roomId,
         name: name.trim(),
         desc: descInput ? descInput.value.trim() : "غرفة تفاعلية في شات النخبة VIP",
@@ -121,7 +131,7 @@ const __ccRef = (path) => {
       if (!db) return;
       const welcomeInput = document.getElementById("acp-bot-welcome") || document.querySelector("textarea[id*='bot'], input[id*='bot']");
       const text = welcomeInput ? welcomeInput.value.trim() : "أهلاً بك في شات النخبة VIP!";
-      __ccRef("admin_config/bots").set({
+      window.__ccRef("admin_config/bots").set({
         welcomeMessage: text,
         updatedAt: Date.now(),
         updatedBy: getMyProfile().name || "الإدارة"
@@ -136,7 +146,7 @@ const __ccRef = (path) => {
       if (!msg.trim()) return notify("يرجى كتابة نص الإعلان أولاً.");
 
       const roomId = getRoomId();
-      __ccRef(`rooms/${roomId}/messages`).push({
+      window.__ccRef(`rooms/${roomId}/messages`).push({
         uid: "system_admin_broadcast",
         name: "📢 إعلان إدارة النخبة",
         text: msg.trim(),
@@ -151,7 +161,7 @@ const __ccRef = (path) => {
     updateUserRankOrCoins(targetUid, newRank, addCoins) {
       const db = getDb();
       if (!db || !targetUid) return;
-      const ref = __ccRef(`profiles/${targetUid}`);
+      const ref = window.__ccRef(`profiles/${targetUid}`);
       ref.once("value").then((snap) => {
         const p = snap.val() || {};
         const updates = {};
@@ -171,7 +181,7 @@ const __ccRef = (path) => {
       const version = (verInput ? verInput.value.trim() : "") || "v2.2-pro";
       const notes = (notesInput ? notesInput.value.trim() : "") || "تحديث شامل للميزات ولوحة التحكم";
 
-      __ccRef("system/release").set({
+      window.__ccRef("system/release").set({
         version,
         notes,
         publishedAt: Date.now(),
@@ -274,7 +284,7 @@ const __ccRef = (path) => {
       const db = getDb();
       const uid = getMyUid();
       if (!db || !uid) return;
-      __ccRef(`private_chats/${uid}`).remove().then(() => notify("🗑️ تم مسح سجل المحادثات الخاصة."));
+      window.__ccRef(`private_chats/${uid}`).remove().then(() => notify("🗑️ تم مسح سجل المحادثات الخاصة."));
     }
   });
 
@@ -284,7 +294,7 @@ const __ccRef = (path) => {
       const uid = getMyUid();
       if (!db || !uid) return notify("يرجى تسجيل الدخول لعرض قائمة الأصدقاء.");
 
-      __ccRef(`friends/${uid}`).once("value").then((snap) => {
+      window.__ccRef(`friends/${uid}`).once("value").then((snap) => {
         const friends = snap.val() || {};
         const names = Object.values(friends).map(f => f.name || "صديق").join("، ");
         notify(names ? `👥 أصدقاؤك الحاليون: ${names}` : "👥 قائمة أصدقائك فارغة حالياً — أضف أصدقاء من بروفايلهم!");
@@ -295,7 +305,7 @@ const __ccRef = (path) => {
       const db = getDb();
       const uid = getMyUid();
       if (!db || !uid || !targetUid) return;
-      __ccRef(`friends/${uid}/${targetUid}`).set({
+      window.__ccRef(`friends/${uid}/${targetUid}`).set({
         uid: targetUid,
         name: targetName || "عضو النخبة",
         addedAt: Date.now()
@@ -306,7 +316,7 @@ const __ccRef = (path) => {
       const db = getDb();
       const uid = getMyUid();
       if (!db || !uid || !targetUid) return;
-      const ref = __ccRef(`ignored/${uid}/${targetUid}`);
+      const ref = window.__ccRef(`ignored/${uid}/${targetUid}`);
       ref.once("value").then((snap) => {
         if (snap.exists()) {
           ref.remove().then(() => notify(`✅ تم إلغاء تجاهل «${targetName || "العضو"}».`));
@@ -336,7 +346,7 @@ const __ccRef = (path) => {
       const updates = {};
       if (bioEl) updates.bio = bioEl.value.trim();
       if (nameEl && nameEl.value.trim()) updates.name = nameEl.value.trim();
-      __ccRef(`profiles/${uid}`).update(updates).then(() => notify("✅ تم حفظ إعدادات البروفايل بنجاح!"));
+      window.__ccRef(`profiles/${uid}`).update(updates).then(() => notify("✅ تم حفظ إعدادات البروفايل بنجاح!"));
     },
     changeAccountPassword() {
       if (typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser) {
@@ -367,7 +377,7 @@ const __ccRef = (path) => {
       if (!db || !uid) return notify("سجل الدخول لتدوير عجلة الحظ!");
       const prizes = [50, 100, 150, 250, 500];
       const won = prizes[Math.floor(Math.random() * prizes.length)];
-      const ref = __ccRef(`profiles/${uid}/coins`);
+      const ref = window.__ccRef(`profiles/${uid}/coins`);
       ref.once("value").then((s) => {
         ref.set(Number(s.val() || 0) + won);
         notify(`🎡 مبروك! ربحت ${won} 🪙 من عجلة الحظ!`);
@@ -390,7 +400,7 @@ const __ccRef = (path) => {
       if (!db) return;
       const num = Math.floor(Math.random() * 6) + 1;
       const name = getMyProfile().name || "عضو النخبة";
-      __ccRef(`rooms/${getRoomId()}/messages`).push({
+      window.__ccRef(`rooms/${getRoomId()}/messages`).push({
         uid: "system_dice",
         name: "🎲 نرد النخبة",
         text: `رمى «${name}» النرد وحصل على الرقم (${num})!`,
@@ -423,7 +433,7 @@ const __ccRef = (path) => {
     exportAdminArchiveToCSV() {
       const db = getDb();
       if (!db) return;
-      __ccRef("admin_logs").limitToLast(100).once("value").then((snap) => {
+      window.__ccRef("admin_logs").limitToLast(100).once("value").then((snap) => {
         const logs = snap.val() || {};
         const rows = ["ID,Action,By,Timestamp"];
         Object.entries(logs).forEach(([k, v]) => {

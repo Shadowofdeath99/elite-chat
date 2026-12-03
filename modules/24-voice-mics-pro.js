@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -199,7 +209,7 @@ const __ccRef = (path) => {
 
     const roomId = getActiveRoomId();
     const db = firebase.database();
-    const reqRef = __ccRef(`rooms/${roomId}/mic_requests/${uid}`);
+    const reqRef = window.__ccRef(`rooms/${roomId}/mic_requests/${uid}`);
     const btn = document.getElementById("cc-vpro-hand-btn");
 
     if (requestsMap[uid]) {
@@ -214,7 +224,7 @@ const __ccRef = (path) => {
         btn.classList.add("active");
         btn.innerHTML = `<i class="fas fa-check"></i> <span>تم إرسال الطلب</span>`;
       }
-      __ccRef(`rooms/${roomId}/messages`).push({
+      window.__ccRef(`rooms/${roomId}/messages`).push({
         uid: "system_mic",
         name: "🎙️ إدارة المايكات",
         text: `✋ رفع «${name}» يده لطلب التحدث على المايك!`,
@@ -276,17 +286,17 @@ const __ccRef = (path) => {
 
     const db = firebase.database();
     if (attachedRoom) {
-      __ccRef(`rooms/${attachedRoom}/mics_status`).off();
-      __ccRef(`rooms/${attachedRoom}/mic_requests`).off();
+      window.__ccRef(`rooms/${attachedRoom}/mics_status`).off();
+      window.__ccRef(`rooms/${attachedRoom}/mic_requests`).off();
     }
     attachedRoom = roomId;
 
-    __ccRef(`rooms/${roomId}/mics_status`).on("value", (snap) => {
+    window.__ccRef(`rooms/${roomId}/mics_status`).on("value", (snap) => {
       speakingStateMap = snap.val() || {};
       enhanceMicsBar();
     });
 
-    __ccRef(`rooms/${roomId}/mic_requests`).on("value", (snap) => {
+    window.__ccRef(`rooms/${roomId}/mic_requests`).on("value", (snap) => {
       requestsMap = snap.val() || {};
       const count = Object.keys(requestsMap).length;
       const badge = document.getElementById("cc-vpro-requests-badge");

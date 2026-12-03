@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -11,7 +21,7 @@ const UpdaterEngine = {
 
     init() {
         if (typeof db === 'undefined') return;
-        __ccRef('system/release').on('value', (snap) => {
+        window.__ccRef('system/release').on('value', (snap) => {
             const data = snap.val();
             if (data && data.version && data.version !== this.currentVersion) {
                 this.showUpdateModal(data.version, data.changelog || []);
@@ -26,7 +36,7 @@ const UpdaterEngine = {
         if (!newVer.trim()) return alert("يرجى كتابة رقم الإصدار الجديد.");
         const notes = changelogText.split("\n").map(l => l.trim()).filter(Boolean);
 
-        await __ccRef('system/release').set({
+        await window.__ccRef('system/release').set({
             version: newVer.trim(),
             changelog: notes.length ? notes : ["تحسينات عامة في الأداء والاستقرار"],
             publishedBy: currentUser.name,

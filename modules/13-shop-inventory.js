@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -32,12 +42,12 @@ const ShopInventoryModule = {
         if ((currentUser.coins || 0) < item.price) throw new Error("رصيد العملات الذهبية غير كافٍ!");
 
         if (item.type === "vip") {
-            await __ccRef(`profiles/${currentUser.uid}/coins`).set(currentUser.coins - item.price);
+            await window.__ccRef(`profiles/${currentUser.uid}/coins`).set(currentUser.coins - item.price);
             await VipTimerModule.grantTimedVip(currentUser.uid, currentUser.name, "vip_royal", item.days);
             return `تم تفعيل باقة VIP ملكي لمدة ${item.days} أيام بنجاح!`;
         }
 
-        await __ccRef(`profiles/${currentUser.uid}`).update({
+        await window.__ccRef(`profiles/${currentUser.uid}`).update({
             coins: currentUser.coins - item.price,
             [`inventory/${item.id}`]: true,
             [`equipped_${item.type}`]: item.id
@@ -48,13 +58,13 @@ const ShopInventoryModule = {
     async toggleEquipItem(type, itemId) {
         const currentEquipped = currentUser[`equipped_${type}`];
         const nextVal = currentEquipped === itemId ? null : itemId;
-        await __ccRef(`profiles/${currentUser.uid}/equipped_${type}`).set(nextVal);
+        await window.__ccRef(`profiles/${currentUser.uid}/equipped_${type}`).set(nextVal);
     },
 
     async convertGoldToRuby(rubyAmount = 10) {
         const goldCost = rubyAmount * 100;
         if ((currentUser.coins || 0) < goldCost) throw new Error(`تحتاج إلى ${goldCost} عملة ذهبية لتحويلها إلى ${rubyAmount} روبي.`);
-        await __ccRef(`profiles/${currentUser.uid}`).update({
+        await window.__ccRef(`profiles/${currentUser.uid}`).update({
             coins: currentUser.coins - goldCost,
             rubies: (currentUser.rubies || 0) + rubyAmount
         });
@@ -66,8 +76,8 @@ const ShopInventoryModule = {
         if (!gift) return;
         if ((currentUser.coins || 0) < gift.price) throw new Error("رصيد الذهب لا يكفي لإرسال هذه الهدية!");
 
-        await __ccRef(`profiles/${currentUser.uid}/coins`).set(currentUser.coins - gift.price);
-        await __ccRef(`profiles/${targetUid}/received_gifts`).push({
+        await window.__ccRef(`profiles/${currentUser.uid}/coins`).set(currentUser.coins - gift.price);
+        await window.__ccRef(`profiles/${targetUid}/received_gifts`).push({
             giftId: gift.id,
             name: gift.name,
             icon: gift.icon,
@@ -75,7 +85,7 @@ const ShopInventoryModule = {
             timestamp: firebase.database.ServerValue.TIMESTAMP
         });
 
-        __ccRef(`rooms/${currentRoom}/messages`).push({
+        window.__ccRef(`rooms/${currentRoom}/messages`).push({
             uid: "system",
             name: "نظام الهدايا 🎁",
             rank: "founder",

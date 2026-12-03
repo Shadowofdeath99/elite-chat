@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -12,7 +22,7 @@ const FriendsIgnoreModule = {
 
     initFriendsListeners() {
         if (!currentUser) return;
-        __ccRef(`friend_requests/${currentUser.uid}`).on("value", (snap) => {
+        window.__ccRef(`friend_requests/${currentUser.uid}`).on("value", (snap) => {
             this.pendingRequests = snap.val() || {};
             const count = Object.keys(this.pendingRequests).length;
             const badge = document.getElementById("friends-req-badge");
@@ -26,7 +36,7 @@ const FriendsIgnoreModule = {
     async sendFriendRequest(targetUid) {
         if (targetUid === currentUser.uid) return;
         if (currentUser.friends && currentUser.friends[targetUid]) return alert("هذا العضو في قائمة أصدقائك بالفعل!");
-        await __ccRef(`friend_requests/${targetUid}/${currentUser.uid}`).set({
+        await window.__ccRef(`friend_requests/${targetUid}/${currentUser.uid}`).set({
             fromUid: currentUser.uid,
             fromName: currentUser.name,
             fromRank: currentUser.rank,
@@ -35,25 +45,25 @@ const FriendsIgnoreModule = {
     },
 
     async acceptFriendRequest(fromUid) {
-        await __ccRef(`profiles/${currentUser.uid}/friends/${fromUid}`).set(true);
-        await __ccRef(`profiles/${fromUid}/friends/${currentUser.uid}`).set(true);
-        await __ccRef(`friend_requests/${currentUser.uid}/${fromUid}`).remove();
+        await window.__ccRef(`profiles/${currentUser.uid}/friends/${fromUid}`).set(true);
+        await window.__ccRef(`profiles/${fromUid}/friends/${currentUser.uid}`).set(true);
+        await window.__ccRef(`friend_requests/${currentUser.uid}/${fromUid}`).remove();
         this.openFriendsModal();
     },
 
     async rejectFriendRequest(fromUid) {
-        await __ccRef(`friend_requests/${currentUser.uid}/${fromUid}`).remove();
+        await window.__ccRef(`friend_requests/${currentUser.uid}/${fromUid}`).remove();
         this.openFriendsModal();
     },
 
     async removeFriend(friendUid) {
-        await __ccRef(`profiles/${currentUser.uid}/friends/${friendUid}`).remove();
-        await __ccRef(`profiles/${friendUid}/friends/${currentUser.uid}`).remove();
+        await window.__ccRef(`profiles/${currentUser.uid}/friends/${friendUid}`).remove();
+        await window.__ccRef(`profiles/${friendUid}/friends/${currentUser.uid}`).remove();
         this.openFriendsModal();
     },
 
     async toggleIgnoreUser(targetUid) {
-        const ref = __ccRef(`profiles/${currentUser.uid}/ignoredUsers/${targetUid}`);
+        const ref = window.__ccRef(`profiles/${currentUser.uid}/ignoredUsers/${targetUid}`);
         const snap = await ref.once("value");
         if (snap.exists()) {
             await ref.remove();
@@ -85,7 +95,7 @@ const FriendsIgnoreModule = {
         const friendUids = Object.keys(currentUser.friends || {});
         friendsBox.innerHTML = "";
         for (const fUid of friendUids) {
-            const snap = await __ccRef(`profiles/${fUid}`).once("value");
+            const snap = await window.__ccRef(`profiles/${fUid}`).once("value");
             const fProf = snap.val() || { uid: fUid, name: "صديق" };
             const isOnline = allOnlineUsers.some(u => u.uid === fUid);
             friendsBox.innerHTML += `
@@ -106,7 +116,7 @@ const FriendsIgnoreModule = {
         const ignoredUids = Object.keys(currentUser.ignoredUsers || {});
         ignoredBox.innerHTML = "";
         for (const iUid of ignoredUids) {
-            const snap = await __ccRef(`profiles/${iUid}/name`).once("value");
+            const snap = await window.__ccRef(`profiles/${iUid}/name`).once("value");
             const iName = snap.val() || iUid.slice(0, 8);
             ignoredBox.innerHTML += `
                 <div class="flex items-center justify-between p-2 bg-slate-950 border border-slate-800 rounded-xl text-xs">

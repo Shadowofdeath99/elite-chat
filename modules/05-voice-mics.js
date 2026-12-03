@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -68,7 +78,7 @@ const VoiceMicsModule = {
                     if (blob.size > 280000) return alert("المقطع الصوتي طويل جداً، يرجى التسجيل أقل من 15 ثانية.");
                     const reader = new FileReader();
                     reader.onloadend = () => {
-                        __ccRef(`rooms/${currentRoom}/messages`).push({
+                        window.__ccRef(`rooms/${currentRoom}/messages`).push({
                             uid: currentUser.uid,
                             name: currentUser.name,
                             rank: currentUser.rank,
@@ -97,7 +107,7 @@ const VoiceMicsModule = {
 
     async takeMic(roomId, slotIndex) {
         if (this.activeSlot !== null) return alert("أنت تصعد على مايك بالفعل!");
-        const micRef = __ccRef(`rooms/${roomId}/mics/${slotIndex}`);
+        const micRef = window.__ccRef(`rooms/${roomId}/mics/${slotIndex}`);
         const snap = await micRef.once("value");
         if (snap.exists()) return alert("هذا المايك مشغول حالياً.");
 
@@ -126,7 +136,7 @@ const VoiceMicsModule = {
         if (!this.localStream || this.activeSlot !== slotIndex) return;
         this.isSelfMuted = !this.isSelfMuted;
         this.localStream.getAudioTracks().forEach(t => t.enabled = !this.isSelfMuted);
-        __ccRef(`rooms/${roomId}/mics/${slotIndex}/muted`).set(this.isSelfMuted);
+        window.__ccRef(`rooms/${roomId}/mics/${slotIndex}/muted`).set(this.isSelfMuted);
     },
 
     async leaveMic(roomId, slotIndex) {
@@ -137,18 +147,18 @@ const VoiceMicsModule = {
         Object.values(this.peers).forEach(pc => pc.close());
         this.peers = {};
         this.activeSlot = null;
-        await __ccRef(`rooms/${roomId}/mics/${slotIndex}`).remove();
-        await __ccRef(`rooms/${roomId}/rtc_signals/${currentUser.uid}`).remove();
+        await window.__ccRef(`rooms/${roomId}/mics/${slotIndex}`).remove();
+        await window.__ccRef(`rooms/${roomId}/rtc_signals/${currentUser.uid}`).remove();
     },
 
     async adminKickFromMic(roomId, slotIndex) {
         if (getRankObj(currentUser.rank).level < 7) return;
-        await __ccRef(`rooms/${roomId}/mics/${slotIndex}`).remove();
+        await window.__ccRef(`rooms/${roomId}/mics/${slotIndex}`).remove();
     },
 
     async adminForceMuteMic(roomId, slotIndex, currentState) {
         if (getRankObj(currentUser.rank).level < 7) return;
-        await __ccRef(`rooms/${roomId}/mics/${slotIndex}/muted`).set(!currentState);
+        await window.__ccRef(`rooms/${roomId}/mics/${slotIndex}/muted`).set(!currentState);
     },
 
     selectRadioStation(url) {
@@ -159,7 +169,7 @@ const VoiceMicsModule = {
     },
 
     startWebRTCSignaling(roomId, isBroadcaster) {
-        const sigRef = __ccRef(`rooms/${roomId}/rtc_signals`);
+        const sigRef = window.__ccRef(`rooms/${roomId}/rtc_signals`);
         if (isBroadcaster) {
             sigRef.child(currentUser.uid).on("child_added", async (snap) => {
                 const listenerUid = snap.key;
@@ -193,7 +203,7 @@ const VoiceMicsModule = {
             }
             audioEl.srcObject = event.streams[0];
         };
-        const sigRef = __ccRef(`rooms/${roomId}/rtc_signals`);
+        const sigRef = window.__ccRef(`rooms/${roomId}/rtc_signals`);
         pc.onicecandidate = (e) => {
             if (e.candidate) sigRef.child(`${broadcasterUid}/${currentUser.uid}/ice`).push(e.candidate.toJSON());
         };

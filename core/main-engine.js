@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -90,7 +100,7 @@ async function handleGuestEntry(e) {
 
     try {
         const cred = await auth.signInAnonymously();
-        const profSnap = await __ccRef(`profiles/${cred.user.uid}`).once("value");
+        const profSnap = await window.__ccRef(`profiles/${cred.user.uid}`).once("value");
         const saved = profSnap.val() || {};
 
         currentUser = {
@@ -113,7 +123,7 @@ async function handleGuestEntry(e) {
             deviceFp: AuthSecurityModule.getDeviceFingerprint(),
             room: currentRoom
         };
-        await __ccRef(`profiles/${currentUser.uid}`).update(currentUser);
+        await window.__ccRef(`profiles/${currentUser.uid}`).update(currentUser);
         bootChatSession(true);
     } catch (err) {
         alert("خطأ في الدخول: " + err.message);
@@ -149,7 +159,7 @@ async function handleMemberLogin(e) {
     try {
         const cred = await auth.signInWithEmailAndPassword(email, pass);
         const isFounder = cred.user.uid === APP_CONFIG.FOUNDER_UID;
-        const profSnap = await __ccRef(`profiles/${cred.user.uid}`).once("value");
+        const profSnap = await window.__ccRef(`profiles/${cred.user.uid}`).once("value");
         const saved = profSnap.val() || {};
 
         currentUser = {
@@ -171,7 +181,7 @@ async function handleMemberLogin(e) {
             coverClass: saved.coverClass || "from-orange-600 via-rose-600 to-purple-700",
             room: currentRoom
         };
-        await __ccRef(`profiles/${currentUser.uid}`).update(currentUser);
+        await window.__ccRef(`profiles/${currentUser.uid}`).update(currentUser);
         bootChatSession(false);
     } catch (err) {
         alert("خطأ في بيانات الدخول: " + err.message);
@@ -185,7 +195,7 @@ async function handleGoogleLogin() {
         if (!u || !u.uid) {
             throw new Error("لم يتم استلام معرف الحساب من Google.");
         }
-        const profSnap = await __ccRef(`profiles/${u.uid}`).once("value");
+        const profSnap = await window.__ccRef(`profiles/${u.uid}`).once("value");
         const saved = profSnap.val() || {};
         currentUser = {
             ...saved,
@@ -201,7 +211,7 @@ async function handleGoogleLogin() {
             status: "online",
             room: currentRoom
         };
-        await __ccRef(`profiles/${currentUser.uid}`).update(currentUser);
+        await window.__ccRef(`profiles/${currentUser.uid}`).update(currentUser);
         bootChatSession(true);
     } catch (err) {
         alert("تعذر الدخول بجوجل: " + err.message);
@@ -212,20 +222,20 @@ async function handleGoogleLogin() {
 function bootChatSession(triggerBotWelcome) {
     document.getElementById("login-screen").classList.add("hidden");
 
-    const presenceRef = __ccRef(`online_users/${currentUser.uid}`);
+    const presenceRef = window.__ccRef(`online_users/${currentUser.uid}`);
     presenceRef.set(currentUser);
     presenceRef.onDisconnect().remove();
 
     // مراقبة تحديثات البروفايل والرتبة والاشتراك الموقوت
-    __ccRef(`profiles/${currentUser.uid}`).on("value", (snap) => {
+    window.__ccRef(`profiles/${currentUser.uid}`).on("value", (snap) => {
         if (!snap.exists()) return;
         currentUser = { ...currentUser, ...snap.val() };
         syncAppState("currentUser", currentUser);
         if (currentUser.vipExpiresAt && currentUser.vipExpiresAt <= Date.now()) {
-            __ccRef(`profiles/${currentUser.uid}`).update({ rank: "member", vipExpiresAt: null });
+            window.__ccRef(`profiles/${currentUser.uid}`).update({ rank: "member", vipExpiresAt: null });
         }
         updateHeaderUserUI();
-        __ccRef(`online_users/${currentUser.uid}`).update(currentUser);
+        window.__ccRef(`online_users/${currentUser.uid}`).update(currentUser);
     });
 
     UpdaterEngine.init();
@@ -305,7 +315,7 @@ function switchRoom(roomId, roomName) {
     currentRoom = roomId;
     syncAppState("currentRoom", currentRoom);
     document.getElementById("active-room-title").innerText = roomName;
-    __ccRef(`online_users/${currentUser.uid}/room`).set(roomId);
+    window.__ccRef(`online_users/${currentUser.uid}/room`).set(roomId);
     switchCenterView("chat");
     listenRoomMessages(roomId);
     listenRoomMics(roomId);
@@ -316,8 +326,8 @@ function listenRoomMessages(roomId) {
     const box = document.getElementById("messages-container");
     box.innerHTML = `<div class="text-center py-1"><button onclick="RoomsChatModule.loadOlderMessages('${roomId}')" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-full text-[11px] border border-slate-700">⬆️ تحميل رسائل أقدم</button></div>`;
     RoomsChatModule.oldestLoadedTimestamp = null;
-    __ccRef(`rooms/${roomId}/messages`).off();
-    __ccRef(`rooms/${roomId}/messages`).limitToLast(50).on("child_added", (snap) => {
+    window.__ccRef(`rooms/${roomId}/messages`).off();
+    window.__ccRef(`rooms/${roomId}/messages`).limitToLast(50).on("child_added", (snap) => {
         const m = snap.val();
         if (m && m.timestamp && (!RoomsChatModule.oldestLoadedTimestamp || m.timestamp < RoomsChatModule.oldestLoadedTimestamp)) {
             RoomsChatModule.oldestLoadedTimestamp = m.timestamp;
@@ -328,7 +338,7 @@ function listenRoomMessages(roomId) {
         if (msg.isWhisper && msg.whisperToUid === currentUser.uid) VoiceMicsModule.playTone("pm");
         appendChatMessage(snap.key, msg);
     });
-    __ccRef(`rooms/${roomId}/messages`).on("child_removed", (snap) => {
+    window.__ccRef(`rooms/${roomId}/messages`).on("child_removed", (snap) => {
         const el = document.getElementById(`msg-${snap.key}`);
         if (el) el.remove();
     });
@@ -418,7 +428,7 @@ function sendChatMessage(e) {
         timestamp: firebase.database.ServerValue.TIMESTAMP
     };
     RoomsChatModule.clearComposerContext();
-    __ccRef(`rooms/${currentRoom}/messages`).push(payload);
+    window.__ccRef(`rooms/${currentRoom}/messages`).push(payload);
     AcpArchiveModule.logConversation("public", currentUser.uid, currentUser.name, currentRoom, cleanText);
     LevelsXpModule.awardChatActivity();
     WelcomeBotsModule.handleMentionReply(currentRoom, "", currentUser.name, cleanText);
@@ -443,8 +453,8 @@ async function handleImageUploadInput(input) {
 
 // المايكات الصوتية
 function listenRoomMics(roomId) {
-    __ccRef(`rooms/${roomId}/mics`).off();
-    __ccRef(`rooms/${roomId}/mics`).on("value", (snap) => {
+    window.__ccRef(`rooms/${roomId}/mics`).off();
+    window.__ccRef(`rooms/${roomId}/mics`).on("value", (snap) => {
         const mics = snap.val() || {};
         const bar = document.getElementById("voice-mics-bar");
         const isStaff = getRankObj(currentUser.rank).level >= 7;
@@ -479,8 +489,8 @@ function listenRoomMics(roomId) {
 // الظروف الحمراء
 function listenRoomEnvelopes(roomId) {
     const bar = document.getElementById("envelopes-bar");
-    __ccRef(`rooms/${roomId}/envelopes`).off();
-    __ccRef(`rooms/${roomId}/envelopes`).limitToLast(2).on("value", (snap) => {
+    window.__ccRef(`rooms/${roomId}/envelopes`).off();
+    window.__ccRef(`rooms/${roomId}/envelopes`).limitToLast(2).on("value", (snap) => {
         bar.innerHTML = "";
         snap.forEach(c => {
             const env = c.val();
@@ -492,7 +502,7 @@ function listenRoomEnvelopes(roomId) {
 }
 
 async function claimEnvelope(roomId, envKey) {
-    const envRef = __ccRef(`rooms/${roomId}/envelopes/${envKey}`);
+    const envRef = window.__ccRef(`rooms/${roomId}/envelopes/${envKey}`);
     const snap = await envRef.once("value");
     const env = snap.val();
     if (!env || env.remainingClaims <= 0 || (env.claimedBy && env.claimedBy[currentUser.uid])) {
@@ -504,13 +514,13 @@ async function claimEnvelope(roomId, envKey) {
         remainingClaims: env.remainingClaims - 1,
         [`claimedBy/${currentUser.uid}`]: share
     });
-    await __ccRef(`profiles/${currentUser.uid}/coins`).set(firebase.database.ServerValue.increment(share));
+    await window.__ccRef(`profiles/${currentUser.uid}/coins`).set(firebase.database.ServerValue.increment(share));
     alert(`مبروك! سحبت ${share} عملة ذهبية من الظرف الأحمر 🧧`);
 }
 
 // المتواجدون + البوتات الـ 10
 function listenOnlineUsers() {
-    __ccRef("online_users").on("value", (snap) => {
+    window.__ccRef("online_users").on("value", (snap) => {
         const realUsers = Object.values(snap.val() || {});
         const botUsers = WelcomeBotsModule.bots.map(b => ({
             uid: b.uid, name: b.name, rank: "smart_admin", avatarUrl: b.avatar,
@@ -598,7 +608,7 @@ async function openProfileModal(targetUid) {
     if (u) {
         u = { ...u, rank: "smart_admin", avatarUrl: u.avatar, coins: 9999, rubies: 999 };
     } else {
-        const snap = await __ccRef(`profiles/${targetUid}`).once("value");
+        const snap = await window.__ccRef(`profiles/${targetUid}`).once("value");
         u = snap.val();
     }
     if (!u) return;
@@ -730,7 +740,7 @@ async function adminSetRank() {
     const dropdown = document.getElementById("acp-rank-dropdown");
     const newRank = dropdown ? dropdown.value : "";
     if (!newRank) return;
-    await __ccRef(`profiles/${viewedProfileUser.uid}/rank`).set(newRank);
+    await window.__ccRef(`profiles/${viewedProfileUser.uid}/rank`).set(newRank);
     alert("تم تحديث رتبة العضو بنجاح!");
 }
 
@@ -748,8 +758,8 @@ function startPrivateWithViewed() {
     PrivateChatModule.markChatAsRead(activePrivateUser.uid);
 
     const chatId = PrivateChatModule.getChatId(currentUser.uid, activePrivateUser.uid);
-    __ccRef(`private_chats/${chatId}`).off();
-    __ccRef(`private_chats/${chatId}`).limitToLast(30).on("child_added", (snap) => {
+    window.__ccRef(`private_chats/${chatId}`).off();
+    window.__ccRef(`private_chats/${chatId}`).limitToLast(30).on("child_added", (snap) => {
         const m = snap.val();
         const box = document.getElementById("pm-messages-box");
         box.innerHTML += `<div class="p-2 rounded-xl bg-slate-800 text-xs"><b>${escapeHTML(m.senderName)}:</b> ${escapeHTML(m.text)}</div>`;
@@ -760,8 +770,8 @@ function startPrivateWithViewed() {
         }
     });
 
-    __ccRef(`pm_typing/${chatId}/${activePrivateUser.uid}`).off();
-    __ccRef(`pm_typing/${chatId}/${activePrivateUser.uid}`).on("value", (snap) => {
+    window.__ccRef(`pm_typing/${chatId}/${activePrivateUser.uid}`).off();
+    window.__ccRef(`pm_typing/${chatId}/${activePrivateUser.uid}`).on("value", (snap) => {
         document.getElementById("pm-typing-indicator")?.classList.toggle("hidden", !snap.exists());
     });
 }
@@ -772,18 +782,18 @@ function sendPmMessage(e) {
     const txt = inp.value.trim();
     if (!txt || !activePrivateUser) return;
     const chatId = PrivateChatModule.getChatId(currentUser.uid, activePrivateUser.uid);
-    __ccRef(`private_chats/${chatId}`).push({
+    window.__ccRef(`private_chats/${chatId}`).push({
         senderUid: currentUser.uid, senderName: currentUser.name, text: txt, timestamp: firebase.database.ServerValue.TIMESTAMP
     });
     // تحديث صندوق الوارد للطرفين وزيادة عداد غير المقروء للمستلم
-    __ccRef(`pm_inbox/${activePrivateUser.uid}/${currentUser.uid}`).update({
+    window.__ccRef(`pm_inbox/${activePrivateUser.uid}/${currentUser.uid}`).update({
         partnerUid: currentUser.uid,
         partnerName: currentUser.name,
         lastMessage: txt,
         unread: firebase.database.ServerValue.increment(1),
         timestamp: firebase.database.ServerValue.TIMESTAMP
     });
-    __ccRef(`pm_inbox/${currentUser.uid}/${activePrivateUser.uid}`).update({
+    window.__ccRef(`pm_inbox/${currentUser.uid}/${activePrivateUser.uid}`).update({
         partnerUid: activePrivateUser.uid,
         partnerName: activePrivateUser.name,
         lastMessage: "أنت: " + txt,
@@ -796,7 +806,7 @@ function sendPmMessage(e) {
 
 // القصص والحائط ولوحة التحكم
 function listenStoriesBar() {
-    __ccRef("stories").limitToLast(15).on("value", (snap) => {
+    window.__ccRef("stories").limitToLast(15).on("value", (snap) => {
         const bar = document.getElementById("stories-bar");
         StoriesWallModule.allStoriesCache = {};
         bar.innerHTML = `<button onclick="publishQuickStory()" class="shrink-0 bg-blue-600/20 border border-blue-500/40 text-blue-300 px-3 py-1 rounded-full text-[11px] font-bold">+ أضف قصة</button>`;
@@ -816,7 +826,7 @@ function publishQuickStory() {
 }
 
 function listenWallPosts() {
-    __ccRef("wall_posts").limitToLast(20).on("value", (snap) => {
+    window.__ccRef("wall_posts").limitToLast(20).on("value", (snap) => {
         const box = document.getElementById("wall-feed-container");
         if (!box) return;
         box.innerHTML = "";
@@ -846,13 +856,13 @@ function submitWallPost(e) {
     e.preventDefault();
     const txt = document.getElementById("wall-post-input").value.trim();
     if (!txt) return;
-    __ccRef("wall_posts").push({ uid: currentUser.uid, name: currentUser.name, content: txt, likes: 0, timestamp: firebase.database.ServerValue.TIMESTAMP });
+    window.__ccRef("wall_posts").push({ uid: currentUser.uid, name: currentUser.name, content: txt, likes: 0, timestamp: firebase.database.ServerValue.TIMESTAMP });
     document.getElementById("wall-post-input").value = "";
 }
 
 async function openAcpArchiveModal() {
     const purged = await AcpArchiveModule.autoPurgeSevenDaysLogs();
-    const snap = await __ccRef("admin_logs").limitToLast(50).once("value");
+    const snap = await window.__ccRef("admin_logs").limitToLast(50).once("value");
     const list = document.getElementById("acp-logs-list");
     list.innerHTML = `<div class="text-[11px] text-emerald-400 mb-2">تم التنظيف التلقائي للسجلات الأقدم من 7 أيام (حُذف: ${purged} سجل).</div>`;
     snap.forEach(c => {
@@ -864,7 +874,7 @@ async function openAcpArchiveModal() {
 }
 
 function listenGlobalBroadcast() {
-    __ccRef("system/broadcast").on("value", (snap) => {
+    window.__ccRef("system/broadcast").on("value", (snap) => {
         const b = snap.val();
         if (b && b.timestamp && Date.now() - b.timestamp < 15000) {
             alert(`📢 تنبيه إداري من (${b.sender}):\n${b.text}`);
@@ -906,7 +916,7 @@ function renderShopCatalog() {
 }
 
 async function openLeaderboardModal() {
-    const snap = await __ccRef("profiles").orderByChild("xp").limitToLast(15).once("value");
+    const snap = await window.__ccRef("profiles").orderByChild("xp").limitToLast(15).once("value");
     const arr = [];
     snap.forEach(c => arr.push(c.val()));
     arr.sort((a, b) => (b.xp || 0) - (a.xp || 0));
@@ -939,7 +949,7 @@ function insertEmojiToInput(em) {
 
 function sendStickerMessage(stickerEmoji, label) {
     if (!RoomsChatModule.canSendNow()) return;
-    __ccRef(`rooms/${currentRoom}/messages`).push({
+    window.__ccRef(`rooms/${currentRoom}/messages`).push({
         uid: currentUser.uid,
         name: currentUser.name,
         rank: currentUser.rank,
@@ -961,7 +971,7 @@ function toggleAppTheme() {
 }
 
 function loadCustomRoomsFromDB() {
-    __ccRef("system/custom_rooms").on("value", (snap) => {
+    window.__ccRef("system/custom_rooms").on("value", (snap) => {
         snap.forEach(c => {
             const r = c.val();
             if (!RoomsChatModule.defaultRooms.some(x => x.id === r.id)) {
@@ -984,11 +994,11 @@ window.deleteRoomMessage = function(roomId, msgKey) {
     alert("لا تملك صلاحية حذف رسائل الغرفة.");
     return;
   }
-  return __ccRef("rooms/" + roomId + "/messages/" + msgKey).remove();
+  return window.__ccRef("rooms/" + roomId + "/messages/" + msgKey).remove();
 };
 window.likeWallPost = function(postId) {
   if (!postId || typeof db === "undefined") return;
-  return __ccRef("wall_posts/" + postId + "/likes").set(firebase.database.ServerValue.increment(1));
+  return window.__ccRef("wall_posts/" + postId + "/likes").set(firebase.database.ServerValue.increment(1));
 };
 
 // === مدير مركزي لإدارة وتنظيف اشتراكات Firebase ===

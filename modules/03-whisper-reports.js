@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -46,7 +56,7 @@ const __ccRef = (path) => {
     if (!text || !text.trim()) return;
 
     const roomId = getRoomId();
-    __ccRef(`rooms/${roomId}/whispers/${targetUid}`).push({
+    window.__ccRef(`rooms/${roomId}/whispers/${targetUid}`).push({
       fromUid: me.uid,
       fromName: me.name,
       toUid: targetUid,
@@ -66,7 +76,7 @@ const __ccRef = (path) => {
     const reason = reasonText || prompt(`🚨 اكتب سبب البلاغ ضد «${targetName || "العضو"}»:`);
     if (!reason || !reason.trim()) return;
 
-    __ccRef("admin_reports").push({
+    window.__ccRef("admin_reports").push({
       reporterUid: me.uid,
       reporterName: me.name,
       targetUid: targetUid || "unknown",
@@ -76,7 +86,7 @@ const __ccRef = (path) => {
       status: "pending",
       timestamp: Date.now()
     }).then(() => {
-      __ccRef("admin_logs").push({
+      window.__ccRef("admin_logs").push({
         action: `بلاغ من ${me.name} ضد ${targetName || "عضو"}: ${reason.trim()}`,
         by: me.name,
         timestamp: Date.now()
@@ -93,13 +103,13 @@ const __ccRef = (path) => {
     if (boundRoom === roomId && boundUid === me.uid) return;
 
     if (boundRoom && boundUid) {
-      __ccRef(`rooms/${boundRoom}/whispers/${boundUid}`).off();
+      window.__ccRef(`rooms/${boundRoom}/whispers/${boundUid}`).off();
     }
     boundRoom = roomId;
     boundUid = me.uid;
     initialWhispersDone = false;
 
-    const ref = __ccRef(`rooms/${roomId}/whispers/${me.uid}`).limitToLast(1);
+    const ref = window.__ccRef(`rooms/${roomId}/whispers/${me.uid}`).limitToLast(1);
     ref.once("value").then(() => { initialWhispersDone = true; });
     ref.on("child_added", (snap) => {
       if (!initialWhispersDone) return;

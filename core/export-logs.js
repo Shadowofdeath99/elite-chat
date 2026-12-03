@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -24,7 +34,7 @@ const ExportLogsModule = {
 
     async exportAdminArchiveToCSV() {
         if (!currentUser || currentUser.uid !== APP_CONFIG.FOUNDER_UID) return;
-        const snap = await __ccRef("admin_logs").limitToLast(500).once("value");
+        const snap = await window.__ccRef("admin_logs").limitToLast(500).once("value");
         if (!snap.exists()) return alert("الأرشيف فارغ حالياً.");
 
         const rows = ["\uFEFFالنوع,المرسل,الوجهة,الرسالة,التوقيت"];

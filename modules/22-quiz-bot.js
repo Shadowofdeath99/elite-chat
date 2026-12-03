@@ -1,3 +1,13 @@
+if (typeof window.__ccRef !== "function") {
+  window.__ccRef = (path) => {
+    if (window.CCDB && typeof window.CCDB.ref === "function") {
+      const r = window.CCDB.ref(path);
+      if (r) return r;
+    }
+    const baseDb = (typeof db !== "undefined" && db) ? db : ((typeof firebase !== "undefined" && firebase.database) ? firebase.database() : null);
+    return baseDb ? (path ? baseDb.ref(path) : baseDb.ref()) : null;
+  };
+}
 const __ccRef = (path) => {
   if (window.CCDB && typeof window.CCDB.ref === "function") {
     const r = window.CCDB.ref(path);
@@ -70,7 +80,7 @@ const __ccRef = (path) => {
   function launchNewQuiz(roomId, force) {
     if (typeof firebase === "undefined" || !firebase.database) return;
     const db = firebase.database();
-    const quizRef = __ccRef(`rooms/${roomId}/active_quiz`);
+    const quizRef = window.__ccRef(`rooms/${roomId}/active_quiz`);
 
     quizRef.once("value").then((snap) => {
       const current = snap.val();
@@ -116,16 +126,16 @@ const __ccRef = (path) => {
 
     const db = firebase.database();
     if (attachedRoom) {
-      __ccRef(`rooms/${attachedRoom}/active_quiz`).off();
-      __ccRef(`rooms/${attachedRoom}/messages`).off();
+      window.__ccRef(`rooms/${attachedRoom}/active_quiz`).off();
+      window.__ccRef(`rooms/${attachedRoom}/messages`).off();
     }
     attachedRoom = roomId;
 
-    __ccRef(`rooms/${roomId}/active_quiz`).on("value", (snap) => {
+    window.__ccRef(`rooms/${roomId}/active_quiz`).on("value", (snap) => {
       activeQuiz = snap.val() || null;
     });
 
-    __ccRef(`rooms/${roomId}/messages`).limitToLast(1).on("child_added", (snap) => {
+    window.__ccRef(`rooms/${roomId}/messages`).limitToLast(1).on("child_added", (snap) => {
       const msgKey = snap.key;
       if (lastHandledMsgKey === msgKey) return;
       lastHandledMsgKey = msgKey;
@@ -165,7 +175,7 @@ const __ccRef = (path) => {
           const coins = Number(activeQuiz.rewardCoins || 100);
           const xp = Number(activeQuiz.rewardXp || 50);
 
-          __ccRef(`rooms/${roomId}/active_quiz`).update({
+          window.__ccRef(`rooms/${roomId}/active_quiz`).update({
             active: false,
             winnerUid: myUid,
             winnerName: msg.name || "عضو النخبة",
