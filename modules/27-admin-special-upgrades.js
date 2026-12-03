@@ -225,6 +225,16 @@
     document.head.appendChild(style);
   }
 
+  
+  function ccEscapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function getDb() {
     return typeof firebase !== "undefined" && firebase.database ? firebase.database() : null;
   }
@@ -413,8 +423,8 @@
         <div class="cc-acp-shell" style="width:860px !important;height:auto !important;max-height:88vh !important;">
           <div class="cc-acp-topbar">
             <div>
-              <div style="font-size:15px;font-weight:900;">⚙️ ملف الإدارة والتحكم الكامل: ${memberName}</div>
-              <div style="font-size:11px;color:#cbd5e1;">UID: ${targetUid} • الرتبة: <strong style="color:#38bdf8;">${memberRank}</strong> • 🪙 ${memberCoins} • 💎 ${memberRubies} • ⭐ ${memberXp} XP</div>
+              <div style="font-size:15px;font-weight:900;">⚙️ ملف الإدارة والتحكم الكامل: ${ccEscapeHtml(memberName)}</div>
+              <div style="font-size:11px;color:#cbd5e1;">UID: ${targetUid} • الرتبة: <strong style="color:#38bdf8;">${ccEscapeHtml(memberRank)}</strong> • 🪙 ${memberCoins} • 💎 ${memberRubies} • ⭐ ${memberXp} XP</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
               <button type="button" id="cc-dma-back-acp" class="cc-acp-btn" style="background:#334155;">↩️ رجوع للوحة ACP</button>
@@ -444,11 +454,11 @@
               <div style="font-weight:900;font-size:13px;color:#2563eb;margin-bottom:10px;">👑 الترقيات الخاصة والأوسمة والأرصدة</div>
               <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">تعيين الرتبة:</label>
               <select id="cc-dma-rank" class="cc-acp-select" style="width:100%;margin-bottom:8px;">
-                <option value="">-- الإبقاء على الحالية (${memberRank}) --</option>
+                <option value="">-- الإبقاء على الحالية (${ccEscapeHtml(memberRank)}) --</option>
                 ${SPECIAL_RANKS.map(r => `<option value="${r.value}" ${r.value === memberRank ? "selected" : ""}>${r.label}</option>`).join("")}
               </select>
               <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">الوسام أو اللقب الخاص:</label>
-              <input type="text" id="cc-dma-title" class="cc-acp-input" value="${memberTitle}" placeholder="مثال: سفير النخبة 🎖️" style="width:100%;margin-bottom:8px;">
+              <input type="text" id="cc-dma-title" class="cc-acp-input" value="${ccEscapeHtml(memberTitle)}" placeholder="مثال: سفير النخبة 🎖️" style="width:100%;margin-bottom:8px;">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
                 <div>
                   <label style="display:block;font-size:10px;font-weight:700;margin-bottom:3px;">تعديل الذهب (+/-):</label>
@@ -650,11 +660,11 @@
           listEl.innerHTML = filtered.map(u => `
             <div class="cc-acp-row">
               <div>
-                <div style="font-weight:800;font-size:13px;">${u.name || "عضو"} <span style="font-size:11px;color:#2563eb;">[${u.rank || "member"}]</span></div>
-                <div style="font-size:11px;opacity:0.8;">🪙 ${u.coins || 0} ذهب • 💎 ${u.rubies || 0} روبي ${u.specialTitle ? `• 🎖️ ${u.specialTitle}` : ""}</div>
+                <div style="font-weight:800;font-size:13px;">${ccEscapeHtml(u.name || "عضو")} <span style="font-size:11px;color:#2563eb;">[${ccEscapeHtml(u.rank || "member")}]</span></div>
+                <div style="font-size:11px;opacity:0.8;">🪙 ${u.coins || 0} ذهب • 💎 ${u.rubies || 0} روبي ${u.specialTitle ? `• 🎖️ ${ccEscapeHtml(u.specialTitle)}` : ""}</div>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;">
-                <button type="button" class="cc-acp-btn cc-m-act" data-act="manage" data-uid="${u.uid}" data-name="${u.name || "عضو"}" style="background:#2563eb;">⚙️ إدارة كاملة</button>
+                <button type="button" class="cc-acp-btn cc-m-act" data-act="manage" data-uid="${u.uid}" data-name="${ccEscapeHtml(u.name || "عضو")}" style="background:#2563eb;">⚙️ إدارة كاملة</button>
                 <button type="button" class="cc-acp-btn cc-m-act" data-act="mute1h" data-uid="${u.uid}" style="background:#f59e0b;">🔇 كتم 1س</button>
                 <button type="button" class="cc-acp-btn cc-m-act" data-act="kick" data-uid="${u.uid}" style="background:#ea580c;">👢 طرد</button>
                 <button type="button" class="cc-acp-btn cc-m-act" data-act="ban24h" data-uid="${u.uid}" style="background:#dc2626;">⛔ باند 24س</button>
@@ -757,8 +767,8 @@
           ${banned.map(b => `
             <div class="cc-acp-row" style="background:rgba(239,68,68,0.1) !important;border-color:rgba(239,68,68,0.3) !important;">
               <div>
-                <strong style="color:#dc2626;">⛔ باند: ${b.name || b.uid}</strong>
-                <div style="font-size:11px;">السبب: ${b.reason} • المتبقي: <strong>${formatDurationRemaining(b.expiresAt)}</strong> • بواسطة: ${b.byName}</div>
+                <strong style="color:#dc2626;">⛔ باند: ${ccEscapeHtml(b.name || b.uid)}</strong>
+                <div style="font-size:11px;">السبب: ${ccEscapeHtml(b.reason)} • المتبقي: <strong>${formatDurationRemaining(b.expiresAt)}</strong> • بواسطة: ${b.byName}</div>
               </div>
               <button type="button" class="cc-acp-btn cc-unban-btn" data-uid="${b.uid}" style="background:#16a34a;">✅ فك الباند</button>
             </div>
@@ -766,8 +776,8 @@
           ${muted.map(m => `
             <div class="cc-acp-row" style="background:rgba(245,158,11,0.1) !important;border-color:rgba(245,158,11,0.3) !important;">
               <div>
-                <strong style="color:#d97706;">🔇 كتم: ${m.name || m.uid}</strong>
-                <div style="font-size:11px;">السبب: ${m.reason} • المتبقي: <strong>${formatDurationRemaining(m.expiresAt)}</strong> • بواسطة: ${m.byName}</div>
+                <strong style="color:#d97706;">🔇 كتم: ${ccEscapeHtml(m.name || m.uid)}</strong>
+                <div style="font-size:11px;">السبب: ${ccEscapeHtml(m.reason)} • المتبقي: <strong>${formatDurationRemaining(m.expiresAt)}</strong> • بواسطة: ${m.byName}</div>
               </div>
               <button type="button" class="cc-acp-btn cc-unban-btn" data-uid="${m.uid}" style="background:#16a34a;">✅ فك الكتم</button>
             </div>
@@ -800,9 +810,9 @@
         el.innerHTML = entries.map(([id, r]) => `
           <div class="cc-acp-row">
             <div>
-              <div style="font-weight:800;font-size:13px;color:#dc2626;">🚨 بلاغ ضد: ${r.targetName || r.targetUid}</div>
-              <div style="font-size:12px;margin:3px 0;"><strong>السبب:</strong> ${r.reason}</div>
-              <div style="font-size:10px;opacity:0.75;">المبلّغ: ${r.reporterName || "عضو"} • ${r.timestamp ? new Date(r.timestamp).toLocaleString("ar-EG") : ""}</div>
+              <div style="font-weight:800;font-size:13px;color:#dc2626;">🚨 بلاغ ضد: ${ccEscapeHtml(r.targetName || r.targetUid)}</div>
+              <div style="font-size:12px;margin:3px 0;"><strong>السبب:</strong> ${ccEscapeHtml(r.reason)}</div>
+              <div style="font-size:10px;opacity:0.75;">المبلّغ: ${ccEscapeHtml(r.reporterName || "عضو")} • ${r.timestamp ? new Date(r.timestamp).toLocaleString("ar-EG") : ""}</div>
             </div>
             <div style="display:flex;gap:5px;">
               <button type="button" class="cc-acp-btn cc-rep-act" data-act="manage" data-uid="${r.targetUid}" data-name="${r.targetName || "عضو"}" style="background:#2563eb;">⚙️ معاقبة العضو</button>
@@ -952,8 +962,8 @@
         if (!el) return;
         el.innerHTML = logs.length ? logs.map(l => `
           <div class="cc-acp-row" style="display:block !important;">
-            <strong style="font-size:12px;">${l.action}</strong>
-            <div style="font-size:10px;opacity:0.75;margin-top:2px;">بواسطة: ${l.by || "الإدارة"} • ${l.timestamp ? new Date(l.timestamp).toLocaleString("ar-EG") : ""}</div>
+            <strong style="font-size:12px;">${ccEscapeHtml(l.action)}</strong>
+            <div style="font-size:10px;opacity:0.75;margin-top:2px;">بواسطة: ${ccEscapeHtml(l.by || "الإدارة")} • ${l.timestamp ? new Date(l.timestamp).toLocaleString("ar-EG") : ""}</div>
           </div>
         `).join("") : `<div style="opacity:0.7;text-align:center;padding:16px;">لا توجد سجلات مسجلة بعد.</div>`;
       });
