@@ -397,6 +397,60 @@ input#chat-msg-input {
   color: #64748b !important;
   opacity: 1 !important;
 }
+
+/* Stabilize & modernize #center-chat > form and #chat-msg-input */
+#center-chat > form {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-top: 1px solid var(--mpc-border, rgba(15, 23, 42, 0.1)) !important;
+  color: var(--mpc-text, #0f172a) !important;
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+}
+
+#center-chat > form button,
+#center-chat > form label {
+  background-color: var(--mpc-surface-2, #f1f5f9) !important;
+  border: 1px solid var(--mpc-border, rgba(15, 23, 42, 0.1)) !important;
+  border-radius: 12px !important;
+  animation: none !important;
+  transition: background-color 150ms ease, transform 150ms ease !important;
+}
+
+#center-chat > form button:hover,
+#center-chat > form label:hover {
+  background-color: var(--mpc-accent-soft, rgba(79, 134, 214, 0.14)) !important;
+  transform: translateY(-1px);
+}
+
+#center-chat > form #chat-msg-input,
+input#chat-msg-input {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  border: 1.5px solid rgba(15, 23, 42, 0.16) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  animation: none !important;
+  transition: border-color 150ms ease !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+#center-chat > form #chat-msg-input:focus,
+input#chat-msg-input:focus {
+  border-color: var(--mpc-accent, #4f86d6) !important;
+  outline: none !important;
+}
+
+#center-chat > form #chat-msg-input::placeholder,
+input#chat-msg-input::placeholder {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
 </style>
 </head>
 <body class="h-screen flex flex-col select-none">
