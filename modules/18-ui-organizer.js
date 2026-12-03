@@ -150,11 +150,12 @@ const UIOrganizerModule = {
         if (oldBar) oldBar.remove();
 
         const dropList = document.getElementById("cc-top-rich-dropdown-list");
-        if (!dropList || typeof db === "undefined") return;
+        if (!dropList || (!window.CCDB && typeof db === "undefined")) return;
 
         try {
-            const snap = await db.ref("profiles").limitToFirst(40).once("value");
-            const profiles = snap.val() ? Object.values(snap.val()) : [];
+            const profilesRef = window.CCDB ? window.CCDB.ref("profiles") : db.ref("profiles");
+            const snap = profilesRef ? await profilesRef.limitToFirst(40).once("value") : null;
+            const profiles = (snap && typeof snap.val === "function" && snap.val()) ? Object.values(snap.val()) : [];
             const topUsers = profiles
                 .filter(u => u && u.name)
                 .sort((a, b) => ((b.rubies || 0) * 100 + (b.coins || 0)) - ((a.rubies || 0) * 100 + (a.coins || 0)))
