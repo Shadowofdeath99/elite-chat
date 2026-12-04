@@ -250,12 +250,6 @@ if (typeof window.__ccRef !== "function") {
         }, 50);
       }
     });
-    const roomId = (typeof currentRoom !== "undefined" && currentRoom) || window.currentRoom || window.currentRoomId || "general";
-    if (window.CCDB && typeof window.CCDB.on === "function") {
-      window.CCDB.on(`vip_entrance_${roomId}`, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
-    } else {
-      window.__ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
-    }
   }
 
   function initVipEntranceFx() {
