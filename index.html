@@ -309,7 +309,7 @@
                 <button type="button" id="toggle-rooms-top-btn" onclick="toggleAsidePanel('rooms')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">الغرف</button>
                 <button type="button" id="toggle-users-top-btn" onclick="toggleAsidePanel('users')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">الأعضاء</button>
                 <button type="button" id="cc-top-rich-dropdown-btn" onclick="toggleTopRichDropdown()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-400">الأثرياء</button>
-                <button type="button" id="acp-nav-btn" onclick="document.getElementById('acp-modal')?.classList.remove('hidden')" class="hidden px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-bold text-white">الإدارة</button>
+                <button type="button" id="acp-nav-btn" onclick="if(window.openAcpPanel){window.openAcpPanel('bots');}else{document.getElementById('acp-modal')?.classList.remove('hidden');}" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-bold text-white">الإدارة</button>
             </div>
         </header>
 

@@ -300,3 +300,55 @@ window.closeAdminReport = function(reportId) {
     }
   });
 };
+
+
+window.openAcpPanel = function(tabName = "bots") {
+  const modal = document.getElementById("acp-modal");
+  if (modal) {
+    modal.classList.remove("hidden");
+    modal.style.display = "flex";
+  }
+  if (window.AcpArchiveModule && typeof AcpArchiveModule.switchAcpTab === "function") {
+    AcpArchiveModule.switchAcpTab(tabName);
+  } else if (window.AcpArchiveModule && typeof AcpArchiveModule.loadAcpBotsManager === "function") {
+    AcpArchiveModule.loadAcpBotsManager();
+  }
+};
+
+window.openAcpModal = function(tabName = "bots") {
+  window.openAcpPanel(tabName);
+};
+
+(function ensureAcpNavVisibleOnce() {
+  if (window.__ccAcpNavWired) return;
+  window.__ccAcpNavWired = true;
+  const wire = () => {
+    const btn = document.getElementById("acp-nav-btn");
+    if (btn) {
+      btn.classList.remove("hidden");
+      if (!btn.dataset.acpClickBound) {
+        btn.dataset.acpClickBound = "1";
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          window.openAcpPanel("bots");
+        });
+      }
+    }
+    const closeBtn = document.getElementById("close-acp-modal") || document.querySelector("[data-close-acp]");
+    if (closeBtn && !closeBtn.dataset.acpCloseBound) {
+      closeBtn.dataset.acpCloseBound = "1";
+      closeBtn.addEventListener("click", () => {
+        const m = document.getElementById("acp-modal");
+        if (m) {
+          m.classList.add("hidden");
+          m.style.display = "";
+        }
+      });
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", wire, { once: true });
+  } else {
+    wire();
+  }
+})();
