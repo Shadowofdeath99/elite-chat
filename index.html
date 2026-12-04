@@ -314,6 +314,28 @@
         }
       }
 
+    
+      /* توسيع ارتفاع مستطيل الكتابة نفسه للأسفل لراحة أكبر أثناء الكتابة */
+      #chat-msg-input,
+      input#chat-msg-input,
+      textarea#chat-msg-input {
+        min-height: 54px !important;
+        height: 54px !important;
+        padding-top: 13px !important;
+        padding-bottom: 13px !important;
+        line-height: 1.5 !important;
+      }
+      @media (min-width: 768px) {
+        #chat-msg-input,
+        input#chat-msg-input,
+        textarea#chat-msg-input {
+          min-height: 60px !important;
+          height: 60px !important;
+          padding-top: 15px !important;
+          padding-bottom: 15px !important;
+        }
+      }
+
     </style>
 
 <style id="cc-landing-page-fix">
