@@ -148,8 +148,8 @@ const UIOrganizerModule = {
 
         // ترتيب الأعمدة في الـ DOM: المتصلون على اليمين ثم الشات بعرض كامل على اليسار
         if (grid && usersCol && usersCol !== grid) {
-            grid.prepend(centerChat);
-            grid.prepend(usersCol);
+            // kept natural grid order
+            // kept natural grid order
         }
 
             this.renderTopCirclesBar(centerChat);

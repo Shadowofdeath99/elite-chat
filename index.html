@@ -280,6 +280,32 @@
         color: #0f172a !important;
       }
 </style>
+
+<style id="cc-rooms-layout-fix">
+  #top-header {
+    position: relative !important;
+    z-index: 30 !important;
+  }
+  #rooms-aside {
+    position: relative !important;
+    top: 0 !important;
+    transform: none !important;
+    z-index: 20 !important;
+    max-height: calc(100vh - 60px) !important;
+    overflow-y: auto !important;
+  }
+  #rooms-aside.mpc-aside-collapsed,
+  #rooms-aside.collapsed {
+    display: flex !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+  #cc-bottom-dock {
+    z-index: 40 !important;
+  }
+</style>
+
 </head>
 <body class="bg-white text-slate-900 antialiased">
     <!-- شاشة الدخول (تُخفى تلقائياً بعد المصادقة) -->
@@ -614,5 +640,21 @@
     <script src="modules/26-complete-ui-bridge.js"></script>
     <script src="modules/27-admin-special-upgrades.js"></script>
     <script src="modules/28-ai-blueprint-exporter.js"></script>
+
+<script id="cc-reset-rooms-state">
+  try { localStorage.removeItem("mpc_aside_rooms_collapsed"); } catch (_) {}
+  document.addEventListener("DOMContentLoaded", function () {
+    const rAside = document.getElementById("rooms-aside");
+    if (rAside) {
+      rAside.classList.remove("mpc-aside-collapsed", "collapsed", "hidden");
+      rAside.style.display = "flex";
+      rAside.style.transform = "none";
+      rAside.style.top = "0";
+    }
+    const rBtn = document.getElementById("reopen-rooms-aside-btn");
+    if (rBtn) rBtn.classList.add("hidden");
+  }, { once: true });
+</script>
+
 </body>
 </html>
