@@ -166,22 +166,88 @@ const AcpArchiveModule = {
     },
 
     loadAcpBotsManager() {
+        WelcomeBotsModule.loadAiSettings();
         document.getElementById("acp-bots-enabled").checked = WelcomeBotsModule.enabled;
         document.getElementById("acp-bots-template").value = WelcomeBotsModule.customWelcomeTemplate;
+
+        const botsTab = document.getElementById("acp-tab-bots");
         const grid = document.getElementById("acp-bots-grid");
-        grid.innerHTML = WelcomeBotsModule.bots.map(b => `
-            <div class="p-2 bg-slate-900 border border-slate-800 rounded-xl flex items-center gap-2 text-xs">
-                <img src="${b.avatar}" class="w-7 h-7 rounded-full bg-slate-800">
-                <span class="font-bold text-pink-300 truncate">${b.name}</span>
-            </div>
-        `).join("");
+        if (botsTab && !document.getElementById("acp-bots-ai-box")) {
+            const box = document.createElement("div");
+            box.id = "acp-bots-ai-box";
+            box.className = "p-3 bg-slate-900 border border-slate-800 rounded-xl space-y-2 text-xs";
+            box.innerHTML = `
+                <div class="font-bold text-emerald-400">🤖 ربط الذكاء الاصطناعي ومفاتيح البوتات (بدون برمجة):</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input type="text" id="acp-bots-ai-endpoint" placeholder="رابط API (Endpoint)..." class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+                    <input type="text" id="acp-bots-ai-model" placeholder="اسم الموديل (مثال: gpt-4o-mini)" class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+                    <input type="password" id="acp-bots-ai-global-key" placeholder="مفتاح عام احتياطي (اختياري)" class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+                </div>
+            `;
+            if (grid) botsTab.insertBefore(box, grid);
+        }
+
+        const epEl = document.getElementById("acp-bots-ai-endpoint");
+        const modEl = document.getElementById("acp-bots-ai-model");
+        const gKeyEl = document.getElementById("acp-bots-ai-global-key");
+        if (epEl) epEl.value = WelcomeBotsModule.aiConfig.endpoint || "";
+        if (modEl) modEl.value = WelcomeBotsModule.aiConfig.model || "gpt-4o-mini";
+        if (gKeyEl) gKeyEl.value = WelcomeBotsModule.aiConfig.apiKey || "";
+
+        if (!grid) return;
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2";
+        grid.innerHTML = WelcomeBotsModule.bots.map(b => {
+            const savedKey = WelcomeBotsModule.getKeyForBot(b);
+            return `
+                <div class="p-2 bg-slate-900 border border-slate-800 rounded-xl space-y-1.5 text-xs">
+                    <div class="flex items-center gap-2">
+                        <img src="${b.avatar}" class="w-7 h-7 rounded-full bg-slate-800 shrink-0">
+                        <span class="font-bold text-pink-300 truncate">${b.name}</span>
+                    </div>
+                    <input type="text" id="acp-bot-key-${b.uid}" value="${savedKey.replace(/"/g, "&quot;")}" placeholder="مفتاح API خاص بـ ${b.name}..." class="w-full bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
+                </div>
+            `;
+        }).join("");
     },
 
     async saveBotsConfig() {
         const enabled = document.getElementById("acp-bots-enabled").checked;
         const welcomeTemplate = document.getElementById("acp-bots-template").value.trim();
-        await window.__ccRef("system/bots_config").set({ enabled, welcomeTemplate });
-        alert("تم حفظ إعدادات البوتات الذكية الـ 10 بنجاح!");
+        const aiEndpoint = (document.getElementById("acp-bots-ai-endpoint")?.value || "").trim();
+        const aiModel = (document.getElementById("acp-bots-ai-model")?.value || "gpt-4o-mini").trim();
+        const aiApiKey = (document.getElementById("acp-bots-ai-global-key")?.value || "").trim();
+
+        const botKeys = {};
+        WelcomeBotsModule.bots.forEach((b) => {
+            const inp = document.getElementById(`acp-bot-key-${b.uid}`);
+            const val = inp ? inp.value.trim() : "";
+            botKeys[b.uid] = val;
+            try {
+                if (val) localStorage.setItem(`cc_bot_key_${b.uid}`, val);
+                else localStorage.removeItem(`cc_bot_key_${b.uid}`);
+            } catch (_) {}
+        });
+
+        try {
+            localStorage.setItem("cc_bots_ai_endpoint", aiEndpoint);
+            localStorage.setItem("cc_bots_ai_model", aiModel);
+            localStorage.setItem("cc_bots_ai_key", aiApiKey);
+        } catch (_) {}
+
+        WelcomeBotsModule.enabled = enabled;
+        if (welcomeTemplate) WelcomeBotsModule.customWelcomeTemplate = welcomeTemplate;
+        WelcomeBotsModule.aiConfig = { endpoint: aiEndpoint, model: aiModel, apiKey: aiApiKey };
+        WelcomeBotsModule.botKeys = botKeys;
+
+        await window.__ccRef("system/bots_config").set({
+            enabled,
+            welcomeTemplate,
+            aiEndpoint,
+            aiModel,
+            aiApiKey,
+            botKeys
+        });
+        alert("تم حفظ إعدادات البوتات ومفاتيح كل بوت بنجاح!");
     },
 
     async loadAcpReportsList() {

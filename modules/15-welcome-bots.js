@@ -26,6 +26,7 @@ const WelcomeBotsModule = {
     apiKey: "",
     model: "gpt-4o-mini"
   },
+  botKeys: {},
 
   moderatorBot: {
     uid: "bot_06",
@@ -83,7 +84,27 @@ const WelcomeBotsModule = {
       if (lsEp) this.aiConfig.endpoint = lsEp.trim();
       if (lsKey) this.aiConfig.apiKey = lsKey.trim();
       if (lsModel) this.aiConfig.model = lsModel.trim();
+
+      this.bots.forEach((b) => {
+        const k = localStorage.getItem(`cc_bot_key_${b.uid}`);
+        if (k && k.trim()) {
+          this.botKeys[b.uid] = k.trim();
+        }
+      });
     } catch (_) {}
+  },
+
+  getKeyForBot(botObj) {
+    this.loadAiSettings();
+    const uid = botObj?.uid || "";
+    if (uid && this.botKeys[uid] && String(this.botKeys[uid]).trim()) {
+      return String(this.botKeys[uid]).trim();
+    }
+    try {
+      const lsK = uid ? (localStorage.getItem(`cc_bot_key_${uid}`) || "").trim() : "";
+      if (lsK) return lsK;
+    } catch (_) {}
+    return String(this.aiConfig.apiKey || "").trim();
   },
 
   syncSettingsFromDB() {
@@ -99,6 +120,9 @@ const WelcomeBotsModule = {
         if (cfg.aiEndpoint) this.aiConfig.endpoint = String(cfg.aiEndpoint).trim();
         if (cfg.aiApiKey) this.aiConfig.apiKey = String(cfg.aiApiKey).trim();
         if (cfg.aiModel) this.aiConfig.model = String(cfg.aiModel).trim();
+        if (cfg.botKeys && typeof cfg.botKeys === "object") {
+          this.botKeys = { ...this.botKeys, ...cfg.botKeys };
+        }
       }
     };
     if (window.CCDB && typeof window.CCDB.on === "function") {
@@ -327,14 +351,14 @@ const WelcomeBotsModule = {
   },
 
   async generateSmartReply(text, senderName, botObj, isBotPeer = false) {
-    this.loadAiSettings();
-    if (this.aiConfig.endpoint && this.aiConfig.apiKey) {
+    const activeKey = this.getKeyForBot(botObj);
+    if (this.aiConfig.endpoint && activeKey) {
       try {
         const res = await fetch(this.aiConfig.endpoint, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${this.aiConfig.apiKey}`
+            "Authorization": `Bearer ${activeKey}`
           },
           body: JSON.stringify({
             model: this.aiConfig.model || "gpt-4o-mini",
