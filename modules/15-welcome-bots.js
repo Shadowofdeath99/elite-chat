@@ -223,7 +223,10 @@ if (typeof window.__ccRef !== "function") {
           return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
         }
         const errBody = await res.text().catch(() => "");
-        lastErr = new Error(`Gemini HTTP ${res.status}: ${errBody.slice(0, 140)}`);
+        const hint = (res.status === 401 && target.provider === "gemini_aq")
+          ? " (مفاتيح AQ. مرفوضة من Gemini API كـ API Key مباشر؛ استخدم مفتاح AIza... أو gsk_... أو sk-...)"
+          : "";
+        lastErr = new Error(`Gemini HTTP ${res.status}${hint}: ${errBody.slice(0, 140)}`);
       }
       throw lastErr || new Error("Gemini request failed");
     }

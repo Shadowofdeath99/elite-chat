@@ -220,11 +220,11 @@ if (typeof window.__ccRef !== "function") {
       fxQueue.push(data);
       processQueue();
     };
-    const roomId = (typeof currentRoom !== "undefined" && currentRoom) || window.currentRoom || window.currentRoomId || "general";
+    const entranceRoomId = (typeof currentRoom !== "undefined" && currentRoom) || window.currentRoom || window.currentRoomId || "general";
     if (window.CCDB && typeof window.CCDB.on === "function") {
-      window.CCDB.on(`vip_entrance_${roomId}`, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
+      window.CCDB.on(`vip_entrance_${entranceRoomId}`, `rooms/${entranceRoomId}/vip_entrance`, "value", handleEntrance);
     } else {
-      window.__ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
+      window.__ccRef(`rooms/${entranceRoomId}/vip_entrance`).on("value", handleEntrance);
     }
   }
 
@@ -238,7 +238,7 @@ if (typeof window.__ccRef !== "function") {
   }
 
   function bindTestCommand() {
-    const roomId = (typeof currentRoom !== "undefined" && currentRoom) || window.currentRoom || window.currentRoomId || "general";
+    const entranceRoomId = (typeof currentRoom !== "undefined" && currentRoom) || window.currentRoom || window.currentRoomId || "general";
     const input = document.getElementById("chat-msg-input");
     if (!input || input.dataset.ccEntranceCmdBound) return;
     input.dataset.ccEntranceCmdBound = "1";
