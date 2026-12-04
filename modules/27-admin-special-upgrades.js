@@ -935,10 +935,7 @@ if (typeof window.__ccRef !== "function") {
       `;
       document.getElementById("cc-save-bot-btn")?.addEventListener("click", () => window.AcpArchiveModule?.saveBotsConfig());
       document.getElementById("cc-acp-run-quiz")?.addEventListener("click", () => window.QuizBotModule?.askNow());
-      document.getElementById("cc-acp-run-auction")?.addEventListener("click", () => {
-        document.getElementById("cc-full-acp-overlay")?.remove();
-        window.VipAuctionModule?.openAuctionModal();
-      });
+
     }
 
     // 7. البث والإعلانات العاجلة

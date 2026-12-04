@@ -116,7 +116,7 @@ if (typeof window.__ccRef !== "function") {
     btn.className = dock.querySelector("button")?.className || "";
     btn.style.cssText = "display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:transparent;border:none;color:inherit;font-size:11px;font-weight:700;padding:4px 8px;";
     btn.innerHTML = `<i class="fas fa-gavel" style="font-size:14px;color:#fbbf24;"></i><span>المزاد</span>`;
-    btn.addEventListener("click", openAuctionModal);
+    btn.addEventListener("click", () => { _userExplicitAuctionOpen = true; openAuctionModal(true); });
 
     const storeBtn = Array.from(dock.querySelectorAll("button")).find((b) => b.textContent.includes("المتجر") || b.textContent.includes("الألعاب"));
     if (storeBtn && storeBtn.parentNode === dock) {
@@ -279,7 +279,14 @@ if (typeof window.__ccRef !== "function") {
     }
   }
 
-  function openAuctionModal() {
+  let _userExplicitAuctionOpen = false;
+  function openAuctionModal(forceFromDock) {
+    if (!forceFromDock && !_userExplicitAuctionOpen) {
+      if (document.getElementById("cc-full-acp-overlay") || !document.getElementById("acp-modal")?.classList.contains("hidden")) {
+        return;
+      }
+    }
+    _userExplicitAuctionOpen = false;
     const existing = document.getElementById("cc-auction-overlay");
     if (existing) existing.remove();
 
