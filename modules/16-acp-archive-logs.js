@@ -165,6 +165,28 @@ const AcpArchiveModule = {
         alert("تم إنشاء الغرفة الجديدة بنجاح!");
     },
 
+
+    saveSingleBotApi(botUid) {
+        if (!botUid) return;
+        const apiKey = (document.getElementById(`acp-bot-apikey-${botUid}`)?.value || "").trim();
+        const model = (document.getElementById(`acp-bot-model-${botUid}`)?.value || (WelcomeBotsModule.aiConfig && WelcomeBotsModule.aiConfig.model) || "gpt-4o-mini").trim();
+        const endpoint = (document.getElementById("acp-bots-ai-endpoint")?.value || (WelcomeBotsModule.aiConfig && WelcomeBotsModule.aiConfig.endpoint) || "https://api.openai.com/v1/chat/completions").trim();
+        const cfg = { apiKey, model, endpoint };
+        WelcomeBotsModule.botConfigs = WelcomeBotsModule.botConfigs || {};
+        WelcomeBotsModule.botConfigs[botUid] = cfg;
+        try {
+            localStorage.setItem(`cc_bot_cfg_${botUid}`, JSON.stringify(cfg));
+        } catch (_) {}
+        if (typeof WelcomeBotsModule.setBotFreeApiKey === "function") {
+            WelcomeBotsModule.setBotFreeApiKey(botUid, cfg);
+        }
+        if (typeof window.showToast === "function") {
+            window.showToast("تم حفظ مفتاح API الخاص بالبوت وتفعيله للردود بالذكاء الاصطناعي ✅");
+        } else {
+            alert("تم حفظ مفتاح API الخاص بالبوت وتفعيله للردود بالذكاء الاصطناعي ✅");
+        }
+    },
+
     loadAcpBotsManager() {
         WelcomeBotsModule.loadAiSettings();
         document.getElementById("acp-bots-enabled").checked = WelcomeBotsModule.enabled;

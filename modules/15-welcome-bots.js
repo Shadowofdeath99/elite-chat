@@ -766,7 +766,12 @@ if (document.readyState === "loading") {
   WelcomeBotsModule.generateHumanEgyptianReply = async function(bot, promptText, contextHint = "") {
     if (!bot || this.isRudeText(promptText)) return null;
 
-    const cfg = this.botKeys[bot.uid] || this.aiConfig || {};
+    const specificCfg = (this.botKeys && this.botKeys[bot.uid]) || (this.botConfigs && this.botConfigs[bot.uid]) || {};
+    const globalCfg = this.aiConfig || {};
+    const effectiveApiKey = (specificCfg.apiKey || "").trim() || (globalCfg.apiKey || "").trim();
+    const effectiveEndpoint = (specificCfg.endpoint || "").trim() || (globalCfg.endpoint || "").trim() || "https://api.openai.com/v1/chat/completions";
+    const effectiveModel = (specificCfg.model || "").trim() || (globalCfg.model || "").trim() || "gpt-4o-mini";
+    const cfg = { endpoint: effectiveEndpoint, apiKey: effectiveApiKey, model: effectiveModel };
     const fallbackPool = [
       "أمّال أنا هنا بعمل إيه يا عسل؟ 😄",
       "ما كلنا موجودين أهو، نظرك ضعف ولا إيه يا عم؟ 😂",
@@ -805,6 +810,7 @@ if (document.readyState === "loading") {
       } catch (_) {}
     }
 
+    if (!cfg.apiKey) return null;
     return this.sanitizeEgyptianHumanReply(fallback, fallback);
   };
 
@@ -893,12 +899,12 @@ if (document.readyState === "loading") {
     const pair = this.pickActiveMemberBots(2);
     if (pair.length < 2) return;
 
-    const starters = [
-      "عاملين إيه النهاردة؟ الجو محتاج كوباية قهوة رايقة ☕",
-      "مين سمع أغنية حلوة النهاردة تظبط المود؟ 🎵",
-      "الروقان واصل لأعلى حاجة هنا ولا إيه؟ 😄"
-    ];
-    const line1 = starters[Math.floor(Math.random() * starters.length)];
+    const line1 = await this.generateHumanEgyptianReply(
+      pair[0],
+      "افتح كلام طبيعي قصير في الغرفة باللهجة المصرية مع زميلك.",
+      "بداية دردشة ودية وقصيرة جداً بين عضوين في الروم."
+    );
+    if (!line1) return;
     await this.postBotMessageToRoom(roomId, pair[0], line1);
 
     setTimeout(async () => {
