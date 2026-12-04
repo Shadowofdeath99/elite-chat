@@ -177,11 +177,11 @@ const AcpArchiveModule = {
             box.id = "acp-bots-ai-box";
             box.className = "p-3 bg-slate-900 border border-slate-800 rounded-xl space-y-2 text-xs";
             box.innerHTML = `
-                <div class="font-bold text-emerald-400">إعدادات الذكاء الاصطناعي والمفاتيح:</div>
+                <div class="font-bold text-emerald-400">🤖 ربط الذكاء الاصطناعي ومفاتيح البوتات (بدون برمجة):</div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input type="text" id="acp-bots-ai-endpoint" placeholder="رابط API..." class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+                    <input type="text" id="acp-bots-ai-endpoint" placeholder="رابط API (Endpoint)..." class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
                     <input type="text" id="acp-bots-ai-model" placeholder="اسم الموديل (مثال: gpt-4o-mini)" class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
-                    <input type="password" id="acp-bots-ai-global-key" placeholder="مفتاح عام احتياطي" class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+                    <input type="password" id="acp-bots-ai-global-key" placeholder="مفتاح عام احتياطي (اختياري)" class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
                 </div>
             `;
             if (grid) botsTab.insertBefore(box, grid);
@@ -195,24 +195,16 @@ const AcpArchiveModule = {
         if (gKeyEl) gKeyEl.value = WelcomeBotsModule.aiConfig.apiKey || "";
 
         if (!grid) return;
-        grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2";
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2";
         grid.innerHTML = WelcomeBotsModule.bots.map(b => {
             const savedKey = WelcomeBotsModule.getKeyForBot(b);
             return `
-                <div class="p-2.5 bg-slate-900 border border-slate-800 rounded-xl space-y-1.5 text-xs">
+                <div class="p-2 bg-slate-900 border border-slate-800 rounded-xl space-y-1.5 text-xs">
                     <div class="flex items-center gap-2">
-                        <img src="${b.avatar}" class="w-8 h-8 rounded-full object-cover bg-slate-800 shrink-0">
-                        <input type="text" id="acp-bot-name-${b.uid}" value="${String(b.name || "").replace(/"/g, "&quot;")}" placeholder="الاسم..." class="flex-1 bg-slate-800 rounded-lg px-2 py-1 text-white font-bold">
+                        <img src="${b.avatar}" class="w-7 h-7 rounded-full bg-slate-800 shrink-0">
+                        <span class="font-bold text-pink-300 truncate">${b.name}</span>
                     </div>
-                    <input type="text" id="acp-bot-bio-${b.uid}" value="${String(b.bio || "").replace(/"/g, "&quot;")}" placeholder="النبذة..." class="w-full bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <input type="text" id="acp-bot-avatar-${b.uid}" value="${String(b.avatar || "").replace(/"/g, "&quot;")}" placeholder="رابط صورة البروفايل..." class="bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
-                        <input type="text" id="acp-bot-cover-${b.uid}" value="${String(b.cover || "").replace(/"/g, "&quot;")}" placeholder="رابط الغلاف..." class="bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <input type="text" id="acp-bot-music-${b.uid}" value="${String(b.musicUrl || "").replace(/"/g, "&quot;")}" placeholder="رابط موسيقا البروفايل..." class="bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
-                        <input type="text" id="acp-bot-key-${b.uid}" value="${savedKey.replace(/"/g, "&quot;")}" placeholder="مفتاح API خاص..." class="bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
-                    </div>
+                    <input type="text" id="acp-bot-key-${b.uid}" value="${savedKey.replace(/"/g, "&quot;")}" placeholder="مفتاح API خاص بـ ${b.name}..." class="w-full bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
                 </div>
             `;
         }).join("");
@@ -226,27 +218,14 @@ const AcpArchiveModule = {
         const aiApiKey = (document.getElementById("acp-bots-ai-global-key")?.value || "").trim();
 
         const botKeys = {};
-        const botProfiles = {};
         WelcomeBotsModule.bots.forEach((b) => {
-            const keyVal = (document.getElementById(`acp-bot-key-${b.uid}`)?.value || "").trim();
-            botKeys[b.uid] = keyVal;
+            const inp = document.getElementById(`acp-bot-key-${b.uid}`);
+            const val = inp ? inp.value.trim() : "";
+            botKeys[b.uid] = val;
             try {
-                if (keyVal) localStorage.setItem(`cc_bot_key_${b.uid}`, keyVal);
+                if (val) localStorage.setItem(`cc_bot_key_${b.uid}`, val);
                 else localStorage.removeItem(`cc_bot_key_${b.uid}`);
             } catch (_) {}
-
-            const nameVal = (document.getElementById(`acp-bot-name-${b.uid}`)?.value || b.name).trim();
-            const bioVal = (document.getElementById(`acp-bot-bio-${b.uid}`)?.value || b.bio || "").trim();
-            const avatarVal = (document.getElementById(`acp-bot-avatar-${b.uid}`)?.value || b.avatar || "").trim();
-            const coverVal = (document.getElementById(`acp-bot-cover-${b.uid}`)?.value || b.cover || "").trim();
-            const musicVal = (document.getElementById(`acp-bot-music-${b.uid}`)?.value || b.musicUrl || "").trim();
-
-            b.name = nameVal;
-            b.bio = bioVal;
-            b.avatar = avatarVal;
-            b.cover = coverVal;
-            b.musicUrl = musicVal;
-            botProfiles[b.uid] = { name: nameVal, bio: bioVal, avatar: avatarVal, cover: coverVal, musicUrl: musicVal };
         });
 
         try {
@@ -254,7 +233,6 @@ const AcpArchiveModule = {
             localStorage.setItem("cc_bots_ai_model", aiModel);
             localStorage.setItem("cc_bots_ai_key", aiApiKey);
         } catch (_) {}
-        WelcomeBotsModule.saveProfilesToStorage();
 
         WelcomeBotsModule.enabled = enabled;
         if (welcomeTemplate) WelcomeBotsModule.customWelcomeTemplate = welcomeTemplate;
@@ -267,10 +245,9 @@ const AcpArchiveModule = {
             aiEndpoint,
             aiModel,
             aiApiKey,
-            botKeys,
-            botProfiles
+            botKeys
         });
-        alert("تم حفظ البروفيلات والمفاتيح والإعدادات بنجاح!");
+        alert("تم حفظ إعدادات البوتات ومفاتيح كل بوت بنجاح!");
     },
 
     async loadAcpReportsList() {
@@ -300,119 +277,3 @@ window.closeAdminReport = function(reportId) {
     }
   });
 };
-
-
-window.openAcpPanel = function(tabName = "bots") {
-  const modal = document.getElementById("acp-modal");
-  if (modal) {
-    modal.classList.remove("hidden");
-    modal.style.display = "flex";
-  }
-  if (window.AcpArchiveModule && typeof AcpArchiveModule.switchAcpTab === "function") {
-    AcpArchiveModule.switchAcpTab(tabName);
-  } else if (window.AcpArchiveModule && typeof AcpArchiveModule.loadAcpBotsManager === "function") {
-    AcpArchiveModule.loadAcpBotsManager();
-  }
-};
-
-window.openAcpModal = function(tabName = "bots") {
-  window.openAcpPanel(tabName);
-};
-
-(function ensureAcpNavVisibleOnce() {
-  if (window.__ccAcpNavWired) return;
-  window.__ccAcpNavWired = true;
-  const wire = () => {
-    const btn = document.getElementById("acp-nav-btn");
-    if (btn) {
-      btn.classList.remove("hidden");
-      if (!btn.dataset.acpClickBound) {
-        btn.dataset.acpClickBound = "1";
-        btn.addEventListener("click", (e) => {
-          e.preventDefault();
-          window.openAcpPanel("bots");
-        });
-      }
-    }
-    const closeBtn = document.getElementById("close-acp-modal") || document.querySelector("[data-close-acp]");
-    if (closeBtn && !closeBtn.dataset.acpCloseBound) {
-      closeBtn.dataset.acpCloseBound = "1";
-      closeBtn.addEventListener("click", () => {
-        const m = document.getElementById("acp-modal");
-        if (m) {
-          m.classList.add("hidden");
-          m.style.display = "";
-        }
-      });
-    }
-  };
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", wire, { once: true });
-  } else {
-    wire();
-  }
-})();
-
-
-window.launchFullAcp = function(tabName = "bots") {
-  if (typeof window.openFullAdminControlPanel === "function") {
-    try { window.openFullAdminControlPanel(); } catch (_) {}
-  }
-  const modal = document.getElementById("acp-modal");
-  if (modal) {
-    modal.classList.remove("hidden");
-    modal.style.display = "flex";
-  }
-  if (window.AcpArchiveModule) {
-    if (typeof AcpArchiveModule.switchAcpTab === "function") {
-      try { AcpArchiveModule.switchAcpTab(tabName); } catch (_) {}
-    } else if (typeof AcpArchiveModule.loadAcpBotsManager === "function") {
-      try { AcpArchiveModule.loadAcpBotsManager(); } catch (_) {}
-    }
-  }
-};
-
-window.openAcpPanel = function(tabName = "bots") {
-  window.launchFullAcp(tabName);
-};
-
-window.openAcpModal = function(tabName = "bots") {
-  window.launchFullAcp(tabName);
-};
-
-(function bindMasterAcpButtonOnce() {
-  if (window.__ccMasterAcpBound) return;
-  window.__ccMasterAcpBound = true;
-  document.addEventListener("click", function(e) {
-    const btn = e.target && e.target.closest ? e.target.closest("#acp-nav-btn, [data-acp-trigger]") : null;
-    if (!btn) return;
-    e.preventDefault();
-    window.launchFullAcp("bots");
-  });
-})();
-
-
-window.launchFullAcp = function(tabName = "bots") {
-  if (typeof window.openFullAdminControlPanel === "function") {
-    try { window.openFullAdminControlPanel(); } catch (err) { console.error(err); }
-  }
-  const proOverlay = document.getElementById("cc-full-acp-overlay");
-  if (proOverlay) {
-    proOverlay.style.display = "flex";
-    proOverlay.classList.remove("hidden");
-  }
-  const modal = document.getElementById("acp-modal");
-  if (modal) {
-    modal.classList.remove("hidden");
-    modal.style.display = "flex";
-  }
-  if (window.AcpArchiveModule) {
-    if (typeof AcpArchiveModule.switchAcpTab === "function") {
-      try { AcpArchiveModule.switchAcpTab(tabName); } catch (_) {}
-    } else if (typeof AcpArchiveModule.loadAcpBotsManager === "function") {
-      try { AcpArchiveModule.loadAcpBotsManager(); } catch (_) {}
-    }
-  }
-};
-window.openAcpPanel = window.launchFullAcp;
-window.openAcpModal = window.launchFullAcp;

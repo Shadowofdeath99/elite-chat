@@ -1,5 +1,3 @@
-if (!window["__ccGuard_modules_26_complete_ui_bridge_js"]) {
-window["__ccGuard_modules_26_complete_ui_bridge_js"] = true;
 if (typeof window.__ccRef !== "function") {
   window.__ccRef = (path) => {
     if (window.CCDB && typeof window.CCDB.ref === "function") {
@@ -219,8 +217,6 @@ if (typeof window.__ccRef !== "function") {
       drawer.style.cssText = "position:fixed;bottom:108px;right:285px;background:var(--cc-panel-bg,#fff);border:1px solid #93c5fd;border-radius:14px;padding:10px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;z-index:10060;box-shadow:0 12px 28px rgba(0,0,0,0.18);";
       drawer.innerHTML = emojis.map(em => `<button type="button" style="font-size:20px;background:none;border:none;cursor:pointer;padding:4px;border-radius:8px;">${em}</button>`).join("");
 
-      if (drawer.dataset.ccEmojiDrawerBound) return;
-      drawer.dataset.ccEmojiDrawerBound = "1";
       drawer.querySelectorAll("button").forEach(btn => {
         btn.addEventListener("click", () => {
           input.value += btn.textContent;
@@ -441,5 +437,3 @@ if (typeof window.__ccRef !== "function") {
     }
   });
 })();
-
-}

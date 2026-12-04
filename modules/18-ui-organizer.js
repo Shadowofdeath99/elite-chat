@@ -1,5 +1,3 @@
-if (!window["__ccGuard_modules_18_ui_organizer_js"]) {
-window["__ccGuard_modules_18_ui_organizer_js"] = true;
 if (typeof window.__ccRef !== "function") {
   window.__ccRef = (path) => {
     if (window.CCDB && typeof window.CCDB.ref === "function") {
@@ -103,14 +101,11 @@ const UIOrganizerModule = {
     },
 
     fixChatColumnsRTL() {
-        let readyTicks = 0;
         const checkReady = setInterval(() => {
-            readyTicks += 1;
-            if (readyTicks > 20) { clearInterval(checkReady); readyTicks = 999; return; }
             const centerChat = document.getElementById("center-chat");
             const usersList = document.getElementById("online-users-list");
             if (!centerChat || !usersList) return;
-            clearInterval(checkReady); readyTicks = 999;
+            clearInterval(checkReady);
 
             // 1. إخفاء الحائط والمتجر افتراضياً حتى لا يزاحما الشات
             const wall = document.getElementById("center-wall");
@@ -148,8 +143,8 @@ const UIOrganizerModule = {
 
         // ترتيب الأعمدة في الـ DOM: المتصلون على اليمين ثم الشات بعرض كامل على اليسار
         if (grid && usersCol && usersCol !== grid) {
-            // kept natural grid order
-            // kept natural grid order
+            grid.prepend(centerChat);
+            grid.prepend(usersCol);
         }
 
             this.renderTopCirclesBar(centerChat);
@@ -306,8 +301,6 @@ setTimeout(() => {
 // === إصلاح جذري لشريط الإدخال: اللون اللبني/الأبيض + إزالة الفراغ + مسح النص بعد الإرسال ===
 (function () {
   function fixChatInputBarAndClear() {
-    if (document.body.dataset.ccUiOrganizerApplied) return;
-    document.body.dataset.ccUiOrganizerApplied = "1";
     const input = document.getElementById("chat-msg-input") || document.querySelector("input[placeholder*='رسالتك'], textarea[placeholder*='رسالتك']");
     if (!input) return;
 
@@ -727,5 +720,3 @@ setTimeout(() => {
   [400, 1100, 2200, 3600].forEach((ms) => setTimeout(refreshUsersCol, ms));
 })();
 
-
-}
