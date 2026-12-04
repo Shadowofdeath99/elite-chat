@@ -2,6 +2,8 @@
  * الوحدة 11: لوحة ألوان الروبي وتخصيص الخط والخلفية في الدردشة
  */
 (function () {
+  const DEFAULT_TEXT_COLOR = "#0f172a";
+  if (!localStorage.getItem("cc_chat_text_color")) { localStorage.setItem("cc_chat_text_color", DEFAULT_TEXT_COLOR); }
   const RUBY_COLORS = [
     "#0f172a", "#1d4ed8", "#0369a1", "#047857", "#b45309",
     "#be123c", "#7e22ce", "#c026d3", "#dc2626", "#ea580c"
@@ -11,7 +13,7 @@
     const input = document.getElementById("chat-msg-input");
     if (!input) return;
 
-    const savedColor = localStorage.getItem("cc_chat_text_color");
+    const savedColor = localStorage.getItem("cc_chat_text_color") || DEFAULT_TEXT_COLOR;
     const savedFont = localStorage.getItem("cc_chat_font_family");
     const savedBg = localStorage.getItem("cc_chat_msg_bg");
 

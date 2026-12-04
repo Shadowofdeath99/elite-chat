@@ -270,6 +270,15 @@
       #cc-main-grid {
         height: calc(100vh - 88px) !important;
       }
+
+      /* خط المستخدم الافتراضي أسود واضح في الوضع العادي */
+      body:not(.dark-theme) #chat-msg-input,
+      body:not(.dark-theme) input#chat-msg-input,
+      body:not(.dark-theme) #messages-container,
+      body:not(.dark-theme) #messages-container .chat-msg-text,
+      body:not(.dark-theme) #messages-container [data-msg-text] {
+        color: #0f172a !important;
+      }
 </style>
 </head>
 <body class="bg-white text-slate-900 antialiased">
