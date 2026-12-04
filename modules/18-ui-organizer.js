@@ -103,11 +103,14 @@ const UIOrganizerModule = {
     },
 
     fixChatColumnsRTL() {
+        let readyTicks = 0;
         const checkReady = setInterval(() => {
+            readyTicks += 1;
+            if (readyTicks > 20) { clearInterval(checkReady); readyTicks = 999; return; }
             const centerChat = document.getElementById("center-chat");
             const usersList = document.getElementById("online-users-list");
             if (!centerChat || !usersList) return;
-            clearInterval(checkReady);
+            clearInterval(checkReady); readyTicks = 999;
 
             // 1. إخفاء الحائط والمتجر افتراضياً حتى لا يزاحما الشات
             const wall = document.getElementById("center-wall");
@@ -303,6 +306,8 @@ setTimeout(() => {
 // === إصلاح جذري لشريط الإدخال: اللون اللبني/الأبيض + إزالة الفراغ + مسح النص بعد الإرسال ===
 (function () {
   function fixChatInputBarAndClear() {
+    if (document.body.dataset.ccUiOrganizerApplied) return;
+    document.body.dataset.ccUiOrganizerApplied = "1";
     const input = document.getElementById("chat-msg-input") || document.querySelector("input[placeholder*='رسالتك'], textarea[placeholder*='رسالتك']");
     if (!input) return;
 
