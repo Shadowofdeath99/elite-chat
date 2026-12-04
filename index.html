@@ -300,6 +300,20 @@
         line-height: 1.55 !important;
       }
 
+    
+      /* توسيع المساحة أسفل مستطيل الكتابة لراحة أكبر عند الاستخدام */
+      #chat-form,
+      #center-chat > form {
+        min-height: 62px !important;
+        padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px)) 14px !important;
+      }
+      @media (min-width: 768px) {
+        #chat-form,
+        #center-chat > form {
+          padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px)) 18px !important;
+        }
+      }
+
     </style>
 
 <style id="cc-landing-page-fix">
