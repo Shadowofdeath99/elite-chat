@@ -315,24 +315,32 @@
       }
 
     
-      /* توسيع ارتفاع مستطيل الكتابة نفسه للأسفل لراحة أكبر أثناء الكتابة */
+      /* توسيع واضح لارتفاع مستطيل الكتابة للأسفل في كل الأحوال */
       #chat-msg-input,
       input#chat-msg-input,
       textarea#chat-msg-input {
-        min-height: 54px !important;
-        height: 54px !important;
-        padding-top: 13px !important;
-        padding-bottom: 13px !important;
-        line-height: 1.5 !important;
+        min-height: 72px !important;
+        height: 72px !important;
+        padding-top: 18px !important;
+        padding-bottom: 18px !important;
+        line-height: 1.55 !important;
+      }
+      #chat-form,
+      #center-chat > form {
+        min-height: 86px !important;
       }
       @media (min-width: 768px) {
         #chat-msg-input,
         input#chat-msg-input,
         textarea#chat-msg-input {
-          min-height: 60px !important;
-          height: 60px !important;
-          padding-top: 15px !important;
-          padding-bottom: 15px !important;
+          min-height: 78px !important;
+          height: 78px !important;
+          padding-top: 20px !important;
+          padding-bottom: 20px !important;
+        }
+        #chat-form,
+        #center-chat > form {
+          min-height: 94px !important;
         }
       }
 

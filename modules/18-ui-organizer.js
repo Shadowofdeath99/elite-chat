@@ -762,8 +762,9 @@ setTimeout(() => {
       input.style.setProperty("flex", "1 1 auto", "important");
       input.style.setProperty("height", "46px", "important");
       input.style.setProperty("font-size", "15px", "important");
-      input.style.setProperty("padding", "14px 16px", "important");
-      input.style.setProperty("min-height", "54px", "important");
+      input.style.setProperty("padding", "18px 16px", "important");
+      input.style.setProperty("min-height", "72px", "important");
+      input.style.setProperty("height", "72px", "important");
       input.style.setProperty("border-radius", "14px", "important");
       input.style.setProperty("background", "#ffffff", "important");
       input.style.setProperty("color", "#0f172a", "important");
