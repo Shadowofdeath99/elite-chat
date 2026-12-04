@@ -238,6 +238,7 @@ if (typeof window.__ccRef !== "function") {
   }
 
   function bindTestCommand() {
+    const roomId = (typeof currentRoom !== "undefined" && currentRoom) || window.currentRoom || window.currentRoomId || "general";
     const input = document.getElementById("chat-msg-input");
     if (!input || input.dataset.ccEntranceCmdBound) return;
     input.dataset.ccEntranceCmdBound = "1";
