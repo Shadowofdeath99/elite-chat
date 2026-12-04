@@ -81,6 +81,16 @@
       }
 
       #rooms-aside.mpc-aside-collapsed,
+      #rooms-aside.collapsed {
+        display: flex !important;
+        flex: 0 0 245px !important;
+        width: 245px !important;
+        min-width: 245px !important;
+        max-width: 245px !important;
+        height: 100% !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
       #users-aside.mpc-aside-collapsed,
       #cc-right-users-col.mpc-aside-collapsed,
       #cc-right-users-col.collapsed {
@@ -92,6 +102,11 @@
         padding: 0 !important;
         margin: 0 !important;
         border: 0 !important;
+      }
+      #rooms-list-container {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
       }
 
       #center-chat {
