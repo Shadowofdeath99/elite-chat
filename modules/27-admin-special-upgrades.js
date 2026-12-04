@@ -918,49 +918,70 @@ if (typeof window.__ccRef !== "function") {
       });
     }
 
-    // 6. تبويب البوتات (مستقل عن المسابقات والمزاد)
+    // 6. تبويب البوتات (10 بنات مصريات 18-35 سنة + 15 مفتاح API مع 5 احتياطية بقفل منع تعارض)
     else if (tabName === "bots") {
       const botsList = (window.WelcomeBotsModule && Array.isArray(window.WelcomeBotsModule.bots))
-        ? window.WelcomeBotsModule.bots
+        ? window.WelcomeBotsModule.bots.slice(0, 10)
         : [];
-      const botConfigs = (window.WelcomeBotsModule && window.WelcomeBotsModule.botConfigs) || {};
+      const mgr = window.BotApiKeyManager;
+      if (mgr && typeof mgr.loadFromStorage === "function") mgr.loadFromStorage();
+      const pool = (mgr && Array.isArray(mgr.keysPool)) ? mgr.keysPool : [];
       const aiCfg = (window.WelcomeBotsModule && window.WelcomeBotsModule.aiConfig) || {};
 
-      const cardsHtml = botsList.length
-        ? botsList.map((b) => {
-            const cfg = botConfigs[b.uid] || {};
-            const keyVal = (cfg.apiKey || "").replace(/"/g, "&quot;");
-            const modelVal = (cfg.model || "").replace(/"/g, "&quot;");
-            const epVal = (cfg.endpoint || "").replace(/"/g, "&quot;");
-            return `
-              <div class="cc-acp-card" style="margin-bottom:10px;border-color:rgba(56,189,248,0.28) !important;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <img src="${ccEscapeHtml(b.avatar || "")}" style="width:34px;height:34px;border-radius:999px;object-fit:cover;background:#0f172a;">
-                    <div>
-                      <div style="font-weight:800;">${ccEscapeHtml(b.name || b.uid)}</div>
-                      <div style="font-size:11px;opacity:0.75;">${ccEscapeHtml(b.vibe || b.uid || "بوت محادثة")}</div>
-                    </div>
-                  </div>
-                  <button type="button" class="cc-acp-btn cc-save-bot-one" data-bot-uid="${ccEscapeHtml(b.uid)}" style="background:#0284c7;padding:6px 12px !important;">💾 حفظ مفتاح البوت</button>
+      const cardsHtml = botsList.map((b, idx) => {
+        const slotNum = idx + 1;
+        const slotCfg = pool[idx] || { id: `key_${String(slotNum).padStart(2, "0")}`, apiKey: "", model: "", endpoint: "", lockedBy: null };
+        const lockStatus = slotCfg.lockedBy && slotCfg.lockedBy !== b.uid
+          ? `<span style="color:#f59e0b;font-size:11px;">🔒 محجوز بواسطة: ${ccEscapeHtml(slotCfg.lockedBy)}</span>`
+          : `<span style="color:#10b981;font-size:11px;">🟢 مفتاح أساسي #${slotNum} (${ccEscapeHtml(slotCfg.id)})</span>`;
+
+        return `
+          <div class="cc-acp-card" style="margin-bottom:10px;border-color:rgba(56,189,248,0.28) !important;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <img src="${ccEscapeHtml(b.avatar || "")}" style="width:34px;height:34px;border-radius:999px;object-fit:cover;background:#0f172a;">
+                <div>
+                  <div style="font-weight:800;">${ccEscapeHtml(b.name)} — <span style="color:#38bdf8;">${b.age || ""} سنة</span> • <span style="color:#fbbf24;">${ccEscapeHtml(b.governorate || "مصر")}</span></div>
+                  <div style="font-size:11px;opacity:0.8;">${lockStatus}</div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
-                  <input type="password" class="cc-acp-input cc-bot-key-inp" data-bot-uid="${ccEscapeHtml(b.uid)}" value="${keyVal}" placeholder="API Key خاص بالبوت...">
-                  <input type="text" class="cc-acp-input cc-bot-mod-inp" data-bot-uid="${ccEscapeHtml(b.uid)}" value="${modelVal}" placeholder="Model (اختياري)...">
-                  <input type="text" class="cc-acp-input cc-bot-ep-inp" data-bot-uid="${ccEscapeHtml(b.uid)}" value="${epVal}" placeholder="Endpoint (اختياري)...">
-                </div>
-              </div>`;
-          }).join("")
-        : `<div class="cc-acp-card">⚠️ لم يتم العثور على قائمة البوتات في WelcomeBotsModule حالياً.</div>`;
+              </div>
+              <button type="button" class="cc-acp-btn cc-save-bot-slot" data-slot="${slotNum}" data-uid="${ccEscapeHtml(b.uid)}" style="background:#0284c7;padding:6px 12px !important;">💾 حفظ مفتاح #${slotNum}</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+              <input type="password" class="cc-acp-input cc-slot-key" data-slot="${slotNum}" value="${String(slotCfg.apiKey || "").replace(/"/g, "&quot;")}" placeholder="API Key أساسي #${slotNum}...">
+              <input type="text" class="cc-acp-input cc-slot-mod" data-slot="${slotNum}" value="${String(slotCfg.model || "").replace(/"/g, "&quot;")}" placeholder="Model (اختياري)...">
+              <input type="text" class="cc-acp-input cc-slot-ep" data-slot="${slotNum}" value="${String(slotCfg.endpoint || "").replace(/"/g, "&quot;")}" placeholder="Endpoint (اختياري)...">
+            </div>
+          </div>`;
+      }).join("");
+
+      const reserveHtml = [11, 12, 13, 14, 15].map((rSlot) => {
+        const rCfg = pool[rSlot - 1] || { id: `key_${rSlot}`, apiKey: "", model: "", endpoint: "", lockedBy: null };
+        const holderText = rCfg.lockedBy
+          ? `<span style="color:#f59e0b;font-weight:700;">🔒 مستعار حالياً بواسطة: ${ccEscapeHtml(rCfg.lockedBy)}</span>`
+          : `<span style="color:#34d399;font-weight:700;">🟢 متاح رهن الاستعداد (غير مستخدم)</span>`;
+        return `
+          <div style="padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.22);margin-bottom:8px;background:rgba(15,23,42,0.35);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+              <div style="font-weight:800;font-size:12px;">⚡ المفتاح الاحتياطي #${rSlot} (${ccEscapeHtml(rCfg.id)})</div>
+              <div style="font-size:11px;">${holderText}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+              <input type="password" class="cc-acp-input cc-slot-key" data-slot="${rSlot}" value="${String(rCfg.apiKey || "").replace(/"/g, "&quot;")}" placeholder="API Key احتياطي #${rSlot}...">
+              <input type="text" class="cc-acp-input cc-slot-mod" data-slot="${rSlot}" value="${String(rCfg.model || "").replace(/"/g, "&quot;")}" placeholder="Model (اختياري)...">
+              <input type="text" class="cc-acp-input cc-slot-ep" data-slot="${rSlot}" value="${String(rCfg.endpoint || "").replace(/"/g, "&quot;")}" placeholder="Endpoint (اختياري)...">
+            </div>
+          </div>`;
+      }).join("");
 
       area.innerHTML = `
         <div class="cc-acp-card" style="border-color:rgba(16,185,129,0.35) !important;">
-          <div style="font-weight:900;font-size:13px;margin-bottom:8px;">🤖 إدارة البوتات والذكاء الاصطناعي</div>
+          <div style="font-weight:900;font-size:13px;margin-bottom:8px;">🤖 البوتات النسائية المصرية (10 بوتات • أعمار 18–35 • الإسكندرية/القاهرة/الغردقة/الجيزة)</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px;">
-            <input type="text" id="acp-bot-welcome" class="cc-acp-input" placeholder="أهلاً بك يا {name} في شات النخبة VIP!">
-            <input type="text" id="cc-bot-ai-ep" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.endpoint || "")}" placeholder="Endpoint عام (اختياري)...">
+            <input type="text" id="acp-bot-welcome" class="cc-acp-input" placeholder="رسالة الترحيب: أهلاً بك يا {name}...">
+            <input type="text" id="cc-bot-ai-ep" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.endpoint || "")}" placeholder="Endpoint عام احتياطي...">
             <input type="text" id="cc-bot-ai-mod" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.model || "gpt-4o-mini")}" placeholder="الموديل العام...">
-            <input type="password" id="cc-bot-ai-key" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.apiKey || "")}" placeholder="مفتاح API عام احتياطي...">
+            <input type="password" id="cc-bot-ai-key" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.apiKey || "")}" placeholder="مفتاح عام أخير...">
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:12px;">
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
@@ -972,39 +993,34 @@ if (typeof window.__ccRef !== "function") {
               <span>رد البوتات التلقائي في الغرف</span>
             </label>
           </div>
-          <button type="button" id="cc-save-all-bots-btn" class="cc-acp-btn" style="background:#16a34a;padding:8px 16px !important;">💾 حفظ جميع إعدادات البوتات</button>
+          <button type="button" id="cc-save-all-15-keys-btn" class="cc-acp-btn" style="background:#16a34a;padding:8px 16px !important;">💾 حفظ جميع الـ 15 مفتاح وإعدادات البوتات</button>
         </div>
-        <div>${cardsHtml}</div>`;
+        <div>${cardsHtml}</div>
+        <div class="cc-acp-card" style="border-color:rgba(245,158,11,0.4) !important;margin-top:12px;">
+          <div style="font-weight:900;font-size:13px;margin-bottom:6px;color:#fbbf24;">🛡️ المفاتيح الاحتياطية الجاهزة للاستعارة الفورية (#11 إلى #15) — قفل منع التعارض نشط</div>
+          <div style="font-size:11px;opacity:0.8;margin-bottom:10px;">إذا تعطل مفتاح أي بوت أو نفذت حصته المجانية، يستعير البوت تلقائياً أول مفتاح متاح من #11 إلى #15 ويحجزه باسمه فلا يستخدمه بوت آخر في نفس اللحظة.</div>
+          ${reserveHtml}
+        </div>`;
 
-      const persistBotEntry = (uid) => {
-        if (!window.WelcomeBotsModule || !uid) return;
-        const apiKey = (area.querySelector(`.cc-bot-key-inp[data-bot-uid="${uid}"]`)?.value || "").trim();
-        const model = (area.querySelector(`.cc-bot-mod-inp[data-bot-uid="${uid}"]`)?.value || "").trim();
-        const endpoint = (area.querySelector(`.cc-bot-ep-inp[data-bot-uid="${uid}"]`)?.value || "").trim();
-        window.WelcomeBotsModule.botConfigs = window.WelcomeBotsModule.botConfigs || {};
-        window.WelcomeBotsModule.botConfigs[uid] = { apiKey, model, endpoint };
-        window.WelcomeBotsModule.botKeys = window.WelcomeBotsModule.botKeys || {};
-        window.WelcomeBotsModule.botKeys[uid] = apiKey;
-        try {
-          localStorage.setItem(`cc_bot_cfg_${uid}`, JSON.stringify(window.WelcomeBotsModule.botConfigs[uid]));
-          if (apiKey) localStorage.setItem(`cc_bot_key_${uid}`, apiKey);
-          else localStorage.removeItem(`cc_bot_key_${uid}`);
-        } catch (_) {}
-        if (typeof window.WelcomeBotsModule.setBotFreeApiKey === "function") {
-          window.WelcomeBotsModule.setBotFreeApiKey(uid, { apiKey, model, endpoint });
-        }
+      const syncSlot = (slot) => {
+        if (!window.BotApiKeyManager) return;
+        const apiKey = (area.querySelector(`.cc-slot-key[data-slot="${slot}"]`)?.value || "").trim();
+        const model = (area.querySelector(`.cc-slot-mod[data-slot="${slot}"]`)?.value || "").trim();
+        const endpoint = (area.querySelector(`.cc-slot-ep[data-slot="${slot}"]`)?.value || "").trim();
+        window.BotApiKeyManager.setSlotConfig(slot, { apiKey, model, endpoint });
       };
 
-      area.querySelectorAll(".cc-save-bot-one").forEach((btn) => {
+      area.querySelectorAll(".cc-save-bot-slot").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const uid = btn.getAttribute("data-bot-uid");
-          persistBotEntry(uid);
-          if (typeof window.showToast === "function") window.showToast("تم حفظ إعدادات البوت ✅");
-          else alert("تم حفظ إعدادات البوت ✅");
+          const slot = Number(btn.getAttribute("data-slot"));
+          syncSlot(slot);
+          if (typeof window.showToast === "function") window.showToast(`تم حفظ المفتاح #${slot} ✅`);
+          else alert(`تم حفظ المفتاح #${slot} ✅`);
         });
       });
 
-      document.getElementById("cc-save-all-bots-btn")?.addEventListener("click", () => {
+      document.getElementById("cc-save-all-15-keys-btn")?.addEventListener("click", () => {
+        for (let s = 1; s <= 15; s++) syncSlot(s);
         if (window.WelcomeBotsModule) {
           const tpl = (document.getElementById("acp-bot-welcome")?.value || "").trim();
           if (tpl) window.WelcomeBotsModule.customWelcomeTemplate = tpl;
@@ -1015,12 +1031,11 @@ if (typeof window.__ccRef !== "function") {
             model: (document.getElementById("cc-bot-ai-mod")?.value || "gpt-4o-mini").trim(),
             apiKey: (document.getElementById("cc-bot-ai-key")?.value || "").trim()
           };
-          botsList.forEach((b) => persistBotEntry(b.uid));
         }
         if (typeof window.AcpArchiveModule?.saveBotsConfig === "function") {
           window.AcpArchiveModule.saveBotsConfig();
         } else if (typeof window.showToast === "function") {
-          window.showToast("تم حفظ جميع إعدادات البوتات ✅");
+          window.showToast("تم حفظ جميع الـ 15 مفتاح وإعدادات البوتات ✅");
         }
       });
     }

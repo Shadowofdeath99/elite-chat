@@ -15,6 +15,135 @@ if (typeof window.__ccRef !== "function") {
  * - 9 بوتات أعضاء يتكلمون مع بعضهم ومع الأعضاء باللهجة المصرية الطبيعية،
  *   مع دعم ربط نماذج الذكاء الاصطناعي بدون برمجة وزمن كتابة حقيقي وأخطاء بسيطة ومنع للتداخل.
  */
+
+  const FEMALE_EGYPTIAN_BOTS = [
+    { uid: "bot_nour", name: "نور 🌸", gender: "female", age: 33, governorate: "الإسكندرية", keySlot: 1, avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_nour&gender=female", vibe: "راقية وهادية — 33 سنة من الإسكندرية" },
+    { uid: "bot_sara", name: "سارة ✨", gender: "female", age: 18, governorate: "القاهرة", keySlot: 2, avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_sara&gender=female", vibe: "مرحة وخفيفة الظل — 18 سنة من القاهرة" },
+    { uid: "bot_layla", name: "ليلى 💎", gender: "female", age: 29, governorate: "الغردقة", keySlot: 3, avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_layla&gender=female", vibe: "ذكية وصريحة — 29 سنة من الغردقة" },
+    { uid: "bot_reem", name: "ريم 🦋", gender: "female", age: 20, governorate: "الجيزة", keySlot: 4, avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_reem&gender=female", vibe: "لطيفة وعاطفية — 20 سنة من الجيزة" },
+    { uid: "bot_malak", name: "ملك 👑", gender: "female", age: 24, governorate: "الإسكندرية", keySlot: 5, avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_malak&gender=female", vibe: "واثقة وقيادية — 24 سنة من الإسكندرية" },
+    { uid: "bot_salma", name: "سلمى 🌷", gender: "female", age: 23, governorate: "القاهرة", keySlot: 6, avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_salma&gender=female", vibe: "اجتماعية وبشوشة — 23 سنة من القاهرة" },
+    { uid: "bot_jana", name: "جنى 🌙", gender: "female", age: 21, governorate: "الغردقة", keySlot: 7, avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_jana&gender=female", vibe: "حيوية وعفوية — 21 سنة من الغردقة" },
+    { uid: "bot_farida", name: "فريدة 🦢", gender: "female", age: 34, governorate: "الجيزة", keySlot: 8, avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_farida&gender=female", vibe: "أنيقة وذوق — 34 سنة من الجيزة" },
+    { uid: "bot_mariam", name: "مريم 🕊️", gender: "female", age: 35, governorate: "الإسكندرية", keySlot: 9, avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_mariam&gender=female", vibe: "دافئة ومستمعه جيدة — 35 سنة من الإسكندرية" },
+    { uid: "bot_habiba", name: "حبيبة ☀️", gender: "female", age: 24, governorate: "القاهرة", keySlot: 10, avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_habiba&gender=female", vibe: "متفائلة ومبهجة — 24 سنة من القاهرة" }
+  ];
+
+  const EGYPT_ALLOWED_GOVS = ["الإسكندرية", "القاهرة", "الغردقة", "الجيزة"];
+
+  function normalizeBotPersona(bot, idx = 0) {
+    const fallback = FEMALE_EGYPTIAN_BOTS[idx % FEMALE_EGYPTIAN_BOTS.length];
+    const age = (typeof bot.age === "number" && bot.age >= 18 && bot.age <= 35) ? bot.age : fallback.age;
+    const gov = EGYPT_ALLOWED_GOVS.includes(bot.governate || bot.governorate) ? (bot.governate || bot.governorate) : fallback.governorate;
+    return {
+      ...fallback,
+      ...bot,
+      uid: bot.uid || fallback.uid,
+      name: bot.name || fallback.name,
+      gender: "female",
+      age,
+      governorate: gov,
+      vibe: `${fallback.vibe}`
+    };
+  }
+
+  // منظومة 15 مفتاح API: 10 أساسية (1..10) + 5 احتياطية (11..15) مع قفل حجز لمنع استخدام مفتاح واحد لبوتين في نفس الوقت
+  window.BotApiKeyManager = window.BotApiKeyManager || {
+    totalKeys: 15,
+    reserveStartIndex: 11,
+    keysPool: Array.from({ length: 15 }, (_, i) => ({
+      slot: i + 1,
+      id: `key_${String(i + 1).padStart(2, "0")}`,
+      role: i < 10 ? "primary" : "reserve",
+      apiKey: "",
+      model: "",
+      endpoint: "",
+      lockedBy: null,
+      lockedAt: 0,
+      leaseMs: 45000
+    })),
+    loadFromStorage() {
+      try {
+        const raw = localStorage.getItem("cc_bots_15_keys_pool_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 15) {
+            this.keysPool = this.keysPool.map((item, idx) => ({
+              ...item,
+              apiKey: String(parsed[idx]?.apiKey || "").trim(),
+              model: String(parsed[idx]?.model || "").trim(),
+              endpoint: String(parsed[idx]?.endpoint || "").trim()
+            }));
+          }
+        }
+      } catch (_) {}
+    },
+    saveToStorage() {
+      try {
+        const minimal = this.keysPool.map(k => ({
+          slot: k.slot,
+          id: k.id,
+          apiKey: k.apiKey || "",
+          model: k.model || "",
+          endpoint: k.endpoint || ""
+        }));
+        localStorage.setItem("cc_bots_15_keys_pool_v1", JSON.stringify(minimal));
+      } catch (_) {}
+    },
+    setSlotConfig(slot, cfg = {}) {
+      const s = Number(slot);
+      if (s < 1 || s > 15) return;
+      const item = this.keysPool[s - 1];
+      if (typeof cfg.apiKey === "string") item.apiKey = cfg.apiKey.trim();
+      if (typeof cfg.model === "string") item.model = cfg.model.trim();
+      if (typeof cfg.endpoint === "string") item.endpoint = cfg.endpoint.trim();
+      this.saveToStorage();
+    },
+    releaseExpiredLocks() {
+      const now = Date.now();
+      this.keysPool.forEach(k => {
+        if (k.lockedBy && now - (k.lockedAt || 0) > (k.leaseMs || 45000)) {
+          k.lockedBy = null;
+          k.lockedAt = 0;
+        }
+      });
+    },
+    isKeyInUseByOtherBot(slot, botUid) {
+      this.releaseExpiredLocks();
+      const k = this.keysPool[slot - 1];
+      return !!(k && k.lockedBy && k.lockedBy !== botUid);
+    },
+    acquireKeyForBot(botUid, botIndex = 0, forceReserve = false) {
+      this.releaseExpiredLocks();
+      const primarySlot = (botIndex % 10) + 1;
+      const primaryKey = this.keysPool[primarySlot - 1];
+      if (!forceReserve && primaryKey && primaryKey.apiKey && !this.isKeyInUseByOtherBot(primarySlot, botUid)) {
+        primaryKey.lockedBy = botUid;
+        primaryKey.lockedAt = Date.now();
+        return { ...primaryKey };
+      }
+      // استلاف بالتوازي من المفاتيح الاحتياطية (11 إلى 15) غير المحجوزة
+      for (let s = 11; s <= 15; s++) {
+        const resKey = this.keysPool[s - 1];
+        if (resKey && resKey.apiKey && !this.isKeyInUseByOtherBot(s, botUid)) {
+          resKey.lockedBy = botUid;
+          resKey.lockedAt = Date.now();
+          return { ...resKey };
+        }
+      }
+      return null;
+    },
+    releaseKeyForBot(botUid) {
+      this.keysPool.forEach(k => {
+        if (k.lockedBy === botUid) {
+          k.lockedBy = null;
+          k.lockedAt = 0;
+        }
+      });
+    }
+  };
+  window.BotApiKeyManager.loadFromStorage();
+
 const WelcomeBotsModule = {
   enabled: true,
   egyptianMode: true,
@@ -52,7 +181,7 @@ const WelcomeBotsModule = {
   ],
 
   get bots() {
-    return [this.moderatorBot, ...this.memberBots];
+    return FEMALE_EGYPTIAN_BOTS.map((b, i) => normalizeBotPersona(b, i));
   },
 
   badWords: [
