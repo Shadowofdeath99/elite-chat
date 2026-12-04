@@ -920,9 +920,23 @@ if (typeof window.__ccRef !== "function") {
 
     // 6. تبويب البوتات (10 بنات مصريات 18-35 سنة + 15 مفتاح API مع 5 احتياطية بقفل منع تعارض)
     else if (tabName === "bots") {
-      const botsList = (window.WelcomeBotsModule && Array.isArray(window.WelcomeBotsModule.bots))
+      const fallbackGirls = [
+        { uid: "bot_nour", name: "نور 🌸", age: 24, governorate: "الإسكندرية", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_nour&gender=female" },
+        { uid: "bot_sara", name: "سارة ✨", age: 21, governorate: "القاهرة", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_sara&gender=female" },
+        { uid: "bot_layla", name: "ليلى 💎", age: 29, governorate: "الغردقة", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_layla&gender=female" },
+        { uid: "bot_reem", name: "ريم 🦋", age: 19, governorate: "الجيزة", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_reem&gender=female" },
+        { uid: "bot_malak", name: "ملك 👑", age: 33, governorate: "الإسكندرية", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_malak&gender=female" },
+        { uid: "bot_salma", name: "سلمى 🌷", age: 26, governorate: "القاهرة", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_salma&gender=female" },
+        { uid: "bot_jana", name: "جنى 🌙", age: 18, governorate: "الغردقة", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_jana&gender=female" },
+        { uid: "bot_farida", name: "فريدة 🦢", age: 31, governorate: "الجيزة", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_farida&gender=female" },
+        { uid: "bot_mariam", name: "مريم 🕊️", age: 27, governorate: "الإسكندرية", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_mariam&gender=female" },
+        { uid: "bot_habiba", name: "حبيبة ☀️", age: 22, governorate: "القاهرة", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=bot_habiba&gender=female" }
+      ];
+      const modBots = (window.WelcomeBotsModule && Array.isArray(window.WelcomeBotsModule.bots) && window.WelcomeBotsModule.bots.length)
         ? window.WelcomeBotsModule.bots.slice(0, 10)
         : [];
+      const botsList = fallbackGirls.map((fg, i) => ({ ...fg, ...(modBots[i] || {}) }));
+
       const mgr = window.BotApiKeyManager;
       if (mgr && typeof mgr.loadFromStorage === "function") mgr.loadFromStorage();
       const pool = (mgr && Array.isArray(mgr.keysPool)) ? mgr.keysPool : [];
@@ -932,8 +946,8 @@ if (typeof window.__ccRef !== "function") {
         const slotNum = idx + 1;
         const slotCfg = pool[idx] || { id: `key_${String(slotNum).padStart(2, "0")}`, apiKey: "", model: "", endpoint: "", lockedBy: null };
         const lockStatus = slotCfg.lockedBy && slotCfg.lockedBy !== b.uid
-          ? `<span style="color:#f59e0b;font-size:11px;">🔒 محجوز بواسطة: ${ccEscapeHtml(slotCfg.lockedBy)}</span>`
-          : `<span style="color:#10b981;font-size:11px;">🟢 مفتاح أساسي #${slotNum} (${ccEscapeHtml(slotCfg.id)})</span>`;
+          ? `<span style="color:#f59e0b;font-size:11px;">🔒 مستعار حالياً بواسطة: ${ccEscapeHtml(slotCfg.lockedBy)}</span>`
+          : `<span style="color:#10b981;font-size:11px;">🟢 المفتاح الأساسي #${slotNum} (${ccEscapeHtml(slotCfg.id)})</span>`;
 
         return `
           <div class="cc-acp-card" style="margin-bottom:10px;border-color:rgba(56,189,248,0.28) !important;">
@@ -948,7 +962,7 @@ if (typeof window.__ccRef !== "function") {
               <button type="button" class="cc-acp-btn cc-save-bot-slot" data-slot="${slotNum}" data-uid="${ccEscapeHtml(b.uid)}" style="background:#0284c7;padding:6px 12px !important;">💾 حفظ مفتاح #${slotNum}</button>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
-              <input type="password" class="cc-acp-input cc-slot-key" data-slot="${slotNum}" value="${String(slotCfg.apiKey || "").replace(/"/g, "&quot;")}" placeholder="API Key أساسي #${slotNum}...">
+              <input type="text" class="cc-acp-input cc-slot-key" data-slot="${slotNum}" value="${String(slotCfg.apiKey || "").replace(/"/g, "&quot;")}" placeholder="API Key أساسي #${slotNum}...">
               <input type="text" class="cc-acp-input cc-slot-mod" data-slot="${slotNum}" value="${String(slotCfg.model || "").replace(/"/g, "&quot;")}" placeholder="Model (اختياري)...">
               <input type="text" class="cc-acp-input cc-slot-ep" data-slot="${slotNum}" value="${String(slotCfg.endpoint || "").replace(/"/g, "&quot;")}" placeholder="Endpoint (اختياري)...">
             </div>
@@ -967,7 +981,7 @@ if (typeof window.__ccRef !== "function") {
               <div style="font-size:11px;">${holderText}</div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
-              <input type="password" class="cc-acp-input cc-slot-key" data-slot="${rSlot}" value="${String(rCfg.apiKey || "").replace(/"/g, "&quot;")}" placeholder="API Key احتياطي #${rSlot}...">
+              <input type="text" class="cc-acp-input cc-slot-key" data-slot="${rSlot}" value="${String(rCfg.apiKey || "").replace(/"/g, "&quot;")}" placeholder="API Key احتياطي #${rSlot}...">
               <input type="text" class="cc-acp-input cc-slot-mod" data-slot="${rSlot}" value="${String(rCfg.model || "").replace(/"/g, "&quot;")}" placeholder="Model (اختياري)...">
               <input type="text" class="cc-acp-input cc-slot-ep" data-slot="${rSlot}" value="${String(rCfg.endpoint || "").replace(/"/g, "&quot;")}" placeholder="Endpoint (اختياري)...">
             </div>
@@ -981,7 +995,7 @@ if (typeof window.__ccRef !== "function") {
             <input type="text" id="acp-bot-welcome" class="cc-acp-input" placeholder="رسالة الترحيب: أهلاً بك يا {name}...">
             <input type="text" id="cc-bot-ai-ep" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.endpoint || "")}" placeholder="Endpoint عام احتياطي...">
             <input type="text" id="cc-bot-ai-mod" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.model || "gpt-4o-mini")}" placeholder="الموديل العام...">
-            <input type="password" id="cc-bot-ai-key" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.apiKey || "")}" placeholder="مفتاح عام أخير...">
+            <input type="text" id="cc-bot-ai-key" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.apiKey || "")}" placeholder="مفتاح عام أخير (اختياري)...">
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:12px;">
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
