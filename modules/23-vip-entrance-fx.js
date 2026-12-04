@@ -263,11 +263,7 @@ if (typeof window.__ccRef !== "function") {
     attachEntranceListener();
     watchOwnProfileForEntrance();
     bindTestCommand();
-    setInterval(() => {
-      attachEntranceListener();
-      watchOwnProfileForEntrance();
-      bindTestCommand();
-    }, 2000);
+    setInterval(() => { attachEntranceListener(); }, 20000);
   }
 
   if (document.readyState === "loading") {

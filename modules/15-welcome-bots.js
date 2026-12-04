@@ -520,7 +520,7 @@ const WelcomeBotsModule = {
           this.pushMessage(roomId, starterBot, draft.text);
         }, delay);
       }
-    }, 22000);
+    }, 45000);
   },
 
   startRoomWatcher() {
@@ -555,7 +555,7 @@ const WelcomeBotsModule = {
 
     bindCurrent();
     if (!this._roomWatchTimer) {
-      this._roomWatchTimer = setInterval(bindCurrent, 4000);
+      this._roomWatchTimer = setInterval(bindCurrent, 15000);
     }
   }
 };
