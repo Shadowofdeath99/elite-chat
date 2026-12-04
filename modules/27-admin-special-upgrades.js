@@ -609,7 +609,8 @@ if (typeof window.__ccRef !== "function") {
             <button type="button" class="cc-acp-nav-item" data-tab="banned"><span>⛔ المحظورون والمكتومون</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="reports"><span>🚨 البلاغات الواردة</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="rooms"><span>🏠 هندسة الغرف</span><span>›</span></button>
-            <button type="button" class="cc-acp-nav-item" data-tab="bots"><span>🤖 البوتات والمسابقات</span><span>›</span></button>
+            <button type="button" class="cc-acp-nav-item" data-tab="bots"><span>🤖 البوتات</span><span>›</span></button>
+              <button type="button" class="cc-acp-nav-item" data-tab="quiz"><span>🎯 المسابقات</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="broadcast"><span>📢 البث والإعلانات</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="logs"><span>📜 السجل والنسخ الاحتياطي</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="blueprint"><span>🧬 البروفايل الهندسي والبرومبت</span><span>›</span></button>
