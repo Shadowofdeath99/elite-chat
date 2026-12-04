@@ -150,6 +150,15 @@ if (typeof window.__ccRef !== "function") {
     const ep = String(rawEndpoint || "").trim();
     const mod = String(rawModel || "").trim();
 
+    if (key.startsWith("AQ.")) {
+      const m = mod && !mod.startsWith("gpt-") ? mod : "gemini-2.0-flash";
+      return {
+        provider: "gemini_aq",
+        endpoint: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
+        model: m,
+        apiKey: key
+      };
+    }
     if (ep) {
       return { provider: "custom", endpoint: ep, model: mod || "gpt-4o-mini", apiKey: key };
     }
@@ -188,22 +197,35 @@ if (typeof window.__ccRef !== "function") {
 
   async function callAiWithTarget(target, systemPrompt, userPrompt, maxTokens = 70) {
     if (!target || !target.apiKey || !target.endpoint) return null;
-    if (target.provider === "gemini") {
-      const res = await fetch(target.endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-          generationConfig: { maxOutputTokens: maxTokens, temperature: 0.85 }
-        })
+    if (target.provider === "gemini" || target.provider === "gemini_aq") {
+      const payload = JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: { maxOutputTokens: maxTokens, temperature: 0.85 }
       });
-      if (!res.ok) {
+
+      const headerVariants = target.provider === "gemini_aq"
+        ? [
+            { "Content-Type": "application/json", "x-goog-api-key": target.apiKey },
+            { "Content-Type": "application/json", "Authorization": `Bearer ${target.apiKey}` }
+          ]
+        : [{ "Content-Type": "application/json" }];
+
+      let lastErr = null;
+      for (const hdrs of headerVariants) {
+        const res = await fetch(target.endpoint, {
+          method: "POST",
+          headers: hdrs,
+          body: payload
+        });
+        if (res.ok) {
+          const data = await res.json();
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+        }
         const errBody = await res.text().catch(() => "");
-        throw new Error(`Gemini HTTP ${res.status}: ${errBody.slice(0, 140)}`);
+        lastErr = new Error(`Gemini HTTP ${res.status}: ${errBody.slice(0, 140)}`);
       }
-      const data = await res.json();
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+      throw lastErr || new Error("Gemini request failed");
     }
 
     const res = await fetch(target.endpoint, {
@@ -229,7 +251,6 @@ if (typeof window.__ccRef !== "function") {
     const data = await res.json();
     return data?.choices?.[0]?.message?.content?.trim() || null;
   }
-
 
   function analyzeMessageIntent(rawText) {
     const text = String(rawText || "").trim();
