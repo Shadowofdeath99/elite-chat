@@ -634,5 +634,53 @@
     <script src="modules/26-complete-ui-bridge.js"></script>
     <script src="modules/27-admin-special-upgrades.js"></script>
     <script src="modules/28-ai-blueprint-exporter.js"></script>
+
+<script id="cc-founder-only-acp-guard">
+(function enforceFounderOnlyAcp() {
+  function isCurrentUserFounder() {
+    const authUser = (typeof firebase !== "undefined" && typeof firebase.auth === "function" && firebase.auth().currentUser)
+      ? firebase.auth().currentUser
+      : null;
+    const cand = window.currentUserProfile || window.currentUser || {};
+    const rank = String(cand.rank || "").toLowerCase();
+    const uid = String(cand.uid || (authUser && authUser.uid) || "");
+    const founderUid = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.FOUNDER_UID)
+      ? String(APP_CONFIG.FOUNDER_UID)
+      : "gveONO4LahXiInaCgPio48GFenX2";
+    return rank === "founder" || Boolean(cand.isDeveloper) || (uid !== "" && uid === founderUid);
+  }
+
+  function syncAcpVisibility() {
+    const allowed = isCurrentUserFounder();
+    const navBtn = document.getElementById("acp-nav-btn");
+    if (navBtn) {
+      navBtn.classList.toggle("hidden", !allowed);
+      navBtn.style.display = allowed ? "" : "none";
+    }
+    if (!allowed) {
+      document.getElementById("acp-modal")?.classList.add("hidden");
+      document.getElementById("cc-full-acp-overlay")?.remove();
+      document.getElementById("cc-direct-member-admin-overlay")?.remove();
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const target = e.target.closest("#acp-nav-btn, [onclick*='acp-modal'], [onclick*='openFullAdminControlPanel'], [onclick*='openAcpModal']");
+    if (!target) return;
+    if (!isCurrentUserFounder()) {
+      e.preventDefault();
+      e.stopPropagation();
+      syncAcpVisibility();
+      if (typeof window.showToast === "function") {
+        window.showToast("⛔ لوحة الإدارة متاحة لمطور الموقع فقط.");
+      }
+    }
+  }, true);
+
+  setInterval(syncAcpVisibility, 1200);
+  document.addEventListener("DOMContentLoaded", syncAcpVisibility);
+})();
+</script>
+
 </body>
 </html>

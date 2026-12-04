@@ -523,7 +523,42 @@ if (typeof window.__ccRef !== "function") {
   // =========================================================
   // 3. مركز القيادة والتحكم المطلق (ACP Pro Command Center)
   // =========================================================
+  
+  function ccIsSiteDeveloper(userObj) {
+    if (typeof isDeveloperUser === "function") {
+      try {
+        if (isDeveloperUser(userObj)) return true;
+      } catch (_) {}
+    }
+    const authUser = (typeof firebase !== "undefined" && typeof firebase.auth === "function" && firebase.auth().currentUser)
+      ? firebase.auth().currentUser
+      : null;
+    const cand = userObj || window.currentUserProfile || window.currentUser || {};
+    const rank = String(cand.rank || "").toLowerCase();
+    const uid = String(cand.uid || (authUser && authUser.uid) || "");
+    const founderUid = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.FOUNDER_UID)
+      ? String(APP_CONFIG.FOUNDER_UID)
+      : "gveONO4LahXiInaCgPio48GFenX2";
+    return rank === "founder" || Boolean(cand.isDeveloper) || (uid !== "" && uid === founderUid);
+  }
+
+  function ccDenyNonDeveloper(actionLabel) {
+    const msg = `⛔ هذا الإجراء (${actionLabel || "لوحة الإدارة المتكاملة"}) متاح لمطور الموقع فقط.`;
+    if (typeof window.showToast === "function") {
+      window.showToast(msg);
+    } else if (typeof window.notify === "function") {
+      window.notify(msg);
+    }
+    return false;
+  }
+
   function openFullAdminControlPanel() {
+    if (!ccIsSiteDeveloper()) {
+      ccDenyNonDeveloper("لوحة الإدارة المتكاملة ACP");
+      document.getElementById("cc-full-acp-overlay")?.remove();
+      document.getElementById("acp-modal")?.classList.add("hidden");
+      return;
+    }
     injectProAcpStyles();
     closeLegacyAcpModals();
     document.getElementById("cc-direct-member-admin-overlay")?.remove();
