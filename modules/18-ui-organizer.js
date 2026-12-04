@@ -25,12 +25,147 @@ const UIOrganizerModule = {
         }
     },
 
+
+    ensureLoginScreenStyles() {
+        if (document.getElementById("cc-login-landing-styles")) return;
+        const style = document.createElement("style");
+        style.id = "cc-login-landing-styles";
+        style.textContent = `
+            #login-screen {
+                position: fixed !important;
+                inset: 0 !important;
+                z-index: 9990 !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                padding: 20px 14px !important;
+                overflow-y: auto !important;
+                background:
+                    radial-gradient(circle at 20% 15%, rgba(245, 158, 11, 0.16), transparent 40%),
+                    radial-gradient(circle at 80% 10%, rgba(59, 130, 246, 0.18), transparent 42%),
+                    linear-gradient(160deg, #090d16 0%, #111827 55%, #0b1120 100%) !important;
+            }
+            #login-screen.hidden {
+                display: none !important;
+            }
+            .cc-login-wrapper {
+                width: 100% !important;
+                max-width: 440px !important;
+                margin: auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 14px !important;
+            }
+            .cc-landing-header {
+                text-align: center !important;
+                color: #f8fafc !important;
+                padding: 16px 18px !important;
+                border-radius: 18px !important;
+                background: rgba(15, 23, 42, 0.72) !important;
+                border: 1px solid rgba(148, 163, 184, 0.22) !important;
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35) !important;
+                backdrop-filter: blur(10px);
+            }
+            .cc-auth-card {
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                border-radius: 20px !important;
+                padding: 22px 20px !important;
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+                border: 1px solid rgba(226, 232, 240, 0.9) !important;
+                box-sizing: border-box !important;
+            }
+            .cc-auth-tabs {
+                display: grid !important;
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 6px !important;
+                margin: 14px 0 16px !important;
+                padding: 5px !important;
+                border-radius: 14px !important;
+                background: #f1f5f9 !important;
+            }
+            .cc-auth-tab {
+                padding: 9px 10px !important;
+                border: none !important;
+                border-radius: 10px !important;
+                background: transparent !important;
+                color: #475569 !important;
+                font-weight: 800 !important;
+                font-size: 13px !important;
+                cursor: pointer !important;
+                transition: all 0.2s ease !important;
+            }
+            .cc-auth-tab.active {
+                background: #1d4ed8 !important;
+                color: #ffffff !important;
+                box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28) !important;
+            }
+            #login-screen form {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 10px !important;
+            }
+            #login-screen form[style*="display: none"],
+            #login-screen form[style*="display:none"] {
+                display: none !important;
+            }
+            .cc-input {
+                width: 100% !important;
+                padding: 11px 13px !important;
+                border-radius: 12px !important;
+                border: 1px solid #cbd5e1 !important;
+                background: #f8fafc !important;
+                color: #0f172a !important;
+                font-size: 13px !important;
+                font-weight: 600 !important;
+                outline: none !important;
+                box-sizing: border-box !important;
+            }
+            .cc-input:focus {
+                border-color: #2563eb !important;
+                background: #ffffff !important;
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+            }
+            .cc-btn-primary {
+                width: 100% !important;
+                padding: 11px 14px !important;
+                border: none !important;
+                border-radius: 12px !important;
+                background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+                color: #ffffff !important;
+                font-weight: 800 !important;
+                font-size: 14px !important;
+                cursor: pointer !important;
+                box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28) !important;
+            }
+            .cc-btn-primary:hover {
+                filter: brightness(1.06);
+            }
+            .cc-btn-orange {
+                flex: 1.3 !important;
+                padding: 10px 12px !important;
+                border: none !important;
+                border-radius: 12px !important;
+                background: linear-gradient(135deg, #f97316, #ea580c) !important;
+                color: #ffffff !important;
+                font-weight: 800 !important;
+                font-size: 12.5px !important;
+                cursor: pointer !important;
+                box-shadow: 0 6px 14px rgba(234, 88, 12, 0.25) !important;
+            }
+        `;
+        document.head.appendChild(style);
+    },
+
     renderLoginScreen() {
+        this.ensureLoginScreenStyles();
         const loginScreen = document.getElementById("login-screen");
         if (!loginScreen) return;
 
         loginScreen.innerHTML = `
-            <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
+            <div class="cc-login-wrapper">
                 <div class="cc-landing-header">
                     <h2 style="margin:0 0 6px;font-size:24px;font-weight:800;">💎 شات النخبة VIP</h2>
                     <p style="margin:0;font-size:13px;opacity:0.92;">شات عربي مميز للتعارف والدردشة في أجواء محترمة وآمنة وسهلة الاستخدام بدون تعقيد.</p>
