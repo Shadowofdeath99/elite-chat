@@ -344,7 +344,13 @@ function appendChatMessage(key, msg, prepend = false) {
 
     let quoteHTML = "";
     if (msg.replyTo) {
-        quoteHTML = `<div class="mt-1 mb-1 px-2.5 py-1 rounded-lg bg-slate-800/80 border-r-2 border-blue-400 text-[11px] text-slate-300">↩️ <b>${escapeHTML(msg.replyTo.name)}:</b> ${escapeHTML(msg.replyTo.text)}</div>`;
+        const userBorderColor = (
+            msg.replyBorderColor ||
+            msg.replyColor ||
+            (msg.uid === (currentUser && currentUser.uid) ? (localStorage.getItem("cc_reply_border_color") || "") : "") ||
+            "#38bdf8"
+        );
+        quoteHTML = `<div class="cc-reply-box mt-1.5 mb-1.5 px-3 py-1.5 rounded-xl text-[11.5px] leading-relaxed shadow-sm" style="background-color:#ffffff; color:#0f172a; border:1.5px solid ${escapeHTML(String(userBorderColor))}; border-right-width:4px;">↩️ <b style="color:#0f172a;">${escapeHTML(msg.replyTo.name)}:</b> <span style="color:#1e293b;">${escapeHTML(msg.replyTo.text)}</span></div>`;
     }
 
     let bodyHTML = "";
