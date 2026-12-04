@@ -98,6 +98,9 @@ const AcpArchiveModule = {
             qBtn.onclick = () => this.switchAcpTab("quiz");
             botsBtn.insertAdjacentElement("afterend", qBtn);
         }
+        if (botsTab) {
+            botsTab.querySelectorAll("#cc-acp-run-quiz, [data-quiz-control='true']").forEach(el => el.remove());
+        }
         if (botsTab && botsTab.parentElement && !document.getElementById("acp-tab-quiz")) {
             const qPanel = document.createElement("div");
             qPanel.id = "acp-tab-quiz";
@@ -417,4 +420,22 @@ if (typeof document !== "undefined") {
             }
         }, 400);
     });
+}
+
+
+if (typeof document !== "undefined" && typeof MutationObserver !== "undefined") {
+    const _acpTabObserver = new MutationObserver(() => {
+        if (document.getElementById("acp-btn-bots") && (!document.getElementById("acp-btn-quiz") || !document.getElementById("acp-tab-quiz"))) {
+            if (window.AcpArchiveModule && typeof window.AcpArchiveModule.ensureQuizTabIsolated === "function") {
+                window.AcpArchiveModule.ensureQuizTabIsolated();
+            }
+        }
+    });
+    if (document.body) {
+        _acpTabObserver.observe(document.body, { childList: true, subtree: true });
+    } else {
+        document.addEventListener("DOMContentLoaded", () => {
+            if (document.body) _acpTabObserver.observe(document.body, { childList: true, subtree: true });
+        });
+    }
 }
