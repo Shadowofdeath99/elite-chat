@@ -1297,19 +1297,31 @@ if (document.readyState === "loading") {
     }
   };
 
-window.testBotApiKey = async function(slotOrKey = 1) {
+window.testBotApiKey = async function(slotOrKey) {
   const mgr = window.BotApiKeyManager;
   if (mgr && typeof mgr.loadFromStorage === "function") mgr.loadFromStorage();
   const globalCfg = (typeof WelcomeBotsModule !== "undefined" && WelcomeBotsModule.aiConfig) || {};
+  const pool = (mgr && Array.isArray(mgr.keysPool)) ? mgr.keysPool : [];
 
   let apiKey = "";
   let model = globalCfg.model || "";
   let endpoint = globalCfg.endpoint || "";
-  let label = String(slotOrKey);
+  let label = "Auto Slot";
 
-  if (typeof slotOrKey === "number" || (typeof slotOrKey === "string" && /^\d+$/.test(slotOrKey.trim()))) {
+  if (slotOrKey === undefined || slotOrKey === null || String(slotOrKey).trim() === "") {
+    const foundIdx = pool.findIndex(k => k && String(k.apiKey || "").trim());
+    if (foundIdx >= 0) {
+      const item = pool[foundIdx];
+      label = `Slot #${item.slot}`;
+      apiKey = String(item.apiKey || "").trim();
+      model = String(item.model || "").trim() || model;
+      endpoint = String(item.endpoint || "").trim() || endpoint;
+    } else if (globalCfg.apiKey) {
+      label = "Global Config";
+      apiKey = String(globalCfg.apiKey || "").trim();
+    }
+  } else if (typeof slotOrKey === "number" || (typeof slotOrKey === "string" && /^\d+$/.test(slotOrKey.trim()))) {
     const slotNum = Number(slotOrKey);
-    const pool = (mgr && Array.isArray(mgr.keysPool)) ? mgr.keysPool : [];
     const item = pool[slotNum - 1];
     label = `Slot #${slotNum}`;
     if (item) {
@@ -1322,13 +1334,15 @@ window.testBotApiKey = async function(slotOrKey = 1) {
     label = "Direct Key";
   }
 
+  const reserveCount = pool.slice(10).filter(k => k && String(k.apiKey || "").trim()).length;
+
   if (!apiKey) {
-    console.warn(`[testBotApiKey:${label}] FAIL — مفيش مفتاح API مدخل في الخانة دي.`);
-    return { ok: false, reason: "missing_api_key" };
+    console.warn(`[testBotApiKey:${label}] FAIL — مفيش مفتاح محفوظ في الخانة دي (الاحتياطي المتاح #11-#15: ${reserveCount}).`);
+    return { ok: false, reason: "missing_api_key", reserveCount };
   }
 
   const target = detectApiTarget(apiKey, endpoint, model);
-  console.info(`[testBotApiKey:${label}] Testing provider=${target.provider} model=${target.model} endpoint=${target.endpoint}`);
+  console.info(`[testBotApiKey:${label}] provider=${target.provider} model=${target.model} endpoint=${target.endpoint} | reserveKeys=${reserveCount}`);
 
   try {
     const reply = await callAiWithTarget(
@@ -1338,11 +1352,10 @@ window.testBotApiKey = async function(slotOrKey = 1) {
       30
     );
     console.log(`[testBotApiKey:${label}] OK — الرد:`, reply);
-    return { ok: true, provider: target.provider, model: target.model, reply };
+    return { ok: true, provider: target.provider, model: target.model, reply, reserveCount };
   } catch (err) {
     const reason = err?.message || String(err);
     console.error(`[testBotApiKey:${label}] FAIL — السبب الحقيقي:`, reason);
-    return { ok: false, provider: target.provider, model: target.model, reason };
+    return { ok: false, provider: target.provider, model: target.model, reason, reserveCount };
   }
 };
-
