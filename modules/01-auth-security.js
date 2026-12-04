@@ -269,3 +269,18 @@ const CascadingBanSystem = {
         });
     }
 };
+
+
+(function syncCurrentUserToWindowOnce() {
+  if (window.__ccCurrentUserSyncBound) return;
+  window.__ccCurrentUserSyncBound = true;
+  setInterval(() => {
+    try {
+      if (typeof currentUser !== "undefined" && currentUser) {
+        window.currentUser = currentUser;
+      } else if (window.currentUserProfile && window.currentUserProfile.uid) {
+        window.currentUser = window.currentUserProfile;
+      }
+    } catch (_) {}
+  }, 250);
+})();
