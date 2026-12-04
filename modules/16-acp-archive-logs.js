@@ -175,17 +175,32 @@ const AcpArchiveModule = {
         if (botsTab && !document.getElementById("acp-bots-ai-box")) {
             const box = document.createElement("div");
             box.id = "acp-bots-ai-box";
-            box.className = "p-3 bg-slate-900 border border-slate-800 rounded-xl space-y-2 text-xs";
+            box.className = "p-3 bg-slate-900 border border-slate-800 rounded-xl space-y-2.5 text-xs";
             box.innerHTML = `
-                <div class="font-bold text-emerald-400">🤖 ربط الذكاء الاصطناعي ومفاتيح البوتات (بدون برمجة):</div>
+                <div class="font-bold text-emerald-400">🤖 ربط الذكاء الاصطناعي المجاني ومحاور التفاعل المصري (بدون برمجة):</div>
+                <div class="flex flex-wrap items-center gap-4 bg-slate-950/70 p-2 rounded-lg border border-slate-800">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-200 font-bold">
+                        <input type="checkbox" id="acp-bots-b2b-enabled" class="accent-emerald-500">
+                        <span>تفعيل حوار البوتات مع بعض</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-200 font-bold">
+                        <input type="checkbox" id="acp-bots-room-reply-enabled" class="accent-emerald-500">
+                        <span>تفعيل الرد التلقائي على الأعضاء في الغرفة</span>
+                    </label>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input type="text" id="acp-bots-ai-endpoint" placeholder="رابط API (Endpoint)..." class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
-                    <input type="text" id="acp-bots-ai-model" placeholder="اسم الموديل (مثال: gpt-4o-mini)" class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+                    <input type="text" id="acp-bots-ai-endpoint" placeholder="رابط API العام (Endpoint)..." class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
+                    <input type="text" id="acp-bots-ai-model" placeholder="اسم الموديل العام (مثال: gpt-4o-mini)" class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
                     <input type="password" id="acp-bots-ai-global-key" placeholder="مفتاح عام احتياطي (اختياري)" class="bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
                 </div>
             `;
             if (grid) botsTab.insertBefore(box, grid);
         }
+
+        const b2bEl = document.getElementById("acp-bots-b2b-enabled");
+        const roomReplyEl = document.getElementById("acp-bots-room-reply-enabled");
+        if (b2bEl) b2bEl.checked = WelcomeBotsModule.botToBotEnabled !== false;
+        if (roomReplyEl) roomReplyEl.checked = WelcomeBotsModule.roomReplyEnabled !== false;
 
         const epEl = document.getElementById("acp-bots-ai-endpoint");
         const modEl = document.getElementById("acp-bots-ai-model");
@@ -197,14 +212,24 @@ const AcpArchiveModule = {
         if (!grid) return;
         grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2";
         grid.innerHTML = WelcomeBotsModule.bots.map(b => {
-            const savedKey = WelcomeBotsModule.getKeyForBot(b);
+            const cfgObj = (WelcomeBotsModule.botConfigs && WelcomeBotsModule.botConfigs[b.uid]) || {};
+            const savedKey = cfgObj.apiKey || WelcomeBotsModule.getKeyForBot(b) || "";
+            const savedEp = cfgObj.endpoint || "";
+            const savedModel = cfgObj.model || "";
             return `
-                <div class="p-2 bg-slate-900 border border-slate-800 rounded-xl space-y-1.5 text-xs">
-                    <div class="flex items-center gap-2">
-                        <img src="${b.avatar}" class="w-7 h-7 rounded-full bg-slate-800 shrink-0">
-                        <span class="font-bold text-pink-300 truncate">${b.name}</span>
+                <div class="p-2.5 bg-slate-900 border border-slate-800 rounded-xl space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <img src="${b.avatar}" class="w-7 h-7 rounded-full bg-slate-800 shrink-0">
+                            <span class="font-bold text-pink-300 truncate">${b.name}</span>
+                        </div>
+                        <span class="text-[10px] text-slate-400">${b.vibe || ""}</span>
                     </div>
-                    <input type="text" id="acp-bot-key-${b.uid}" value="${savedKey.replace(/"/g, "&quot;")}" placeholder="مفتاح API خاص بـ ${b.name}..." class="w-full bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
+                    <input type="text" id="acp-bot-ep-${b.uid}" value="${savedEp.replace(/"/g, "&quot;")}" placeholder="Endpoint خاص (اختياري)..." class="w-full bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <input type="text" id="acp-bot-model-${b.uid}" value="${savedModel.replace(/"/g, "&quot;")}" placeholder="Model (اختياري)..." class="w-full bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
+                        <input type="password" id="acp-bot-key-${b.uid}" value="${savedKey.replace(/"/g, "&quot;")}" placeholder="API Key مجاني..." class="w-full bg-slate-800 rounded-lg px-2 py-1 text-[11px] text-white">
+                    </div>
                 </div>
             `;
         }).join("");
@@ -217,16 +242,36 @@ const AcpArchiveModule = {
         const aiModel = (document.getElementById("acp-bots-ai-model")?.value || "gpt-4o-mini").trim();
         const aiApiKey = (document.getElementById("acp-bots-ai-global-key")?.value || "").trim();
 
+        const botToBotEnabled = document.getElementById("acp-bots-b2b-enabled")?.checked !== false;
+        const roomReplyEnabled = document.getElementById("acp-bots-room-reply-enabled")?.checked !== false;
         const botKeys = {};
+        const botConfigs = {};
         WelcomeBotsModule.bots.forEach((b) => {
-            const inp = document.getElementById(`acp-bot-key-${b.uid}`);
-            const val = inp ? inp.value.trim() : "";
-            botKeys[b.uid] = val;
+            const keyVal = (document.getElementById(`acp-bot-key-${b.uid}`)?.value || "").trim();
+            const epVal = (document.getElementById(`acp-bot-ep-${b.uid}`)?.value || "").trim();
+            const modVal = (document.getElementById(`acp-bot-model-${b.uid}`)?.value || "").trim();
+            botKeys[b.uid] = keyVal;
+            botConfigs[b.uid] = { endpoint: epVal, model: modVal, apiKey: keyVal };
+            if (typeof WelcomeBotsModule.setBotFreeApiKey === "function") {
+                WelcomeBotsModule.setBotFreeApiKey(b.uid, {
+                    endpoint: epVal || aiEndpoint,
+                    model: modVal || aiModel,
+                    apiKey: keyVal || aiApiKey
+                });
+            }
             try {
-                if (val) localStorage.setItem(`cc_bot_key_${b.uid}`, val);
+                if (keyVal) localStorage.setItem(`cc_bot_key_${b.uid}`, keyVal);
                 else localStorage.removeItem(`cc_bot_key_${b.uid}`);
+                localStorage.setItem(`cc_bot_cfg_${b.uid}`, JSON.stringify(botConfigs[b.uid]));
             } catch (_) {}
         });
+        WelcomeBotsModule.botToBotEnabled = botToBotEnabled;
+        WelcomeBotsModule.roomReplyEnabled = roomReplyEnabled;
+        WelcomeBotsModule.botConfigs = botConfigs;
+        try {
+            localStorage.setItem("cc_bots_b2b_enabled", botToBotEnabled ? "1" : "0");
+            localStorage.setItem("cc_bots_room_reply_enabled", roomReplyEnabled ? "1" : "0");
+        } catch (_) {}
 
         try {
             localStorage.setItem("cc_bots_ai_endpoint", aiEndpoint);

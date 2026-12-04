@@ -918,3 +918,42 @@ if (document.readyState === "loading") {
     WelcomeBotsModule.runBotToBotChatTick(roomId);
   }, 15000);
 })();
+
+
+(function syncPerBotFreeConfigsAndToggles() {
+  if (typeof WelcomeBotsModule === "undefined" || WelcomeBotsModule.__ccPerBotCfgSynced) return;
+  WelcomeBotsModule.__ccPerBotCfgSynced = true;
+
+  WelcomeBotsModule.botToBotEnabled = localStorage.getItem("cc_bots_b2b_enabled") !== "0";
+  WelcomeBotsModule.roomReplyEnabled = localStorage.getItem("cc_bots_room_reply_enabled") !== "0";
+  WelcomeBotsModule.botConfigs = WelcomeBotsModule.botConfigs || {};
+
+  (WelcomeBotsModule.bots || []).forEach((b) => {
+    try {
+      const raw = localStorage.getItem(`cc_bot_cfg_${b.uid}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        WelcomeBotsModule.botConfigs[b.uid] = parsed;
+        if (typeof WelcomeBotsModule.setBotFreeApiKey === "function") {
+          WelcomeBotsModule.setBotFreeApiKey(b.uid, parsed);
+        }
+      }
+    } catch (_) {}
+  });
+
+  const origRoomHandler = WelcomeBotsModule.handleRoomUserMessage;
+  if (typeof origRoomHandler === "function") {
+    WelcomeBotsModule.handleRoomUserMessage = function(roomId, msgObj) {
+      if (this.roomReplyEnabled === false) return;
+      return origRoomHandler.call(this, roomId, msgObj);
+    };
+  }
+
+  const origB2bTick = WelcomeBotsModule.runBotToBotChatTick;
+  if (typeof origB2bTick === "function") {
+    WelcomeBotsModule.runBotToBotChatTick = function(roomId) {
+      if (this.botToBotEnabled === false) return;
+      return origB2bTick.call(this, roomId);
+    };
+  }
+})();
