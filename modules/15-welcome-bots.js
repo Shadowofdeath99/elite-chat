@@ -12,13 +12,21 @@ if (typeof window.__ccRef !== "function") {
 /**
  * وحدة البوتات الـ 10:
  * - 1 بوت مراقب إداري للكلمات المخلة والروابط والسبام (سيف النظام)
- * - 9 بوتات أعضاء طبيعيين بصلاحيات إدارية في الخلفية، بزمن كتابة حقيقي وأخطاء بسيطة طبيعية ومنع كامل للتداخل
+ * - 9 بوتات أعضاء يتكلمون مع بعضهم ومع الأعضاء باللهجة المصرية الطبيعية،
+ *   مع دعم ربط نماذج الذكاء الاصطناعي بدون برمجة وزمن كتابة حقيقي وأخطاء بسيطة ومنع للتداخل.
  */
 const WelcomeBotsModule = {
   enabled: true,
-  customWelcomeTemplate: "أهلاً {name}، نورت {room} 🌸",
+  egyptianMode: true,
+  customWelcomeTemplate: "أهلاً يا {name}، نورت {room} 🌸 عامل إيه؟",
 
-  // 1 بوت مراقب إداري فقط
+  // إعدادات ربط نموذج ذكاء اصطناعي بدون برمجة (يمكن ضبطها من localStorage أو system/bots_config)
+  aiConfig: {
+    endpoint: "",
+    apiKey: "",
+    model: "gpt-4o-mini"
+  },
+
   moderatorBot: {
     uid: "bot_06",
     name: "سيف النظام 🛡️",
@@ -30,46 +38,67 @@ const WelcomeBotsModule = {
     avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Saif"
   },
 
-  // 9 بوتات يتصرفون كأعضاء طبيعيين مع صلاحيات إدارية في الخلفية
   memberBots: [
-    { uid: "bot_01", name: "نور 🌸", gender: "female", rank: "smart_admin", role: "member_admin_bot", canModerate: true, avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Noor" },
-    { uid: "bot_02", name: "سارة ✨", gender: "female", rank: "smart_admin", role: "member_admin_bot", canModerate: true, avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Sara" },
-    { uid: "bot_03", name: "ليلى 💎", gender: "female", rank: "smart_admin", role: "member_admin_bot", canModerate: true, avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Layla" },
-    { uid: "bot_04", name: "ريم 🦋", gender: "female", rank: "smart_admin", role: "member_admin_bot", canModerate: true, avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Reem" },
-    { uid: "bot_05", name: "ملك 👑", gender: "female", rank: "smart_admin", role: "member_admin_bot", canModerate: true, avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Malak" },
-    { uid: "bot_07", name: "طارق ⚡", gender: "male", rank: "smart_admin", role: "member_admin_bot", canModerate: true, avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Tarek" },
-    { uid: "bot_08", name: "عمر 🎯", gender: "male", rank: "smart_admin", role: "member_admin_bot", canModerate: true, avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Omar" },
-    { uid: "bot_09", name: "زياد 🎵", gender: "male", rank: "smart_admin", role: "member_admin_bot", canModerate: true, avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Ziad" },
-    { uid: "bot_10", name: "آدم 🤖", gender: "male", rank: "smart_admin", role: "member_admin_bot", canModerate: true, avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Adam" }
+    { uid: "bot_01", name: "نور 🌸", gender: "female", rank: "smart_admin", role: "member_admin_bot", canModerate: true, vibe: "ودودة وهادية", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Noor" },
+    { uid: "bot_02", name: "سارة ✨", gender: "female", rank: "smart_admin", role: "member_admin_bot", canModerate: true, vibe: "مرحة وخفيفة الدم", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Sara" },
+    { uid: "bot_03", name: "ليلى 💎", gender: "female", rank: "smart_admin", role: "member_admin_bot", canModerate: true, vibe: "ذكية وراقية", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Layla" },
+    { uid: "bot_04", name: "ريم 🦋", gender: "female", rank: "smart_admin", role: "member_admin_bot", canModerate: true, vibe: "اجتماعية وبتحب الهزار", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Reem" },
+    { uid: "bot_05", name: "ملك 👑", gender: "female", rank: "smart_admin", role: "member_admin_bot", canModerate: true, vibe: "واثقة وصريحة", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Malak" },
+    { uid: "bot_07", name: "طارق ⚡", gender: "male", rank: "smart_admin", role: "member_admin_bot", canModerate: true, vibe: "سريع البديهة ومباشر", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Tarek" },
+    { uid: "bot_08", name: "عمر 🎯", gender: "male", rank: "smart_admin", role: "member_admin_bot", canModerate: true, vibe: "رايق وبيحب النقاش", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Omar" },
+    { uid: "bot_09", name: "زياد 🎵", gender: "male", rank: "smart_admin", role: "member_admin_bot", canModerate: true, vibe: "ذواق موسيقى ومزاججي", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Ziad" },
+    { uid: "bot_10", name: "آدم 🤖", gender: "male", rank: "smart_admin", role: "member_admin_bot", canModerate: true, vibe: "عملي وبيحب التكنولوجيا", avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=Adam" }
   ],
 
-  // قائمة الـ 10 كاملة للتوافق مع أي واجهة أو لوحة إدارة
   get bots() {
     return [this.moderatorBot, ...this.memberBots];
   },
 
-  // كلمات مخلة/مسيئة للرقابة الإدارية
   badWords: [
-    "شتيمة", "يلعن", "لعنة", "حقير", "تافه", "قذر", "وسخ", "كلب", "حمار", "غبي",
+    "شتيمة", "يلعن", "لعنة", "حقير", "تافه", "قذر", "وسخ", "كلب", "حمار", "غبي", "حيوان",
     "منحرف", "اباحي", "إباحي", "سكس", "قحب", "عرص", "خول", "شرموط", "متناك"
   ],
 
-  // قفل منع التداخل والتكرار
   _handledKeys: new Set(),
   _roomBusyUntil: {},
   _botCooldownUntil: {},
   _userSpamHistory: {},
   _boundRooms: new Set(),
+  _lastBotMsg: null,
+
+  normalizeArabicText(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه");
+  },
+
+  loadAiSettings() {
+    try {
+      const lsEp = localStorage.getItem("cc_bots_ai_endpoint") || "";
+      const lsKey = localStorage.getItem("cc_bots_ai_key") || "";
+      const lsModel = localStorage.getItem("cc_bots_ai_model") || "gpt-4o-mini";
+      if (lsEp) this.aiConfig.endpoint = lsEp.trim();
+      if (lsKey) this.aiConfig.apiKey = lsKey.trim();
+      if (lsModel) this.aiConfig.model = lsModel.trim();
+    } catch (_) {}
+  },
 
   syncSettingsFromDB() {
+    this.loadAiSettings();
     const handleCfg = (snap) => {
       const cfg = snap && typeof snap.val === "function" ? snap.val() : null;
       if (cfg) {
         this.enabled = cfg.enabled !== false;
         if (cfg.welcomeTemplate) this.customWelcomeTemplate = cfg.welcomeTemplate;
         if (Array.isArray(cfg.badWords) && cfg.badWords.length) {
-          this.badWords = cfg.badWords.map(w => String(w).toLowerCase().trim()).filter(Boolean);
+          this.badWords = cfg.badWords.map(w => this.normalizeArabicText(w).trim()).filter(Boolean);
         }
+        if (cfg.aiEndpoint) this.aiConfig.endpoint = String(cfg.aiEndpoint).trim();
+        if (cfg.aiApiKey) this.aiConfig.apiKey = String(cfg.aiApiKey).trim();
+        if (cfg.aiModel) this.aiConfig.model = String(cfg.aiModel).trim();
       }
     };
     if (window.CCDB && typeof window.CCDB.on === "function") {
@@ -78,10 +107,11 @@ const WelcomeBotsModule = {
       window.__ccRef("system/bots_config").on("value", handleCfg);
     }
     this.startRoomWatcher();
+    this.startPeerChatterLoop();
   },
 
   getOnlineBotsList(roomId) {
-    const list = [
+    return [
       {
         ...this.moderatorBot,
         room: roomId,
@@ -94,10 +124,9 @@ const WelcomeBotsModule = {
         room: roomId,
         status: "online",
         isBot: true,
-        bio: "عضو نشط في الغرفة بصلاحيات رقابية."
+        bio: `عضو في الروم (${b.vibe}) يتكلم بالمصري الطبيعي.`
       }))
     ];
-    return list;
   },
 
   getRoomRef(roomId) {
@@ -109,39 +138,47 @@ const WelcomeBotsModule = {
 
   pushMessage(roomId, botObj, text, extra = {}) {
     const ref = this.getRoomRef(roomId);
-    if (!ref || !text || !String(text).trim()) return;
+    const clean = String(text || "").trim();
+    if (!ref || !clean) return;
     const ts = (typeof firebase !== "undefined" && firebase.database && firebase.database.ServerValue)
       ? firebase.database.ServerValue.TIMESTAMP
       : Date.now();
 
-    return ref.push({
+    const payload = {
       uid: botObj.uid,
       name: botObj.name,
       rank: botObj.rank || "smart_admin",
       avatarUrl: botObj.avatar,
-      text: String(text).trim(),
+      text: clean,
       isBotMessage: true,
       role: botObj.role || "member_admin_bot",
       timestamp: ts,
       ...extra
-    });
+    };
+
+    if (!extra.isModAlert) {
+      this._lastBotMsg = {
+        roomId,
+        uid: botObj.uid,
+        name: botObj.name,
+        text: clean,
+        at: Date.now()
+      };
+    }
+
+    return ref.push(payload);
   },
 
-  // حساب زمن كتابة واقعي وبطيء نسبياً حسب طول الجملة
   calcTypingDelayMs(text) {
     const len = String(text || "").length;
-    const thinkMs = 1400 + Math.floor(Math.random() * 1800); // 1.4s - 3.2s تفكير
-    const perCharMs = 65 + Math.floor(Math.random() * 45);     // 65ms - 110ms لكل حرف
-    return Math.min(9500, Math.max(2200, thinkMs + len * perCharMs));
+    const thinkMs = 1500 + Math.floor(Math.random() * 1900);
+    const perCharMs = 68 + Math.floor(Math.random() * 42);
+    return Math.min(9500, Math.max(2300, thinkMs + len * perCharMs));
   },
 
-  // أخطاء إملائية/كيبورد بسيطة جداً تحاكي شخصاً طبيعياً
   applyHumanTypo(text) {
     const str = String(text || "");
-    if (str.length < 6) return { text: str, typo: false, corrected: str };
-
-    // نسبة بسيطة جداً (حوالي 18%) لوقوع خطأ خفيف
-    if (Math.random() > 0.18) {
+    if (str.length < 6 || Math.random() > 0.17) {
       return { text: str, typo: false, corrected: str };
     }
 
@@ -154,48 +191,37 @@ const WelcomeBotsModule = {
 
     const mode = Math.floor(Math.random() * 3);
     if (mode === 0 && origWord.length >= 4) {
-      // تبديل حرفين متجاورين
       const pos = Math.floor(Math.random() * (origWord.length - 1));
       const arr = origWord.split("");
       [arr[pos], arr[pos + 1]] = [arr[pos + 1], arr[pos]];
       badWord = arr.join("");
     } else if (mode === 1) {
-      // سقوط حرف من وسط الكلمة
       const pos = 1 + Math.floor(Math.random() * (origWord.length - 2));
       badWord = origWord.slice(0, pos) + origWord.slice(pos + 1);
     } else {
-      // تبديل همزة أو تاء مربوطة/هاء
       badWord = origWord.replace("ة", "ه").replace("أ", "ا").replace("إ", "ا");
     }
 
     if (badWord === origWord) return { text: str, typo: false, corrected: str };
-
     words[idx] = badWord;
-    return {
-      text: words.join(" "),
-      typo: true,
-      corrected: origWord
-    };
+    return { text: words.join(" "), typo: true, corrected: origWord };
   },
 
-  // فحص المخالفات: كلمات مخلة، روابط خارجية/ممنوعة، أو تكرار مزعج
   detectViolation(text, senderUid) {
     const raw = String(text || "").trim();
-    const lower = raw.toLowerCase();
+    const norm = this.normalizeArabicText(raw);
 
     for (const bad of this.badWords) {
-      if (bad && lower.includes(bad)) {
+      if (bad && norm.includes(bad)) {
         return { type: "profanity", reason: "استخدام ألفاظ غير لائقة" };
       }
     }
 
-    // رصد الروابط (http/https/www أو نطاقات شائعة)
     const hasLink = /(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|xyz|me|gg|tv|tk|ml|ga|cf))/i.test(raw);
     if (hasLink) {
       return { type: "link", reason: "نشر روابط داخل الدردشة" };
     }
 
-    // رصد التكرار السريع من نفس المستخدم
     const now = Date.now();
     const uidKey = senderUid || "anon";
     const hist = (this._userSpamHistory[uidKey] || []).filter(t => now - t < 7000);
@@ -208,26 +234,22 @@ const WelcomeBotsModule = {
     return null;
   },
 
-  // البوت المراقب الإداري يتولى المخالفة وحده دون تدخل بقية الأعضاء البوتات
   handleModerationAction(roomId, violation, sender) {
     const mod = this.moderatorBot;
     const now = Date.now();
     const cooldownKey = `${roomId}:${sender?.uid || sender?.name || "user"}:${violation.type}`;
-    if (this._botCooldownUntil[cooldownKey] && now < this._botCooldownUntil[cooldownKey]) {
-      return;
-    }
+    if (this._botCooldownUntil[cooldownKey] && now < this._botCooldownUntil[cooldownKey]) return;
     this._botCooldownUntil[cooldownKey] = now + 10000;
     this._roomBusyUntil[roomId] = now + 2500;
 
     const who = sender?.name || "عضو";
-    let reply = `⚠️ تنبيه إداري لـ «${who}»: يُرجى الالتزام بقوانين الغرفة (${violation.reason}).`;
-
+    let reply = `⚠️ تنبيه إداري لـ «${who}»: بلاش الكلمات دي عشان نحافظ على جو الروم.`;
     if (violation.type === "link") {
-      reply = `🛡️ تم رصد رابط من «${who}» — نشر الروابط غير مسموح به هنا حفاظاً على سلامة الأعضاء.`;
+      reply = `🛡️ «${who}» نشر اللينكات هنا ممنوع يا غالي حفاظاً على أمان الأعضاء.`;
     } else if (violation.type === "spam") {
-      reply = `🛡️ «${who}» تم رصد تكرار سريع للرسائل؛ خفّف الإرسال لتجنب الكتم أو الطرد المؤقت.`;
+      reply = `🛡️ «${who}» بلاش تكرار سريع ورا بعض عشان متاخدش كتم أو طرد مؤقت.`;
     } else if (violation.type === "profanity") {
-      reply = `🛡️ تحذير من النظام لـ «${who}»: الألفاظ المخلة مرفوضة تماماً وسيتم تطبيق إجراء إداري عند التكرار.`;
+      reply = `🛡️ تحذير من النظام لـ «${who}»: الألفاظ المخلة مرفوضة تماماً في الروم.`;
     }
 
     setTimeout(() => {
@@ -235,66 +257,109 @@ const WelcomeBotsModule = {
     }, 650);
   },
 
-  // اختيار عضو بوت واحد فقط متاح وغير مشغول
-  pickAvailableMemberBot(roomId, preferredName = "") {
+  pickAvailableMemberBot(roomId, preferredName = "", excludeUid = "") {
     const now = Date.now();
-    if (this._roomBusyUntil[roomId] && now < this._roomBusyUntil[roomId]) {
-      return null;
-    }
+    if (this._roomBusyUntil[roomId] && now < this._roomBusyUntil[roomId]) return null;
 
+    const candidates = this.memberBots.filter(b => b.uid !== excludeUid);
     if (preferredName) {
-      const firstWord = preferredName.split(" ")[0];
-      const matched = this.memberBots.find(b => b.name.includes(firstWord));
+      const firstToken = preferredName.split(" ")[0];
+      const matched = candidates.find(b => b.name.includes(firstToken));
       if (matched && (!this._botCooldownUntil[matched.uid] || now >= this._botCooldownUntil[matched.uid])) {
         return matched;
       }
     }
 
-    const freeBots = this.memberBots.filter(
+    const freeBots = candidates.filter(
       b => !this._botCooldownUntil[b.uid] || now >= this._botCooldownUntil[b.uid]
     );
     if (!freeBots.length) return null;
     return freeBots[Math.floor(Math.random() * freeBots.length)];
   },
 
-  // توليد رد طبيعي شبيه بكلام الأعضاء في الشات
-  generateNaturalReply(text, senderName) {
+  generateEgyptianReply(text, senderName, botObj, isBotPeer = false) {
     const t = String(text || "").trim();
-    const cleanName = String(senderName || "صديقنا").split(" ")[0];
+    const shortName = String(senderName || "يا صاحبي").split(" ")[0];
+    const persona = botObj?.vibe || "طبيعي";
 
-    if (/السلام|هاي|هلا|اهلا|أهلا|مرحبا|صباح|مساء/i.test(t)) {
+    if (/السلام|هاي|هلا|اهلا|أهلا|مرحبا|صباح|مساء|ازيك|عامل ايه|اخبارك/i.test(t)) {
       const pool = [
-        `أهلاً بيك يا ${cleanName}، منور الغرفة`,
-        `هلا والله بـ ${cleanName}، عامل إيه اليوم؟`,
-        `يا مرحب يا ${cleanName}، إيه الأخبار عندك`
+        `أهلاً بيك يا ${shortName}، نورت الدنيا، عامل إيه النهاردة؟`,
+        `يا هلا يا ${shortName}، تمام الحمد لله، إنت أخبارك إيه؟`,
+        `منور يا ${shortName}، الجو رايق هنا، تحكي إيه؟`
       ];
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    if (/[؟?]|كيف|عامل|ايه رايك|رأيك|فين|موجود|حد هنا/i.test(t)) {
+    if (/[؟?]|ليه|ازاي|ايه رايك|رأيك|فين|موجود|حد هنا|بجد/i.test(t)) {
       const pool = [
-        `تمام الحمد لله يا ${cleanName}، وإنت أخبارك إيه؟`,
-        `أنا متابع معاكم هنا، قول رأيك إنت يا ${cleanName}`,
-        `والله الجو رايق في الغرفة النهاردة، إنت إيه اللي شاغلك`
+        `بصراحة يا ${shortName} الموضوع محتاج قعدة، إنت شايف إيه؟`,
+        `والله يا ${shortName} أنا شايف إن الكلام ده منطقي جداً بس حسب الموقف`,
+        `اسألني أنا يا ${shortName}، الدنيا ماشية حلو والروم شغال تمام`
       ];
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    if (/ضحك|هه|😂|🤣|جميل|حلو|تمام|صح|مظبوط/i.test(t)) {
+    if (/ضحك|هه|😂|🤣|جميل|حلو|تمام|صح|مظبوط|جامد|عاش/i.test(t)) {
       const pool = [
-        `فعلاً كلامك مظبوط يا ${cleanName}`,
-        `ههههه حلوة دي يا ${cleanName}`,
-        `اتفق معاك جداً في النقطة دي`
+        `ههههه حلوة دي يا ${shortName}، جبتها منين؟`,
+        `عاش والله يا ${shortName}، كلامك مظبوط مية في المية`,
+        `ههههه ضحكتني بجد يا ${shortName}، كمل`
       ];
       return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    if (isBotPeer) {
+      const peerPool = [
+        `يا ${shortName} أنا معاك في اللي بتقوله، بس خلينا نشوف رأي باقي الناس`,
+        `ههههه يا ${shortName} إنت دايماً بتجيبها على الجرح، إيه اللي جد معاك؟`,
+        `تمام يا ${shortName}، أنا كنت لسه بفكر في نفس الكلام (${persona})`
+      ];
+      return peerPool[Math.floor(Math.random() * peerPool.length)];
     }
 
     const generalPool = [
-      `كلام جميل يا ${cleanName}، كمل معانا`,
-      `سمعناك يا ${cleanName}، إيه رأي الباقي؟`,
-      `بصراحة وجهة نظر كويسة يا ${cleanName}`
+      `يا سلام عليك يا ${shortName}، كلامك زي الفل`,
+      `سمعناك يا ${shortName}، إيه اللي مخليك رايق كده؟`,
+      `مزبوط يا ${shortName}، إحنا متابعين معاك هنا`
     ];
     return generalPool[Math.floor(Math.random() * generalPool.length)];
+  },
+
+  async generateSmartReply(text, senderName, botObj, isBotPeer = false) {
+    this.loadAiSettings();
+    if (this.aiConfig.endpoint && this.aiConfig.apiKey) {
+      try {
+        const res = await fetch(this.aiConfig.endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${this.aiConfig.apiKey}`
+          },
+          body: JSON.stringify({
+            model: this.aiConfig.model || "gpt-4o-mini",
+            messages: [
+              {
+                role: "system",
+                content: `أنت عضو دردشة عربي تتحدث باللهجة المصرية الطبيعية الخفيفة والودودة كإنسان عادي في شات صوتي/كتابي. اسمك ${botObj.name} وشخصيتك ${botObj.vibe}. رد بجملة واحدة قصيرة وطبيعية بدون أسلوب آلي.`
+              },
+              {
+                role: "user",
+                content: `${senderName} قال: "${text}"`
+              }
+            ],
+            max_tokens: 80,
+            temperature: 0.85
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const aiText = data?.choices?.[0]?.message?.content?.trim();
+          if (aiText) return aiText;
+        }
+      } catch (_) {}
+    }
+    return this.generateEgyptianReply(text, senderName, botObj, isBotPeer);
   },
 
   triggerWelcome(roomId, newUser) {
@@ -316,7 +381,7 @@ const WelcomeBotsModule = {
       : null;
     const roomTitle = roomObj ? roomObj.name : "الغرفة";
     const rawMsg = this.customWelcomeTemplate
-      .replace("{name}", newUser.name || "عضو")
+      .replace("{name}", newUser.name || "يا غالي")
       .replace("{room}", roomTitle);
 
     const draft = this.applyHumanTypo(rawMsg);
@@ -332,8 +397,10 @@ const WelcomeBotsModule = {
     }, delay);
   },
 
-  onUserMessage(roomId, text, sender, msgKey = "") {
-    if (!this.enabled || !sender || sender.isBot || sender.isBotMessage) return;
+  async onUserMessage(roomId, text, sender, msgKey = "", isBotPeer = false) {
+    if (!this.enabled || !sender) return;
+    if (!isBotPeer && (sender.isBot || sender.isBotMessage)) return;
+
     const activeRoom = roomId || window.currentRoom || window.currentRoomId || "general";
     const cleanText = String(text || "").trim();
     if (!cleanText) return;
@@ -349,34 +416,34 @@ const WelcomeBotsModule = {
       this._handledKeys.delete(first);
     }
 
-    // 1. أولوية قصوى للبوت المراقب الإداري في حال وجود مخالفة
-    const violation = this.detectViolation(cleanText, sender.uid);
-    if (violation) {
-      this.handleModerationAction(activeRoom, violation, sender);
-      return;
+    // 1. أولوية قصوى للبوت المراقب الإداري للكلمات المخلة والروابط والسبام
+    if (!isBotPeer) {
+      const violation = this.detectViolation(cleanText, sender.uid);
+      if (violation) {
+        this.handleModerationAction(activeRoom, violation, sender);
+        return;
+      }
     }
 
-    // 2. التحقق من ذكر اسم أحد الأعضاء البوتات أو وجود سؤال/حديث طبيعي
+    // 2. اختيار عضو بوت واحد فقط متاح وغير مشغول
     const mentionedBot = this.memberBots.find(b => {
       const firstToken = b.name.split(" ")[0];
-      return firstToken && cleanText.includes(firstToken);
+      return firstToken && cleanText.includes(firstToken) && b.uid !== sender.uid;
     });
 
-    // في الرسائل العادية غير الموجهة: يرد عضو واحد فقط بنسبة هادئة (35%) حتى لا يكون هناك إغراق
-    const isDirect = Boolean(mentionedBot) || /[؟?]|كيف|عامل|ايه|فين|موجود/i.test(cleanText);
-    if (!isDirect && Math.random() > 0.35) {
-      return;
-    }
+    const isDirect = Boolean(mentionedBot) || /[؟?]|ليه|ازاي|ايه|فين|موجود|عامل/i.test(cleanText);
+    const chance = isBotPeer ? 0.35 : (isDirect ? 0.9 : 0.45);
+    if (Math.random() > chance) return;
 
-    const chosenBot = this.pickAvailableMemberBot(activeRoom, mentionedBot ? mentionedBot.name : "");
+    const chosenBot = this.pickAvailableMemberBot(activeRoom, mentionedBot ? mentionedBot.name : "", sender.uid);
     if (!chosenBot) return;
 
     const now = Date.now();
-    this._botCooldownUntil[chosenBot.uid] = now + 12000;
-    this._roomBusyUntil[activeRoom] = now + 5000;
+    this._botCooldownUntil[chosenBot.uid] = now + 13000;
+    this._roomBusyUntil[activeRoom] = now + 5200;
 
-    const naturalText = this.generateNaturalReply(cleanText, sender.name);
-    const draft = this.applyHumanTypo(naturalText);
+    const rawReply = await this.generateSmartReply(cleanText, sender.name, chosenBot, isBotPeer);
+    const draft = this.applyHumanTypo(rawReply);
     const delay = this.calcTypingDelayMs(draft.text);
 
     setTimeout(() => {
@@ -393,7 +460,45 @@ const WelcomeBotsModule = {
     this.onUserMessage(roomId, cleanText, { name: senderName, isBot: false });
   },
 
-  // مراقبة رسائل الغرفة النشطة تلقائياً لضمان عمل المراقب والأعضاء حتى لو لم يُستدعَ يدويًا
+  // حوار دوري هادئ بين الأعضاء البوتات وبعضهم باللهجة المصرية الطبيعية
+  startPeerChatterLoop() {
+    if (this._peerLoopTimer) return;
+    const starters = [
+      "الجو حلو النهاردة في الروم، مين صاحي ورايق؟",
+      "يا جماعة إيه أخباركم النهاردة، الدنيا ماشية إزاي؟",
+      "حد جرب يسمع أغنية رايقة النهاردة ولا كله مشغول؟",
+      "بصراحة قعدة الروم النهاردة مختلفة، إيه الجديد عندكم؟"
+    ];
+
+    this._peerLoopTimer = setInterval(() => {
+      if (!this.enabled) return;
+      const roomId = window.currentRoom || window.currentRoomId || "general";
+      const now = Date.now();
+      if (this._roomBusyUntil[roomId] && now < this._roomBusyUntil[roomId]) return;
+
+      // لو في رسالة أخيرة من عضو بوت خلال آخر 35 ثانية، عضو تاني يرد عليه أحياناً
+      if (this._lastBotMsg && this._lastBotMsg.roomId === roomId && (now - this._lastBotMsg.at) < 35000 && Math.random() < 0.55) {
+        const peerSender = { uid: this._lastBotMsg.uid, name: this._lastBotMsg.name, isBot: true };
+        this.onUserMessage(roomId, this._lastBotMsg.text, peerSender, `peer_${now}`, true);
+        return;
+      }
+
+      // أو عضو يفتح كلام طبيعي هادئ
+      if (Math.random() < 0.45) {
+        const starterBot = this.pickAvailableMemberBot(roomId);
+        if (!starterBot) return;
+        this._botCooldownUntil[starterBot.uid] = now + 18000;
+        this._roomBusyUntil[roomId] = now + 5000;
+        const line = starters[Math.floor(Math.random() * starters.length)];
+        const draft = this.applyHumanTypo(line);
+        const delay = this.calcTypingDelayMs(draft.text);
+        setTimeout(() => {
+          this.pushMessage(roomId, starterBot, draft.text);
+        }, delay);
+      }
+    }, 22000);
+  },
+
   startRoomWatcher() {
     const bindCurrent = () => {
       const roomId = window.currentRoom || window.currentRoomId || "general";
@@ -418,9 +523,8 @@ const WelcomeBotsModule = {
           const myUid = (typeof currentUser !== "undefined" && currentUser && currentUser.uid)
             ? currentUser.uid
             : (window.currentUser && window.currentUser.uid);
-          // يتولى المرسل نفسه تشغيل المعالجة لتجنب قيام عدة متصفحات بالرد على نفس الرسالة
           if (myUid && m.uid && m.uid !== myUid) return;
-          this.onUserMessage(roomId, m.text || "", { uid: m.uid, name: m.name, isBot: false }, snap.key);
+          this.onUserMessage(roomId, m.text || "", { uid: m.uid, name: m.name, isBot: false }, snap.key, false);
         });
       }
     };
