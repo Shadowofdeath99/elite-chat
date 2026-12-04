@@ -677,3 +677,130 @@ Object.assign(CodyModalsSuite, {
 CodyModalsSuite.listenRoomGiftBroadcast();
 
 }
+
+
+/* === Unified Profile Cover, Avatar & Music Enhancer === */
+(function () {
+  if (window.__ccProfileMediaEnhancerLoaded) return;
+  window.__ccProfileMediaEnhancerLoaded = true;
+
+  function resolveBotProfile(uid) {
+    if (typeof WelcomeBotsModule === "undefined" || !Array.isArray(WelcomeBotsModule.bots)) return null;
+    const bot = WelcomeBotsModule.bots.find((b) => b.uid === uid);
+    if (!bot) return null;
+    return {
+      uid: bot.uid,
+      name: bot.name,
+      bio: bot.bio || "",
+      avatar: bot.avatar || "",
+      cover: bot.cover || "",
+      musicUrl: bot.musicUrl || "",
+      musicTitle: bot.musicTitle || "موسيقا البروفايل",
+      rank: "member",
+      isBot: false
+    };
+  }
+
+  function injectMediaHeader(profile) {
+    const modal = document.getElementById("profile-modal");
+    if (!modal || !profile) return;
+    modal.classList.remove("hidden");
+    modal.style.display = "flex";
+
+    const container =
+      document.getElementById("profile-modal-content") ||
+      modal.querySelector(".modal-body, .bg-slate-900, .bg-white, div") ||
+      modal;
+
+    let box = container.querySelector("#cc-profile-media-header");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "cc-profile-media-header";
+      container.prepend(box);
+    }
+
+    const coverUrl = profile.cover || profile.coverUrl || "";
+    const avatarUrl = profile.avatar || profile.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.name || "User")}`;
+    const musicUrl = profile.musicUrl || profile.profileMusic || "";
+    const musicTitle = profile.musicTitle || "موسيقا البروفايل";
+    const safeName = String(profile.name || "مستخدم").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const safeBio = String(profile.bio || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    box.style.cssText = "position:relative;margin-bottom:12px;border-radius:14px;overflow:hidden;background:#0f172a;border:1px solid rgba(148,163,184,0.25);";
+    box.innerHTML = `
+      <div style="height:125px;width:100%;background:${coverUrl ? `url('${coverUrl.replace(/'/g, "%27")}') center/cover no-repeat` : "linear-gradient(135deg,#0f172a,#1e293b)"};position:relative;"></div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 14px 12px;margin-top:-34px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:flex-end;gap:10px;">
+          <img src="${avatarUrl.replace(/"/g, "&quot;")}" alt="${safeName}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #0f172a;background:#1e293b;">
+          <div style="padding-bottom:2px;">
+            <div style="font-weight:800;font-size:15px;color:#fff;">${safeName}</div>
+            ${safeBio ? `<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">${safeBio}</div>` : ""}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+          ${musicUrl ? `<button type="button" id="cc-profile-music-btn" style="padding:6px 12px;border-radius:999px;border:none;background:#e11d48;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">🎵 ${String(musicTitle).replace(/</g, "&lt;")}</button>` : ""}
+          <button type="button" id="cc-profile-friend-btn" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:#1e293b;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">➕ إضافة صديق</button>
+        </div>
+      </div>
+    `;
+
+    const musicBtn = box.querySelector("#cc-profile-music-btn");
+    if (musicBtn && musicUrl) {
+      musicBtn.onclick = () => {
+        if (typeof WelcomeBotsModule !== "undefined" && typeof WelcomeBotsModule.playBotMusic === "function") {
+          WelcomeBotsModule.playBotMusic({ musicUrl });
+        } else {
+          if (!window.__ccSharedProfileAudio) window.__ccSharedProfileAudio = new Audio();
+          if (window.__ccSharedProfileAudio.src === musicUrl && !window.__ccSharedProfileAudio.paused) {
+            window.__ccSharedProfileAudio.pause();
+          } else {
+            window.__ccSharedProfileAudio.src = musicUrl;
+            window.__ccSharedProfileAudio.play().catch(() => {});
+          }
+        }
+      };
+    }
+
+    const friendBtn = box.querySelector("#cc-profile-friend-btn");
+    if (friendBtn) {
+      friendBtn.onclick = () => {
+        const me = (typeof currentUser !== "undefined" && currentUser) ? currentUser : (window.currentUser || { uid: "guest_user", name: "زائر" });
+        if (typeof WelcomeBotsModule !== "undefined" && WelcomeBotsModule.bots.some((b) => b.uid === profile.uid)) {
+          const res = WelcomeBotsModule.requestFriendship(profile.uid, me);
+          alert(res.message || "تم إرسال طلب الصداقة.");
+        } else if (window.__ccRef && me.uid && profile.uid && me.uid !== profile.uid) {
+          window.__ccRef(`friend_requests/${profile.uid}/${me.uid}`).set({
+            uid: me.uid,
+            name: me.name || "مستخدم",
+            at: Date.now()
+          }).then(() => alert("تم إرسال طلب الصداقة.")).catch(() => {});
+        }
+      };
+    }
+  }
+
+  const prevOpenProfile = window.openProfileModal;
+  window.openProfileModal = async function (targetUid) {
+    const botProfile = resolveBotProfile(targetUid);
+    if (botProfile) {
+      injectMediaHeader(botProfile);
+      return;
+    }
+
+    if (typeof prevOpenProfile === "function") {
+      try { await prevOpenProfile(targetUid); } catch (_) {}
+    }
+
+    let prof = null;
+    try {
+      if (window.__ccRef && targetUid) {
+        const snap = await window.__ccRef(`profiles/${targetUid}`).once("value");
+        if (snap && typeof snap.val === "function") prof = snap.val();
+      }
+    } catch (_) {}
+
+    if (prof) {
+      injectMediaHeader({ uid: targetUid, ...prof });
+    }
+  };
+})();
