@@ -171,7 +171,7 @@ if (typeof window.__ccRef !== "function") {
     const db = firebase.database();
     const eventId = `${p.uid}_${Date.now()}`;
 
-    const entRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/vip_entrance`) : window.__ccRef(`rooms/${roomId}/vip_entrance`);
+    const entRef = window.CCDB ? window.CCDB.ref(`rooms/${roomId}/vip_entrance`) : window.__ccRef(`rooms/${targetRoomId}/vip_entrance`);
     if (entRef) entRef.set({
       id: eventId,
       uid: p.uid,
@@ -220,11 +220,11 @@ if (typeof window.__ccRef !== "function") {
       fxQueue.push(data);
       processQueue();
     };
-    const roomId = (typeof currentRoom !== "undefined" && currentRoom) || window.currentRoom || window.currentRoomId || "general";
+    const targetRoomId = (typeof currentRoom !== "undefined" && currentRoom) || window.currentRoom || window.currentRoomId || roomId || "general";
     if (window.CCDB && typeof window.CCDB.on === "function") {
-      window.CCDB.on(`vip_entrance_${roomId}`, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
-    } else if (!window.__ccVipEntranceBound_${roomId}) {
-      window.__ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
+      window.CCDB.on(`vip_entrance_${targetRoomId}`, `rooms/${targetRoomId}/vip_entrance`, "value", handleEntrance);
+    } else if (!window.__ccVipEntranceBound_${targetRoomId}) {
+      window.__ccRef(`rooms/${targetRoomId}/vip_entrance`).on("value", handleEntrance);
     }
   }
 
@@ -250,11 +250,11 @@ if (typeof window.__ccRef !== "function") {
         }, 50);
       }
     });
-    const roomId = (typeof currentRoom !== "undefined" && currentRoom) || window.currentRoom || window.currentRoomId || "general";
+    const targetRoomId = (typeof currentRoom !== "undefined" && currentRoom) || window.currentRoom || window.currentRoomId || roomId || "general";
     if (window.CCDB && typeof window.CCDB.on === "function") {
-      window.CCDB.on(`vip_entrance_${roomId}`, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
-    } else if (!window.__ccVipEntranceBound_${roomId}) {
-      window.__ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
+      window.CCDB.on(`vip_entrance_${targetRoomId}`, `rooms/${targetRoomId}/vip_entrance`, "value", handleEntrance);
+    } else if (!window.__ccVipEntranceBound_${targetRoomId}) {
+      window.__ccRef(`rooms/${targetRoomId}/vip_entrance`).on("value", handleEntrance);
     }
   }
 

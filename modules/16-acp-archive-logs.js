@@ -390,3 +390,29 @@ window.openAcpModal = function(tabName = "bots") {
     window.launchFullAcp("bots");
   });
 })();
+
+
+window.launchFullAcp = function(tabName = "bots") {
+  if (typeof window.openFullAdminControlPanel === "function") {
+    try { window.openFullAdminControlPanel(); } catch (err) { console.error(err); }
+  }
+  const proOverlay = document.getElementById("cc-full-acp-overlay");
+  if (proOverlay) {
+    proOverlay.style.display = "flex";
+    proOverlay.classList.remove("hidden");
+  }
+  const modal = document.getElementById("acp-modal");
+  if (modal) {
+    modal.classList.remove("hidden");
+    modal.style.display = "flex";
+  }
+  if (window.AcpArchiveModule) {
+    if (typeof AcpArchiveModule.switchAcpTab === "function") {
+      try { AcpArchiveModule.switchAcpTab(tabName); } catch (_) {}
+    } else if (typeof AcpArchiveModule.loadAcpBotsManager === "function") {
+      try { AcpArchiveModule.loadAcpBotsManager(); } catch (_) {}
+    }
+  }
+};
+window.openAcpPanel = window.launchFullAcp;
+window.openAcpModal = window.launchFullAcp;
