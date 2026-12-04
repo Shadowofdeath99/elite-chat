@@ -144,6 +144,86 @@ if (typeof window.__ccRef !== "function") {
   };
   window.BotApiKeyManager.loadFromStorage();
 
+
+  function detectApiTarget(apiKey, rawEndpoint, rawModel) {
+    const key = String(apiKey || "").trim();
+    const ep = String(rawEndpoint || "").trim();
+    const mod = String(rawModel || "").trim();
+
+    if (ep) {
+      return { provider: "custom", endpoint: ep, model: mod || "gpt-4o-mini", apiKey: key };
+    }
+    if (key.startsWith("AIza")) {
+      const m = mod && !mod.startsWith("gpt-") ? mod : "gemini-2.0-flash";
+      return {
+        provider: "gemini",
+        endpoint: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`,
+        model: m,
+        apiKey: key
+      };
+    }
+    if (key.startsWith("gsk_")) {
+      return {
+        provider: "openai_compat",
+        endpoint: "https://api.groq.com/openai/v1/chat/completions",
+        model: mod && !mod.startsWith("gpt-") ? mod : "llama-3.3-70b-versatile",
+        apiKey: key
+      };
+    }
+    if (key.startsWith("sk-or-")) {
+      return {
+        provider: "openai_compat",
+        endpoint: "https://openrouter.ai/api/v1/chat/completions",
+        model: mod || "openai/gpt-4o-mini",
+        apiKey: key
+      };
+    }
+    return {
+      provider: "openai_compat",
+      endpoint: "https://api.openai.com/v1/chat/completions",
+      model: mod || "gpt-4o-mini",
+      apiKey: key
+    };
+  }
+
+  async function callAiWithTarget(target, systemPrompt, userPrompt, maxTokens = 70) {
+    if (!target || !target.apiKey || !target.endpoint) return null;
+    if (target.provider === "gemini") {
+      const res = await fetch(target.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: { maxOutputTokens: maxTokens, temperature: 0.85 }
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+    }
+
+    const res = await fetch(target.endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${target.apiKey}`
+      },
+      body: JSON.stringify({
+        model: target.model || "gpt-4o-mini",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
+        ],
+        max_tokens: maxTokens,
+        temperature: 0.85
+      })
+    });
+    if (!res.ok) throw new Error(`AI HTTP ${res.status}`);
+    const data = await res.json();
+    return data?.choices?.[0]?.message?.content?.trim() || null;
+  }
+
 const WelcomeBotsModule = {
   enabled: true,
   egyptianMode: true,
@@ -895,12 +975,12 @@ if (document.readyState === "loading") {
   WelcomeBotsModule.generateHumanEgyptianReply = async function(bot, promptText, contextHint = "") {
     if (!bot || this.isRudeText(promptText)) return null;
 
-    const specificCfg = (this.botKeys && this.botKeys[bot.uid]) || (this.botConfigs && this.botConfigs[bot.uid]) || {};
+    const mgr = window.BotApiKeyManager;
+    const botsArr = Array.isArray(this.bots) ? this.bots : [];
+    const botIndex = Math.max(0, botsArr.findIndex(b => b.uid === bot.uid));
     const globalCfg = this.aiConfig || {};
-    const effectiveApiKey = (specificCfg.apiKey || "").trim() || (globalCfg.apiKey || "").trim();
-    const effectiveEndpoint = (specificCfg.endpoint || "").trim() || (globalCfg.endpoint || "").trim() || "https://api.openai.com/v1/chat/completions";
-    const effectiveModel = (specificCfg.model || "").trim() || (globalCfg.model || "").trim() || "gpt-4o-mini";
-    const cfg = { endpoint: effectiveEndpoint, apiKey: effectiveApiKey, model: effectiveModel };
+    const sysPrompt = `اسمك ${bot.name} وطبعك (${bot.vibe || "بنت مصرية طبيعية خفيفة الظل"}). اتكلمي بالمصري الدارج الطبيعي جداً واختصري في جملة أو جملتين قصيرتين بدون أي كلام رسمي أو إيحاء إنك بوت أو ذكاء اصطناعي، وفي حدود الأدب والاحترام. ${contextHint}`;
+
     const fallbackPool = [
       "أمّال أنا هنا بعمل إيه يا عسل؟ 😄",
       "ما كلنا موجودين أهو، نظرك ضعف ولا إيه يا عم؟ 😂",
@@ -910,36 +990,36 @@ if (document.readyState === "loading") {
     ];
     const fallback = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
 
-    if (cfg.endpoint && cfg.apiKey) {
-      try {
-        const res = await fetch(cfg.endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${cfg.apiKey}`
-          },
-          body: JSON.stringify({
-            model: cfg.model || "gpt-4o-mini",
-            messages: [
-              {
-                role: "system",
-                content: `اسمك ${bot.name} وطبعك (${bot.vibe || "مصري طبيعي خفيف الدم"}). اتكلم بالمصري الدارج الطبيعي جداً واختصر في جملة أو جملتين قصيرتين بدون أي كلام رسمي أو إيحاء إنك بوت أو ذكاء اصطناعي، وفي حدود الأدب والاحترام. ${contextHint}`
-              },
-              { role: "user", content: String(promptText) }
-            ],
-            max_tokens: 65,
-            temperature: 0.8
-          })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const content = data?.choices?.[0]?.message?.content;
-          if (content) return this.sanitizeEgyptianHumanReply(content, fallback);
-        }
-      } catch (_) {}
+    let lease = mgr ? mgr.acquireKeyForBot(bot.uid, botIndex, false) : null;
+    const candidateKeys = [];
+    if (lease && lease.apiKey) candidateKeys.push({ lease, key: lease.apiKey, model: lease.model || globalCfg.model, ep: lease.endpoint || globalCfg.endpoint });
+    if (globalCfg.apiKey && (!lease || globalCfg.apiKey !== lease.apiKey)) {
+      candidateKeys.push({ lease: null, key: globalCfg.apiKey, model: globalCfg.model, ep: globalCfg.endpoint });
     }
 
-    if (!cfg.apiKey) return null;
+    for (const cand of candidateKeys) {
+      try {
+        const target = detectApiTarget(cand.key, cand.ep, cand.model);
+        const content = await callAiWithTarget(target, sysPrompt, String(promptText), 65);
+        if (cand.lease && mgr) mgr.releaseKeyForBot(bot.uid);
+        if (content) return this.sanitizeEgyptianHumanReply(content, fallback);
+      } catch (_) {
+        if (cand.lease && mgr) mgr.releaseKeyForBot(bot.uid);
+        const resLease = mgr ? mgr.acquireKeyForBot(bot.uid, botIndex, true) : null;
+        if (resLease && resLease.apiKey) {
+          try {
+            const resTarget = detectApiTarget(resLease.apiKey, resLease.endpoint || globalCfg.endpoint, resLease.model || globalCfg.model);
+            const resContent = await callAiWithTarget(resTarget, sysPrompt, String(promptText), 65);
+            mgr.releaseKeyForBot(bot.uid);
+            if (resContent) return this.sanitizeEgyptianHumanReply(resContent, fallback);
+          } catch (_) {
+            mgr.releaseKeyForBot(bot.uid);
+          }
+        }
+      }
+    }
+
+    if (!candidateKeys.length) return null;
     return this.sanitizeEgyptianHumanReply(fallback, fallback);
   };
 
