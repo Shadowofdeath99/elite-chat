@@ -352,3 +352,41 @@ window.openAcpModal = function(tabName = "bots") {
     wire();
   }
 })();
+
+
+window.launchFullAcp = function(tabName = "bots") {
+  if (typeof window.openFullAdminControlPanel === "function") {
+    try { window.openFullAdminControlPanel(); } catch (_) {}
+  }
+  const modal = document.getElementById("acp-modal");
+  if (modal) {
+    modal.classList.remove("hidden");
+    modal.style.display = "flex";
+  }
+  if (window.AcpArchiveModule) {
+    if (typeof AcpArchiveModule.switchAcpTab === "function") {
+      try { AcpArchiveModule.switchAcpTab(tabName); } catch (_) {}
+    } else if (typeof AcpArchiveModule.loadAcpBotsManager === "function") {
+      try { AcpArchiveModule.loadAcpBotsManager(); } catch (_) {}
+    }
+  }
+};
+
+window.openAcpPanel = function(tabName = "bots") {
+  window.launchFullAcp(tabName);
+};
+
+window.openAcpModal = function(tabName = "bots") {
+  window.launchFullAcp(tabName);
+};
+
+(function bindMasterAcpButtonOnce() {
+  if (window.__ccMasterAcpBound) return;
+  window.__ccMasterAcpBound = true;
+  document.addEventListener("click", function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest("#acp-nav-btn, [data-acp-trigger]") : null;
+    if (!btn) return;
+    e.preventDefault();
+    window.launchFullAcp("bots");
+  });
+})();
