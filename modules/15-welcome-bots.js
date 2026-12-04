@@ -198,7 +198,10 @@ if (typeof window.__ccRef !== "function") {
           generationConfig: { maxOutputTokens: maxTokens, temperature: 0.85 }
         })
       });
-      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => "");
+        throw new Error(`Gemini HTTP ${res.status}: ${errBody.slice(0, 140)}`);
+      }
       const data = await res.json();
       return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
     }
@@ -219,7 +222,10 @@ if (typeof window.__ccRef !== "function") {
         temperature: 0.85
       })
     });
-    if (!res.ok) throw new Error(`AI HTTP ${res.status}`);
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => "");
+      throw new Error(`AI HTTP ${res.status}: ${errBody.slice(0, 140)}`);
+    }
     const data = await res.json();
     return data?.choices?.[0]?.message?.content?.trim() || null;
   }
@@ -1077,7 +1083,8 @@ if (document.readyState === "loading") {
         const content = await callAiWithTarget(target, sysPrompt, String(promptText), 75);
         if (cand.lease && mgr) mgr.releaseKeyForBot(bot.uid);
         if (content) return this.sanitizeEgyptianHumanReply(content, analyzedFallback);
-      } catch (_) {
+      } catch (err) {
+        console.warn(`[BotAI:${bot.name}] Key attempt failed:`, err?.message || err);
         if (cand.lease && mgr) mgr.releaseKeyForBot(bot.uid);
         const resLease = mgr ? mgr.acquireKeyForBot(bot.uid, botIndex, true) : null;
         if (resLease && resLease.apiKey) {
@@ -1289,58 +1296,3 @@ if (document.readyState === "loading") {
       }, 1800);
     }
   };
-
-
-(function attachPerBotKeyFailover() {
-  if (typeof WelcomeBotsModule === "undefined" || WelcomeBotsModule._keyFailoverAttached) return;
-  WelcomeBotsModule._keyFailoverAttached = true;
-
-  const origGen = typeof WelcomeBotsModule.generateSmartReply === "function"
-    ? WelcomeBotsModule.generateSmartReply.bind(WelcomeBotsModule)
-    : null;
-
-  if (origGen) {
-    WelcomeBotsModule.generateSmartReply = async function(text, senderName, botObj, isBotPeer = false) {
-      const mgr = window.BotApiKeyManager;
-      const botsArr = Array.isArray(this.bots) ? this.bots : [];
-      const botUid = (botObj && botObj.uid) || "bot_unknown";
-      const idx = Math.max(0, botsArr.findIndex(b => b.uid === botUid));
-
-      const prevGlobalKey = this.aiConfig.apiKey;
-      const prevGlobalModel = this.aiConfig.model;
-      const prevGlobalEp = this.aiConfig.endpoint;
-
-      let lease = mgr ? mgr.acquireKeyForBot(botUid, idx, false) : null;
-      if (lease && lease.apiKey) {
-        this.aiConfig.apiKey = lease.apiKey;
-        if (lease.model) this.aiConfig.model = lease.model;
-        if (lease.endpoint) this.aiConfig.endpoint = lease.endpoint;
-      }
-
-      try {
-        return await origGen(text, senderName, botObj, isBotPeer);
-      } catch (err) {
-        if (mgr) {
-          mgr.releaseKeyForBot(botUid);
-          const fallbackLease = mgr.acquireKeyForBot(botUid, idx, true);
-          if (fallbackLease && fallbackLease.apiKey) {
-            this.aiConfig.apiKey = fallbackLease.apiKey;
-            if (fallbackLease.model) this.aiConfig.model = fallbackLease.model;
-            if (fallbackLease.endpoint) this.aiConfig.endpoint = fallbackLease.endpoint;
-            try {
-              return await origGen(text, senderName, botObj, isBotPeer);
-            } finally {
-              mgr.releaseKeyForBot(botUid);
-            }
-          }
-        }
-        throw err;
-      } finally {
-        if (mgr) mgr.releaseKeyForBot(botUid);
-        this.aiConfig.apiKey = prevGlobalKey;
-        this.aiConfig.model = prevGlobalModel;
-        this.aiConfig.endpoint = prevGlobalEp;
-      }
-    };
-  }
-})();
