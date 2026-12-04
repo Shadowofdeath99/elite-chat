@@ -1429,4 +1429,8 @@ if (typeof window.__ccRef !== "function") {
     applySpecialUpgrade
   };
   window.openAcpArchiveModal = openFullAdminControlPanel;
+window.openFullAdminControlPanel = openFullAdminControlPanel;
+  window.openAcpModal = function() {
+    return openFullAdminControlPanel();
+  };
 })();
