@@ -120,6 +120,16 @@ const WelcomeBotsModule = {
         if (cfg.aiEndpoint) this.aiConfig.endpoint = String(cfg.aiEndpoint).trim();
         if (cfg.aiApiKey) this.aiConfig.apiKey = String(cfg.aiApiKey).trim();
         if (cfg.aiModel) this.aiConfig.model = String(cfg.aiModel).trim();
+        if (typeof cfg.botToBotEnabled === "boolean") this.botToBotEnabled = cfg.botToBotEnabled;
+        if (typeof cfg.roomReplyEnabled === "boolean") this.roomReplyEnabled = cfg.roomReplyEnabled;
+        if (cfg.botConfigs && typeof cfg.botConfigs === "object") {
+          this.botConfigs = { ...(this.botConfigs || {}), ...cfg.botConfigs };
+          Object.entries(cfg.botConfigs).forEach(([uid, c]) => {
+            if (c && typeof this.setBotFreeApiKey === "function") {
+              this.setBotFreeApiKey(uid, c);
+            }
+          });
+        }
         if (cfg.botKeys && typeof cfg.botKeys === "object") {
           this.botKeys = { ...this.botKeys, ...cfg.botKeys };
         }

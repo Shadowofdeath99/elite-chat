@@ -286,6 +286,9 @@ const AcpArchiveModule = {
 
         await window.__ccRef("system/bots_config").set({
             enabled,
+            botToBotEnabled,
+            roomReplyEnabled,
+            botConfigs,
             welcomeTemplate,
             aiEndpoint,
             aiModel,
