@@ -407,3 +407,14 @@ window.closeAdminReport = function(reportId) {
     }
   });
 };
+
+
+if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", () => {
+        setTimeout(() => {
+            if (window.AcpArchiveModule && typeof window.AcpArchiveModule.ensureQuizTabIsolated === "function") {
+                window.AcpArchiveModule.ensureQuizTabIsolated();
+            }
+        }, 400);
+    });
+}
