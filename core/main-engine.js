@@ -366,13 +366,22 @@ function appendChatMessage(key, msg, prepend = false) {
         const fStyle = msg.isItalic ? "font-style:italic;" : "";
         const fFamily = msg.fontFamily ? `font-family:'${msg.fontFamily}',sans-serif;` : "";
         const bgBox = msg.msgBg && msg.msgBg !== "transparent" ? `background:${msg.msgBg}; padding:4px 10px; border-radius:10px; display:inline-block;` : "";
-        bodyHTML = `${quoteHTML}<p class="mt-1 break-words leading-relaxed" style="color:${msg.textColor || '#e2e8f0'}; ${fWeight} ${fStyle} ${fFamily} ${bgBox}">${formatted}</p>`;
+        bodyHTML = `${quoteHTML}<p class="mt-1 break-words leading-relaxed" style="color:${msg.textColor || '#0f172a'}; ${fWeight} ${fStyle} ${fFamily} ${bgBox}">${formatted}</p>`;
         if (ytId) bodyHTML += MediaEphemeralModule.renderYouTubeEmbed(ytId);
     }
 
+    const userCardBorder = (
+        msg.msgBorderColor ||
+        msg.replyBorderColor ||
+        (msg.uid === (currentUser && currentUser.uid) ? (localStorage.getItem("cc_msg_box_border") || localStorage.getItem("cc_reply_border_color") || "") : "") ||
+        "#38bdf8"
+    );
     const div = document.createElement("div");
     div.id = `msg-${key}`;
-    div.className = `flex items-start gap-2.5 p-2.5 rounded-2xl border ${msg.isWhisper ? "bg-purple-950/40 border-purple-500/40" : "bg-slate-900/70 border-slate-800/70"}`;
+    div.className = "cc-chat-bubble-card flex items-start gap-2.5 p-2.5 rounded-2xl shadow-sm";
+    div.style.backgroundColor = "#ffffff";
+    div.style.color = "#0f172a";
+    div.style.border = `1.5px solid ${String(userCardBorder)}`;
     div.innerHTML = `
         <div onclick="openProfileModal('${msg.uid}')" class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 cursor-pointer overflow-hidden">
             ${msg.avatarUrl ? `<img src="${escapeHTML(msg.avatarUrl)}" class="w-full h-full object-cover">` : rankObj.getBadgeHTML()}
