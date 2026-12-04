@@ -86,8 +86,62 @@ const AcpArchiveModule = {
         alert("تم شحن الرصيد بنجاح!");
     },
 
+    ensureQuizTabIsolated() {
+        const botsBtn = document.getElementById("acp-btn-bots");
+        const botsTab = document.getElementById("acp-tab-bots");
+        if (botsBtn && botsBtn.parentElement && !document.getElementById("acp-btn-quiz")) {
+            const qBtn = document.createElement("button");
+            qBtn.type = "button";
+            qBtn.id = "acp-btn-quiz";
+            qBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700";
+            qBtn.textContent = "🎯 المسابقات";
+            qBtn.onclick = () => this.switchAcpTab("quiz");
+            botsBtn.insertAdjacentElement("afterend", qBtn);
+        }
+        if (botsTab && botsTab.parentElement && !document.getElementById("acp-tab-quiz")) {
+            const qPanel = document.createElement("div");
+            qPanel.id = "acp-tab-quiz";
+            qPanel.className = "hidden space-y-3 text-xs";
+            qPanel.innerHTML = `
+                <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="font-bold text-emerald-400">🎯 إدارة تبويب المسابقات (مستقل عن البوتات)</div>
+                        <span class="text-[11px] text-slate-400">بوت المسابقات التفاعلي</span>
+                    </div>
+                    <p class="text-slate-300 leading-relaxed">تحكم كامل في أسئلة المسابقات داخل الغرفة النشطة وإطلاق سؤال فوري أو متابعة حالة المسابقة الحالية.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="window.QuizBotModule && typeof window.QuizBotModule.askNow === 'function' ? window.QuizBotModule.askNow() : alert('وحدة المسابقات غير متاحة حالياً')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">🎯 إطلاق سؤال مسابقة فوري الآن</button>
+                        <button type="button" onclick="AcpArchiveModule.inspectActiveQuizStatus()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold border border-slate-700">🔍 فحص المسابقة النشطة</button>
+                    </div>
+                    <div id="acp-quiz-status-box" class="p-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-slate-300">جاهز لإدارة المسابقات.</div>
+                </div>
+            `;
+            botsTab.insertAdjacentElement("afterend", qPanel);
+        }
+    },
+
+    async inspectActiveQuizStatus() {
+        const box = document.getElementById("acp-quiz-status-box");
+        const roomId = window.currentRoom || window.currentRoomId || "general";
+        if (!box) return;
+        try {
+            if (typeof window.__ccRef === "function") {
+                const snap = await window.__ccRef(`rooms/${roomId}/active_quiz`).once("value");
+                const q = snap.val();
+                if (q && !q.solved) {
+                    box.innerHTML = `📌 <b>مسابقة نشطة في الغرفة (${roomId}):</b> ${escapeHTML(q.question || "سؤال جاري")}`;
+                    return;
+                }
+            }
+            box.innerHTML = `ℹ️ لا توجد مسابقة جارية حالياً في الغرفة (<b>${escapeHTML(roomId)}</b>). يمكنك إطلاق سؤال فوري الآن.`;
+        } catch (err) {
+            box.innerHTML = `⚠️ تعذر قراءة حالة المسابقة: ${escapeHTML(err.message || "خطأ")}`;
+        }
+    },
+
     switchAcpTab(tabName) {
-        ["logs", "users", "rooms", "bots", "reports", "system"].forEach(t => {
+        this.ensureQuizTabIsolated();
+        ["logs", "users", "rooms", "bots", "quiz", "reports", "system"].forEach(t => {
             const panel = document.getElementById(`acp-tab-${t}`);
             const btn = document.getElementById(`acp-btn-${t}`);
             if (panel) panel.classList.toggle("hidden", t !== tabName);
@@ -98,6 +152,7 @@ const AcpArchiveModule = {
         if (tabName === "users") this.loadAcpUsersList();
         if (tabName === "rooms") this.loadAcpRoomsManager();
         if (tabName === "bots") this.loadAcpBotsManager();
+        if (tabName === "quiz") this.inspectActiveQuizStatus();
         if (tabName === "reports") this.loadAcpReportsList();
         this.refreshAcpStats();
     },
@@ -188,9 +243,14 @@ const AcpArchiveModule = {
     },
 
     loadAcpBotsManager() {
-        WelcomeBotsModule.loadAiSettings();
-        document.getElementById("acp-bots-enabled").checked = WelcomeBotsModule.enabled;
-        document.getElementById("acp-bots-template").value = WelcomeBotsModule.customWelcomeTemplate;
+        this.ensureQuizTabIsolated();
+        if (typeof WelcomeBotsModule !== "undefined" && typeof WelcomeBotsModule.loadAiSettings === "function") {
+            WelcomeBotsModule.loadAiSettings();
+        }
+        const enabledEl = document.getElementById("acp-bots-enabled");
+        const templateEl = document.getElementById("acp-bots-template");
+        if (enabledEl) enabledEl.checked = !!(WelcomeBotsModule && WelcomeBotsModule.enabled);
+        if (templateEl) templateEl.value = (WelcomeBotsModule && WelcomeBotsModule.customWelcomeTemplate) || "";
 
         const botsTab = document.getElementById("acp-tab-bots");
         const grid = document.getElementById("acp-bots-grid");
