@@ -221,7 +221,7 @@ if (typeof window.__ccRef !== "function") {
       processQueue();
     };
     if (window.CCDB && typeof window.CCDB.on === "function") {
-      window.CCDB.on(subKey, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
+      window.CCDB.on(`vip_entrance_${roomId}`, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
     } else {
       window.__ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
     }
@@ -249,7 +249,7 @@ if (typeof window.__ccRef !== "function") {
       }
     });
     if (window.CCDB && typeof window.CCDB.on === "function") {
-      window.CCDB.on(subKey, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
+      window.CCDB.on(`vip_entrance_${roomId}`, `rooms/${roomId}/vip_entrance`, "value", handleEntrance);
     } else {
       window.__ccRef(`rooms/${roomId}/vip_entrance`).on("value", handleEntrance);
     }

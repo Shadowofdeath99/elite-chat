@@ -81,7 +81,7 @@
     });
   }
 
-  setInterval(bindChatXpTracker, 2000);
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", bindChatXpTracker, { once: true }); } else { bindChatXpTracker(); }
 
   function getLevelInfo(xp = 0) {
     const safeXp = Math.max(0, Number(xp) || 0);

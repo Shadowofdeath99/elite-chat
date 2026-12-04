@@ -3,46 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>شات النخبة</title>
+    <title>شات النخبة VIP</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style id="clean-chat-layout">
+    <style id="elite-unified-layout">
       html, body {
-        min-height: 100vh;
+        height: 100%;
         width: 100%;
         max-width: 100%;
         margin: 0;
         padding: 0;
-        overflow-x: hidden;
+        overflow: hidden;
         box-sizing: border-box;
       }
-
-      *, *::before, *::after {
-        box-sizing: inherit;
-      }
+      *, *::before, *::after { box-sizing: inherit; }
 
       #app-shell {
         display: flex;
         flex-direction: column;
-        min-height: 100vh;
+        height: 100vh;
         width: 100%;
+        overflow: hidden;
       }
 
-      #chat-workspace {
-        display: flex;
-        flex: 1 1 auto;
-        width: 100%;
-        min-height: calc(100vh - 52px);
+      #top-header {
+        flex: 0 0 48px;
+        height: 48px;
+        z-index: 30;
       }
 
-      aside.mpc-aside-panel {
-        display: flex;
-        flex-direction: column;
+      .mpc-expand-bar {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        background: #0f172a;
+        border-bottom: 1px solid #1e293b;
         flex: 0 0 auto;
-        width: 240px;
+        z-index: 25;
+      }
+      .mpc-expand-bar.is-visible { display: flex !important; }
+      .mpc-expand-btn {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .mpc-expand-btn:hover { background: #334155; }
+
+      #chat-workspace,
+      #cc-main-grid {
+        display: flex !important;
+        flex-direction: row !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        height: calc(100vh - 92px) !important;
+        width: 100% !important;
+        overflow: hidden !important;
       }
 
-      aside.mpc-aside-panel.mpc-aside-collapsed {
+      #rooms-aside,
+      #users-aside,
+      #cc-right-users-col {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 0 0 245px !important;
+        width: 245px !important;
+        min-width: 245px !important;
+        max-width: 245px !important;
+        height: 100% !important;
+        overflow: hidden !important;
+        transition: none !important;
+      }
+
+      #rooms-aside.mpc-aside-collapsed,
+      #users-aside.mpc-aside-collapsed,
+      #cc-right-users-col.mpc-aside-collapsed,
+      #cc-right-users-col.collapsed {
         display: none !important;
         width: 0 !important;
         min-width: 0 !important;
@@ -53,58 +94,53 @@
         border: 0 !important;
       }
 
-      #center-chat,
-      main {
-        display: flex;
-        flex-direction: column;
-        flex: 1 1 auto;
-        min-width: 0;
-        max-width: 100%;
+      #center-chat {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        position: relative !important;
+        overflow: hidden !important;
         background: #0b1120;
       }
 
       #messages-container {
-        flex: 1 1 auto;
-        min-height: 320px;
-        max-height: calc(100vh - 220px);
-        overflow-y: auto;
-        padding: 12px;
+        position: relative !important;
+        inset: auto !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow-y: auto !important;
+        padding: 12px !important;
       }
 
-      .mpc-expand-bar {
-        display: none;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 12px;
-        background: #0f172a;
-        border-bottom: 1px solid #1e293b;
+      #chat-controls-bar,
+      #composer-context-bar {
+        position: relative !important;
+        inset: auto !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
       }
 
-      .mpc-expand-bar.is-visible {
-        display: flex !important;
-      }
-
-      .mpc-expand-btn {
-        background: #1e293b;
-        color: #f8fafc;
-        border: 1px solid #334155;
-        border-radius: 8px;
-        padding: 4px 10px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-
-      #chat-form {
+      #chat-form,
+      #center-chat > form {
+        position: relative !important;
+        inset: auto !important;
+        bottom: auto !important;
         display: flex !important;
         flex-direction: row !important;
         align-items: center !important;
         gap: 8px !important;
-        padding: 10px 12px !important;
+        padding: 8px 12px !important;
+        width: 100% !important;
+        min-height: 54px !important;
+        flex: 0 0 auto !important;
         background: #0f172a !important;
         border-top: 1px solid #1e293b !important;
-        width: 100% !important;
-        margin-top: auto !important;
+        z-index: 20 !important;
       }
 
       #chat-form > button,
@@ -113,8 +149,6 @@
         align-items: center !important;
         justify-content: center !important;
         flex: 0 0 auto !important;
-        visibility: visible !important;
-        opacity: 1 !important;
       }
 
       #chat-msg-input,
@@ -122,12 +156,12 @@
         flex: 1 1 auto !important;
         min-width: 0 !important;
         width: auto !important;
+        height: 38px !important;
         background: #ffffff !important;
-        background-color: #ffffff !important;
         color: #0f172a !important;
-        border: 1.5px solid #cbd5e1 !important;
+        border: 1.5px solid #94a3b8 !important;
         border-radius: 12px !important;
-        padding: 10px 14px !important;
+        padding: 6px 14px !important;
         font-size: 14px !important;
         opacity: 1 !important;
       }
@@ -136,14 +170,26 @@
         color: #64748b !important;
         opacity: 1 !important;
       }
+
+      #cc-bottom-dock {
+        flex: 0 0 44px;
+        height: 44px;
+      }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 antialiased">
+    <!-- شاشة الدخول (تُخفى تلقائياً بعد المصادقة) -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4 overflow-y-auto"></div>
+
     <div id="app-shell">
-        <header id="top-header" class="bg-slate-900 border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+        <header id="top-header" class="bg-slate-900 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
                 <span id="current-room-title" class="font-black text-sm truncate text-amber-400">الغرفة العامة الرئيسية</span>
                 <span id="current-room-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">مباشر</span>
+                <span class="hidden sm:inline-flex items-center gap-2 text-[11px] text-amber-300 font-bold mr-2">
+                    <span>🪙 <b id="header-coins">0</b></span>
+                    <span>💎 <b id="header-rubies">0</b></span>
+                </span>
             </div>
 
             <nav class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto">
@@ -156,11 +202,14 @@
             <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" id="toggle-rooms-top-btn" onclick="toggleAsidePanel('rooms')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">الغرف</button>
                 <button type="button" id="toggle-users-top-btn" onclick="toggleAsidePanel('users')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">الأعضاء</button>
-                <button type="button" id="cc-top-rich-dropdown-btn" onclick="toggleTopRichDropdown()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-400">القائمة</button>
+                <button type="button" id="cc-top-rich-dropdown-btn" onclick="toggleTopRichDropdown()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-400">الأثرياء</button>
+                <button type="button" id="acp-nav-btn" onclick="document.getElementById('acp-modal')?.classList.remove('hidden')" class="hidden px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-bold text-white">الإدارة</button>
             </div>
         </header>
 
-        <div id="cc-top-rich-dropdown-menu" class="hidden fixed top-12 left-3 w-72 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-50 p-2 space-y-1 text-xs"></div>
+        <div id="cc-top-rich-dropdown-menu" class="hidden fixed top-12 left-3 w-72 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-50 p-2 space-y-1 text-xs">
+            <div id="cc-top-rich-dropdown-list" class="max-h-72 overflow-y-auto space-y-1"></div>
+        </div>
 
         <div id="mpc-aside-expand-bar" class="mpc-expand-bar">
             <span class="text-xs text-slate-400">القوائم المطوية:</span>
@@ -170,8 +219,8 @@
 
         <div id="chat-workspace">
             <!-- قائمة الغرف -->
-            <aside id="rooms-aside" class="mpc-aside-panel bg-slate-900 border-l border-slate-800">
-                <div onclick="openProfileModal(currentUser && currentUser.uid)" class="p-3 bg-slate-800/70 border-b border-slate-800 cursor-pointer hover:bg-slate-800 flex items-center justify-between gap-2">
+            <aside id="rooms-aside" class="bg-slate-900 border-l border-slate-800">
+                <div onclick="if(typeof openProfileModal==='function' && typeof currentUser!=='undefined' && currentUser) openProfileModal(currentUser.uid)" class="p-3 bg-slate-800/70 border-b border-slate-800 cursor-pointer hover:bg-slate-800 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div id="my-header-name" class="text-sm font-black truncate">عضو</div>
                         <div id="my-header-rank" class="text-[11px] text-slate-400 mt-0.5 truncate">رتبة</div>
@@ -182,29 +231,31 @@
                 <div id="rooms-list-container" class="flex-1 overflow-y-auto px-2 pb-2 space-y-1"></div>
             </aside>
 
-            <!-- منطقة الرسايل والكتابة -->
+            <!-- منطقة الرسائل والكتابة -->
             <main id="center-chat">
-                <div id="stories-bar" class="bg-slate-900/80 border-b border-slate-800 px-3 py-1.5 flex items-center gap-2 overflow-x-auto"></div>
-                <div id="voice-mics-bar" class="bg-slate-900/50 border-b border-slate-800 px-3 py-1.5 flex items-center gap-2 overflow-x-auto"></div>
+                <div id="stories-bar" class="bg-slate-900/80 border-b border-slate-800 px-3 py-1.5 flex items-center gap-2 overflow-x-auto shrink-0"></div>
+                <div id="envelopes-bar" class="hidden bg-slate-900/70 border-b border-slate-800 px-3 py-1 flex items-center gap-2 overflow-x-auto shrink-0"></div>
+                <div id="voice-mics-bar" class="bg-slate-900/50 border-b border-slate-800 px-3 py-1.5 flex items-center gap-2 overflow-x-auto shrink-0"></div>
 
-                <!-- مكان عرض الرسايل -->
+                <!-- مكان عرض الرسائل -->
                 <div id="messages-container" class="space-y-2"></div>
 
+                <div id="composer-context-bar" class="hidden bg-slate-900 border-t border-slate-800 px-3 py-1 text-xs"></div>
                 <div id="chat-controls-bar" class="bg-slate-900/90 border-t border-slate-800 px-3 py-1 flex items-center gap-1.5 overflow-x-auto text-xs"></div>
 
                 <!-- مكان الكتابة -->
-                <form id="chat-form" onsubmit="if (typeof sendRoomMessage === 'function') sendRoomMessage(event); return false;">
-                    <button type="button" onclick="RoomsChatModule && RoomsChatModule.toggleEmojiDrawer && RoomsChatModule.toggleEmojiDrawer()" title="إيموجي وملصقات" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center justify-center">
+                <form id="chat-form" onsubmit="sendRoomMessage(event); return false;">
+                    <button type="button" onclick="RoomsChatModule?.toggleEmojiDrawer?.()" title="إيموجي وملصقات" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center justify-center">
                         <i class="fa-regular fa-face-smile text-base"></i>
                     </button>
-                    <button type="button" id="voice-note-btn" onclick="VoiceMicsModule && VoiceMicsModule.toggleVoiceNoteRecording && VoiceMicsModule.toggleVoiceNoteRecording()" title="تسجيل رسالة صوتية" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 flex items-center justify-center">
+                    <button type="button" id="voice-note-btn" onclick="VoiceMicsModule?.toggleVoiceNoteRecording?.()" title="تسجيل رسالة صوتية" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 flex items-center justify-center">
                         <i class="fa-solid fa-microphone text-sm"></i>
                     </button>
                     <label class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 flex items-center justify-center cursor-pointer" title="إرسال صورة">
                         <i class="fa-regular fa-image text-base"></i>
-                        <input type="file" id="ephemeral-image-input" accept="image/*" class="hidden" onchange="MediaEphemeralModule && MediaEphemeralModule.handleImageSelect && MediaEphemeralModule.handleImageSelect(event)">
+                        <input type="file" id="ephemeral-image-input" accept="image/*" class="hidden" onchange="if(typeof handleImageUploadInput==='function') handleImageUploadInput(this); else MediaEphemeralModule?.handleImageSelect?.(event)">
                     </label>
-                    <button type="button" onclick="GamesEnvelopesModule && GamesEnvelopesModule.openGamesHubModal && GamesEnvelopesModule.openGamesHubModal()" title="الألعاب والظروف" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-400 flex items-center justify-center">
+                    <button type="button" onclick="GamesEnvelopesModule?.openGamesHubModal?.() || document.getElementById('games-hub-modal')?.classList.remove('hidden')" title="الألعاب والظروف" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-400 flex items-center justify-center">
                         <i class="fa-solid fa-gift text-sm"></i>
                     </button>
                     <input type="text" id="chat-msg-input" autocomplete="off" placeholder="اكتب رسالتك هنا...">
@@ -213,22 +264,24 @@
                         <i class="fa-solid fa-paper-plane text-xs"></i>
                     </button>
                 </form>
-
-                <section id="wall-section" class="hidden flex-1 overflow-y-auto p-4 space-y-3">
-                    <form onsubmit="if (typeof submitWallPost === 'function') submitWallPost(event); return false;" class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-2 max-w-xl mx-auto">
-                        <textarea id="wall-post-input" rows="2" placeholder="اكتب منشوراً على الحائط..." class="w-full bg-slate-800 rounded-xl p-2.5 text-sm text-white"></textarea>
-                        <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">نشر</button>
-                    </form>
-                    <div id="wall-feed-container" class="max-w-xl mx-auto space-y-3"></div>
-                </section>
-
-                <section id="shop-section" class="hidden flex-1 overflow-y-auto p-4">
-                    <div id="shop-items-grid" class="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-                </section>
             </main>
 
+            <!-- قسم الحائط -->
+            <section id="center-wall" class="hidden flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950">
+                <form onsubmit="if (typeof submitWallPost === 'function') submitWallPost(event); return false;" class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-2 max-w-xl mx-auto">
+                    <textarea id="wall-post-input" rows="2" placeholder="اكتب منشوراً على الحائط..." class="w-full bg-slate-800 rounded-xl p-2.5 text-sm text-white"></textarea>
+                    <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">نشر</button>
+                </form>
+                <div id="wall-feed-container" class="max-w-xl mx-auto space-y-3"></div>
+            </section>
+
+            <!-- قسم المتجر -->
+            <section id="center-shop" class="hidden flex-1 overflow-y-auto p-4 bg-slate-950">
+                <div id="shop-items-grid" class="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </section>
+
             <!-- قائمة الأعضاء -->
-            <aside id="users-aside" class="mpc-aside-panel bg-slate-900 border-r border-slate-800">
+            <aside id="users-aside" class="bg-slate-900 border-r border-slate-800">
                 <div class="p-2.5 border-b border-slate-800 flex items-center justify-between text-xs font-bold gap-1">
                     <span>المتواجدون الآن</span>
                     <div class="flex items-center gap-1.5">
@@ -244,425 +297,44 @@
         </div>
     </div>
 
-    <!-- ================= 4. النوافذ المنبثقة (البروفايل، الخاص، الإدارة، الصور المؤقتة) ================= -->
-    <div id="profile-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl my-auto">
-            <!-- غلاف البروفايل -->
-            <div id="prof-cover-banner" class="h-24 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 relative p-3 flex justify-end items-start">
-                <button onclick="document.getElementById('profile-modal').classList.add('hidden'); document.getElementById('prof-mp3-player').pause();" class="w-8 h-8 rounded-full bg-black/50 text-white hover:bg-black"><i class="fa-solid fa-xmark"></i></button>
+    <!-- نافذة عرض الصور المؤقتة (مطلوبة لـ main-engine.js) -->
+    <div id="ephemeral-viewer-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-4 text-center space-y-3">
+            <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-amber-400">🖼️ صورة مؤقتة</span>
+                <button type="button" onclick="document.getElementById('ephemeral-viewer-modal').classList.add('hidden'); document.getElementById('ephemeral-img-tag').src='';" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
-            <div class="px-5 pb-5 -mt-10 space-y-3">
-                <div class="flex items-end justify-between">
-                    <div id="prof-avatar-box" class="w-20 h-20 rounded-2xl bg-slate-800 border-4 border-slate-900 overflow-hidden flex items-center justify-center text-3xl shadow-xl"></div>
-                    <div class="text-left">
-                        <div class="text-xs text-amber-400 font-bold" id="prof-modal-rating">0.0 ⭐ (0)</div>
-                        <div id="prof-star-buttons" class="flex gap-1 mt-1 text-xs"></div>
-                    </div>
-                </div>
-
-                <div>
-                    <h3 id="prof-modal-name" class="text-lg font-black">الاسم</h3>
-                    <div id="prof-modal-rank" class="text-xs text-slate-400">الرتبة</div>
-                    <div id="prof-vip-timer" class="hidden text-[11px] text-amber-400 font-bold mt-1"></div>
-                </div>
-
-                <!-- مشغل موسيقى البروفايل MP3 -->
-                <div id="prof-mp3-box" class="hidden bg-slate-950 border border-purple-500/30 rounded-xl p-2 flex items-center gap-2">
-                    <i class="fa-solid fa-music text-purple-400 text-xs"></i>
-                    <audio id="prof-mp3-player" controls class="h-7 w-full"></audio>
-                </div>
-
-                <!-- تبويبات البروفايل -->
-                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
-                    <button id="prof-btn-about" onclick="ProfileSystemModule.switchProfileTab('about')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white">عن العضو</button>
-                    <button id="prof-btn-album" onclick="ProfileSystemModule.switchProfileTab('album')" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400">ألبوم الصور 📸</button>
-                    <button id="prof-btn-settings" onclick="ProfileSystemModule.switchProfileTab('settings')" class="hidden flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400">الإعدادات الـ 6 ⚙️</button>
-                </div>
-
-                <!-- تبويب 1: عن العضو والهدايا والتفاعل -->
-                <div id="prof-tab-about" class="space-y-3">
-                    <p id="prof-modal-bio" class="bg-slate-950 p-3 rounded-xl text-xs text-slate-300"></p>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-400">تقدم المستوى:</span>
-                        <div class="w-44 bg-slate-800 h-2 rounded-full overflow-hidden"><div id="prof-xp-bar" class="bg-blue-500 h-full" style="width:10%"></div></div>
-                    </div>
-                    <div>
-                        <div class="text-[11px] font-bold text-amber-400 mb-1">🎁 صندوق الهدايا المستلمة:</div>
-                        <div id="prof-received-gifts" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto"></div>
-                    </div>
-                    <div id="prof-send-gifts-bar" class="flex flex-wrap gap-1.5 justify-center"></div>
-
-                    <div id="prof-other-controls" class="hidden grid grid-cols-3 gap-2 pt-2 border-t border-slate-800">
-                        <button onclick="startPrivateWithViewed()" class="bg-blue-600 text-white py-2 rounded-xl text-xs font-bold">رسالة خاصة</button>
-                        <button onclick="FriendsIgnoreModule.sendFriendRequest(viewedProfileUser.uid).then(()=>alert('تم إرسال طلب الصداقة'))" class="bg-emerald-600/20 text-emerald-400 py-2 rounded-xl text-xs font-bold">إضافة صديق</button>
-                        <button onclick="FriendsIgnoreModule.toggleIgnoreUser(viewedProfileUser.uid).then(s=>alert(s?'تم تجاهل العضو':'تم إلغاء التجاهل'))" class="bg-rose-600/20 text-rose-400 py-2 rounded-xl text-xs font-bold">تجاهل</button>
-                    </div>
-
-                    <div id="prof-admin-controls" class="hidden border-t border-slate-800 pt-3 space-y-2">
-                        <div class="text-xs font-bold text-orange-400">إدارة العضو (ترقية وبريميوم 30 يوم):</div>
-                        <div class="flex gap-2">
-                            <select id="acp-rank-dropdown" class="flex-1 bg-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white"></select>
-                            <button onclick="adminSetRank()" class="bg-amber-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">تعيين</button>
-                        </div>
-                        <button onclick="adminGrant30DaysVip()" class="w-full bg-purple-600 hover:bg-purple-500 text-white py-2 rounded-xl text-xs font-bold">🎁 إهداء VIP ملكي لمدة 30 يوم</button>
-                    </div>
-                </div>
-
-                <!-- تبويب 2: ألبوم الصور -->
-                <div id="prof-tab-album" class="hidden space-y-3">
-                    <div id="prof-album-upload-bar" class="hidden">
-                        <label class="w-full bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
-                            <i class="fa-solid fa-camera"></i> رفع صورة جديدة إلى ألبومي
-                            <input type="file" accept="image/*" onchange="ProfileSystemModule.uploadAlbumPhoto(this)" class="hidden">
-                        </label>
-                    </div>
-                    <div id="prof-album-grid" class="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto"></div>
-                </div>
-
-                <!-- تبويب 3: الإعدادات الـ 6 + بالتة الروبي -->
-                <div id="prof-tab-settings" class="hidden space-y-2.5 max-h-72 overflow-y-auto pr-1 text-xs">
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[10px] text-slate-400">1. الاسم المستعار:</label>
-                            <input type="text" id="set-prof-name" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
-                        </div>
-                        <div>
-                            <label class="text-[10px] text-slate-400">2. حالة المزاج:</label>
-                            <input type="text" id="set-prof-mood" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-slate-400">النبذة الشخصية (Bio):</label>
-                        <input type="text" id="set-prof-bio" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[10px] text-slate-400">3. حالة التواجد:</label>
-                            <select id="set-prof-status" class="w-full bg-slate-800 rounded-lg px-2 py-1.5 text-white">
-                                <option value="online">متصل 🟢</option>
-                                <option value="busy">مشغول 🔴</option>
-                                <option value="away">بالخارج 🌙</option>
-                                <option value="invisible">متخفي 👻</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-[10px] text-slate-400">4. خصوصية الخاص:</label>
-                            <select id="set-prof-pm" class="w-full bg-slate-800 rounded-lg px-2 py-1.5 text-white">
-                                <option value="all">الجميع</option>
-                                <option value="friends">الأصدقاء فقط</option>
-                                <option value="none">إغلاق الخاص</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[10px] text-slate-400">5. لون الغلاف:</label>
-                            <select id="set-prof-cover" class="w-full bg-slate-800 rounded-lg px-2 py-1.5 text-white">
-                                <option value="from-blue-600 via-indigo-600 to-purple-600">أزرق ملكي</option>
-                                <option value="from-orange-600 via-rose-600 to-purple-700">غروب ناري</option>
-                                <option value="from-emerald-600 via-teal-600 to-cyan-700">زمردي</option>
-                                <option value="from-amber-500 via-yellow-600 to-orange-700">ذهبي فاخر</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-[10px] text-slate-400">الصورة الرمزية (Avatar):</label>
-                            <label class="w-full bg-slate-800 hover:bg-slate-700 text-center py-1.5 rounded-lg cursor-pointer block text-sky-400 font-bold">اختر صورة 📷<input type="file" accept="image/*" onchange="ProfileSystemModule.updateProfileAvatarFile(this)" class="hidden"></label>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-slate-400">6. رابط موسيقى البروفايل (MP3 URL):</label>
-                        <input type="url" id="set-prof-mp3" placeholder="https://example.com/song.mp3" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
-                    </div>
-                    <button onclick="ProfileSystemModule.saveProfileSettings()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-xl font-bold">حفظ كافة الإعدادات ✔</button>
-
-                    <div class="border-t border-slate-800 pt-2 flex gap-2">
-                        <input type="password" id="set-new-password" placeholder="كلمة مرور جديدة..." class="flex-1 bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
-                        <button onclick="ProfileSystemModule.changeAccountPassword()" class="bg-amber-600 text-white px-3 py-1.5 rounded-lg font-bold">تغيير الباسورد</button>
-                    </div>
-
-                    <div id="prof-my-controls" class="border-t border-slate-800 pt-2 space-y-2">
-                        <div class="font-bold text-rose-400">تخصيص الاسم بالروبي (16,777,216 لون):</div>
-                        <div class="flex items-center gap-2">
-                            <input type="color" id="prof-ruby-color" value="#ff6b00" class="w-10 h-7 rounded bg-slate-800">
-                            <select id="prof-ruby-font" class="bg-slate-800 rounded-lg px-2 py-1 text-white flex-1">
-                                <option value="Cairo">خط Cairo</option>
-                                <option value="Amiri">خط Amiri</option>
-                                <option value="Reem Kufi">خط Reem Kufi</option>
-                                <option value="Aref Ruqaa">خط Aref Ruqaa</option>
-                            </select>
-                            <label class="flex items-center gap-1"><input type="checkbox" id="prof-ruby-glow"> توهج</label>
-                        </div>
-                        <button onclick="applyColorFromProfile()" class="w-full bg-rose-600 text-white py-1.5 rounded-xl font-bold">تطبيق اللون والخط (10 روبي 💎)</button>
-                    </div>
-                </div>
-            </div>
+            <img id="ephemeral-img-tag" src="" alt="صورة مؤقتة" class="max-h-80 mx-auto rounded-2xl border border-slate-800">
         </div>
     </div>
 
-    <!-- نافذة الخاص العائمة -->
-    <div id="pm-floating-box" class="modal-box hidden fixed bottom-14 left-4 z-40 w-80 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
-        <div class="bg-purple-700 px-3 py-2 flex justify-between items-center text-xs font-bold">
-            <div>
-                <span id="pm-target-title">خاص</span>
-                <span id="pm-typing-indicator" class="hidden text-[10px] text-amber-200 mr-1.5">جاري الكتابة... ✍️</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="PrivateChatModule.clearPrivateHistory(activePrivateUser?.uid)" title="مسح سجل المحادثة" class="text-purple-200 hover:text-white"><i class="fa-solid fa-trash-can"></i></button>
-                <button onclick="document.getElementById('pm-floating-box').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-        </div>
-        <div id="pm-messages-box" class="h-48 overflow-y-auto p-2.5 space-y-1.5 bg-slate-950"></div>
-        <form onsubmit="sendPmMessage(event)" class="p-2 flex gap-1.5 bg-slate-900">
-            <input type="text" id="pm-text-input" oninput="PrivateChatModule.notifyTyping(activePrivateUser?.uid)" placeholder="اكتب في الخاص..." class="flex-1 bg-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white">
-            <button type="submit" class="bg-purple-600 px-3 py-1.5 rounded-lg text-xs font-bold">إرسال</button>
-        </form>
-    </div>
-
-    <!-- نافذة صندوق الرسائل الخاصة الواردة -->
-    <div id="pm-inbox-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-5 space-y-3">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3 gap-2">
-                <h3 class="font-black text-base text-purple-400">✉️ الرسائل الخاصة الواردة</h3>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="PrivateChatModule.markAllAsRead()" class="bg-slate-800 hover:bg-slate-700 text-purple-200 border border-slate-700 px-2.5 py-1 rounded-xl text-[11px] font-bold">تحديد الكل كمقروء</button>
-                    <button type="button" onclick="document.getElementById('pm-inbox-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-                </div>
-            </div>
-            <div id="pm-inbox-list" class="h-72 overflow-y-auto space-y-2"></div>
-        </div>
-    </div>
-
-    <!-- نافذة الأصدقاء وطلبات الصداقة وقائمة التجاهل -->
-    <div id="friends-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-5 space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-                <h3 class="font-black text-base text-sky-400">👥 الأصدقاء والطلبات والتجاهل</h3>
-                <button onclick="document.getElementById('friends-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-            <div class="space-y-3 max-h-96 overflow-y-auto">
-                <div>
-                    <div class="text-xs font-bold text-blue-400 mb-1.5">طلبات الصداقة الواردة:</div>
-                    <div id="friend-requests-list" class="space-y-1.5"></div>
-                </div>
-                <div class="border-t border-slate-800 pt-2">
-                    <div class="text-xs font-bold text-emerald-400 mb-1.5">قائمة أصدقائي:</div>
-                    <div id="my-friends-list" class="space-y-1.5"></div>
-                </div>
-                <div class="border-t border-slate-800 pt-2">
-                    <div class="text-xs font-bold text-rose-400 mb-1.5">قائمة التجاهل والحظر الشخصي:</div>
-                    <div id="my-ignored-list" class="space-y-1.5"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- لوحة تحكم الإدارة الشاملة (Full ACP) -->
-    <div id="acp-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-3xl p-5 space-y-3 my-auto">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-                <div>
-                    <h3 class="font-black text-base text-rose-400">🛡️ لوحة تحكم الإدارة الشاملة (Full ACP)</h3>
-                    <div id="acp-live-stats" class="text-[11px] text-emerald-400 mt-0.5">جاري تحميل الإحصائيات...</div>
-                </div>
-                <button onclick="document.getElementById('acp-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-
-            <div class="flex flex-wrap gap-1.5">
-                <button id="acp-btn-logs" onclick="AcpArchiveModule.switchAcpTab('logs')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white">📜 أرشيف الـ 7 أيام</button>
-                <button id="acp-btn-users" onclick="AcpArchiveModule.switchAcpTab('users')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">👥 الأعضاء</button>
-                <button id="acp-btn-rooms" onclick="AcpArchiveModule.switchAcpTab('rooms')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">🚪 الغرف</button>
-                <button id="acp-btn-bots" onclick="AcpArchiveModule.switchAcpTab('bots')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">🤖 البوتات الـ 10</button>
-                <button id="acp-btn-reports" onclick="AcpArchiveModule.switchAcpTab('reports')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">🚩 البلاغات</button>
-                <button id="acp-btn-system" onclick="AcpArchiveModule.switchAcpTab('system')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">⚙️ النظام والتحديثات</button>
-            </div>
-
-            <div id="acp-tab-logs" class="space-y-2">
-                <div class="flex justify-end mb-1"><button onclick="ExportLogsModule.exportAdminArchiveToCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-xs font-bold"><i class="fa-solid fa-file-csv ml-1"></i> تصدير الأرشيف إلى Excel (CSV)</button></div>
-                <div id="acp-logs-list" class="h-72 overflow-y-auto bg-slate-950 p-3 rounded-2xl border border-slate-800"></div>
-            </div>
-
-            <div id="acp-tab-users" class="hidden space-y-2">
-                <div id="acp-users-table" class="h-72 overflow-y-auto space-y-2 bg-slate-950 p-3 rounded-2xl border border-slate-800"></div>
-            </div>
-
-            <div id="acp-tab-rooms" class="hidden space-y-3 bg-slate-950 p-3 rounded-2xl border border-slate-800">
-                <div class="flex flex-wrap gap-2">
-                    <input type="text" id="acp-new-room-name" placeholder="اسم الغرفة الجديدة..." class="flex-1 bg-slate-800 rounded-xl px-3 py-1.5 text-xs text-white">
-                    <select id="acp-new-room-cat" class="bg-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white">
-                        <option value="عام">عام</option>
-                        <option value="دول">دول</option>
-                        <option value="ترفيه">ترفيه</option>
-                        <option value="إدارة">إدارة</option>
-                    </select>
-                    <input type="number" id="acp-new-room-lvl" value="1" min="1" max="13" title="أقل رتبة للدخول" class="w-16 bg-slate-800 rounded-xl px-2 py-1.5 text-xs text-white">
-                    <button onclick="AcpArchiveModule.createDynamicRoom()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ إنشاء غرفة</button>
-                </div>
-                <div id="acp-rooms-list" class="h-56 overflow-y-auto space-y-2"></div>
-            </div>
-
-            <div id="acp-tab-bots" class="hidden space-y-3 bg-slate-950 p-3 rounded-2xl border border-slate-800 text-xs">
-                <label class="flex items-center gap-2 font-bold text-pink-400">
-                    <input type="checkbox" id="acp-bots-enabled" checked> تفعيل الترحيب التلقائي والرد الذكي للبوتات الـ 10
-                </label>
-                <div>
-                    <label class="text-[11px] text-slate-400 block mb-1">قالب رسالة الترحيب التلقائية (استخدم {name} لاسم العضو و {room} لاسم الغرفة):</label>
-                    <input type="text" id="acp-bots-template" class="w-full bg-slate-800 rounded-xl px-3 py-2 text-white">
-                </div>
-                <button onclick="AcpArchiveModule.saveBotsConfig()" class="bg-pink-600 text-white px-4 py-1.5 rounded-xl font-bold">حفظ إعدادات البوتات</button>
-                <div id="acp-bots-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2"></div>
-            </div>
-
-            <div id="acp-tab-reports" class="hidden space-y-2">
-                <div id="acp-reports-table" class="h-72 overflow-y-auto space-y-2 bg-slate-950 p-3 rounded-2xl border border-slate-800"></div>
-            </div>
-
-            <div id="acp-tab-system" class="hidden space-y-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
-                <div>
-                    <label class="text-xs font-bold text-orange-400 block mb-1">إرسال تنبيه إداري عام (Broadcast):</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="broadcast-msg-input" placeholder="اكتب التنبيه ليظهر في شاشة الجميع..." class="flex-1 bg-slate-800 rounded-xl px-3 py-2 text-xs text-white">
-                        <button onclick="AcpArchiveModule.sendGlobalBroadcast(document.getElementById('broadcast-msg-input').value)" class="bg-orange-600 px-4 py-2 rounded-xl text-xs font-bold">إرسال</button>
-                    </div>
-                </div>
-                <div>
-                    <label class="text-xs font-bold text-blue-400 block mb-1">إطلاق تحديث جديد للمتصلين (Auto-Updater):</label>
-                    <div class="space-y-2">
-                        <input type="text" id="new-ver-input" placeholder="مثال: 3.2.0-final" class="w-full bg-slate-800 rounded-xl px-3 py-2 text-xs text-white">
-                        <textarea id="new-ver-notes" rows="2" placeholder="اكتب قائمة الميزات الجديدة (كل ميزة في سطر)..." class="w-full bg-slate-800 rounded-xl px-3 py-2 text-xs text-white"></textarea>
-                        <button onclick="UpdaterEngine.publishNewRelease(document.getElementById('new-ver-input').value, document.getElementById('new-ver-notes').value)" class="bg-blue-600 px-4 py-2 rounded-xl text-xs font-bold">🚀 نشر التحديث الآن</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- نافذة دليل الرتب الـ 13 -->
-    <div id="ranks-guide-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-2xl p-5 space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3"><h3 class="font-black text-base text-amber-400">👑 هيكل الرتب الـ 13 والصلاحيات في شات النخبة</h3><button onclick="document.getElementById('ranks-guide-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-            <div id="ranks-guide-list" class="h-96 overflow-y-auto space-y-2.5 pr-1"></div>
-        </div>
-    </div>
-
-    <!-- نافذة قائمة المتصدرين -->
-    <div id="leaderboard-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-5 space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3"><h3 class="font-black text-base text-amber-400">🏆 قائمة المتصدرين وأعلى المستويات</h3><button onclick="document.getElementById('leaderboard-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-            <div id="leaderboard-list" class="h-80 overflow-y-auto space-y-2"></div>
-        </div>
-    </div>
-
-    <!-- نافذة عارض القصص -->
-    <div id="story-viewer-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-pink-500/40 rounded-3xl w-full max-w-sm p-5 space-y-3 text-center">
-            <div class="flex justify-between items-center"><span id="story-view-author" class="font-black text-sm text-pink-400">القصة</span><button onclick="document.getElementById('story-viewer-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button></div>
-            <img id="story-view-img" src="" class="hidden max-h-60 mx-auto rounded-2xl border border-slate-700">
-            <p id="story-view-text" class="text-sm text-white bg-slate-950 p-3 rounded-2xl"></p>
-            <div id="story-viewers-box" class="hidden text-[11px] text-slate-400 bg-slate-950 p-2 rounded-xl"></div>
-        </div>
-    </div>
-
-    <!-- نافذة مركز الألعاب -->
-    <div id="games-hub-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-5 space-y-4 my-auto">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3"><h3 class="font-black text-base text-amber-400">🎮 مركز الألعاب والمسابقات والظروف الحمراء</h3><button onclick="document.getElementById('games-hub-modal').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-            <div class="bg-slate-950 border border-amber-500/30 rounded-2xl p-4 text-center space-y-3">
-                <div class="font-black text-sm text-amber-300">🎡 عجلة الحظ اليومية (جوائز حتى 500 ذهب و 10 روبي)</div>
-                <div class="relative w-28 h-28 mx-auto flex items-center justify-center"><div class="absolute -top-2 text-rose-500 text-lg z-10">▼</div><div id="lucky-wheel-spinner" style="transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);" class="w-24 h-24 rounded-full border-4 border-amber-400 bg-gradient-to-tr from-rose-600 via-amber-500 to-emerald-500 flex items-center justify-center text-3xl shadow-lg">🎯</div></div>
-                <button onclick="GamesEnvelopesModule.spinWheelAnimated()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs">دوّر العجلة الآن!</button>
-            </div>
-            <div class="bg-slate-950 border border-rose-500/30 rounded-2xl p-4 space-y-2.5 text-xs">
-                <div class="font-black text-sm text-rose-400">🧧 توزيع ظرف أحمر للمتواجدين في الغرفة</div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div><label class="text-[10px] text-slate-400">إجمالي الذهب:</label><input type="number" id="env-total-coins" value="200" min="50" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white"></div>
-                    <div><label class="text-[10px] text-slate-400">عدد الفائزين (1-15):</label><input type="number" id="env-max-claims" value="3" min="1" max="15" class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white"></div>
-                </div>
-                <input type="text" id="env-note-input" placeholder="رسالة التهنئة على الظرف..." class="w-full bg-slate-800 rounded-lg px-2.5 py-1.5 text-white">
-                <button onclick="GamesEnvelopesModule.createCustomRedEnvelope()" class="w-full bg-rose-600 hover:bg-rose-500 text-white py-2 rounded-xl font-bold">إطلاق الظرف الأحمر الآن 🧧</button>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                <button onclick="GamesEnvelopesModule.startRoomTriviaQuiz()" class="bg-blue-600/20 border border-blue-500/40 hover:bg-blue-600/30 text-blue-300 py-2.5 rounded-xl text-xs font-bold">❓ إطلاق سؤال مسابقة (+150 ذهب)</button>
-                <button onclick="GamesEnvelopesModule.rollDiceInRoom()" class="bg-emerald-600/20 border border-emerald-500/40 hover:bg-emerald-600/30 text-emerald-300 py-2.5 rounded-xl text-xs font-bold">🎲 رمي نرد الحظ في الغرفة</button>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- تحميل حزم Firebase الأساسية -->
+    
 
     <div id="mpc-legacy-compat-ids" class="hidden" aria-hidden="true">
-      <span id="acp-nav-btn"></span>
-      <span id="active-room-title"></span>
-      <span id="aside-collapse-script"></span>
-      <span id="aside-collapse-styles"></span>
-      <span id="auth-tab-guest"></span>
-      <span id="auth-tab-login"></span>
-      <span id="auth-tab-recover"></span>
-      <span id="auth-tab-register"></span>
-      <span id="cc-top-rich-dropdown-list"></span>
-      <span id="center-shop"></span>
-      <span id="center-wall"></span>
-      <span id="composer-context-bar"></span>
-      <span id="emoji-sticker-drawer"></span>
-      <span id="emojis-grid-box"></span>
-      <span id="envelopes-bar"></span>
-      <span id="fmt-bold-btn"></span>
-      <span id="fmt-italic-btn"></span>
-      <span id="form-guest"></span>
-      <span id="form-login"></span>
-      <span id="form-recover"></span>
-      <span id="form-register"></span>
-      <span id="friends-req-badge"></span>
-      <span id="guest-age"></span>
-      <span id="guest-gender"></span>
-      <span id="guest-name"></span>
-      <span id="header-coins"></span>
-      <span id="header-rubies"></span>
-      <span id="live-radio-audio"></span>
-      <span id="login-email"></span>
-      <span id="login-pass"></span>
-      <span id="login-screen"></span>
-      <span id="msg-color-picker"></span>
-      <span id="notif-unread-badge"></span>
-      <span id="pm-unread-badge"></span>
-      <span id="rec-answer-input"></span>
-      <span id="rec-email"></span>
-      <span id="rec-question-box"></span>
-      <span id="rec-question-text"></span>
-      <span id="reg-age"></span>
-      <span id="reg-email"></span>
-      <span id="reg-gender"></span>
-      <span id="reg-name"></span>
-      <span id="reg-pass"></span>
-      <span id="reg-sec-a"></span>
-      <span id="reg-sec-q"></span>
-      <span id="sound-fx-btn"></span>
-      <span id="stickers-grid-box"></span>
-      <span id="theme-toggle-btn"></span>
+      
     </div>
 
-    <script id="aside-collapse-controller">
+    <script id="elite-core-ui-bridge">
     (function () {
       const KEY_ROOMS = "mpc_aside_rooms_collapsed";
       const KEY_USERS = "mpc_aside_users_collapsed";
 
       function getPanels() {
         return {
-          rooms: document.getElementById("rooms-aside") || document.querySelector("aside:has(#rooms-list-container)"),
-          users: document.getElementById("users-aside") || document.querySelector("aside:has(#online-users-list)")
+          rooms: document.getElementById("rooms-aside") || document.getElementById("cc-old-rooms-col"),
+          users: document.getElementById("cc-right-users-col") || document.getElementById("users-aside")
         };
       }
 
-      function syncBar() {
+      function syncExpandBar() {
         const { rooms, users } = getPanels();
         const bar = document.getElementById("mpc-aside-expand-bar");
         const rBtn = document.getElementById("reopen-rooms-aside-btn");
         const uBtn = document.getElementById("reopen-users-aside-btn");
         if (!bar) return;
 
-        const rCol = !!(rooms && rooms.classList.contains("mpc-aside-collapsed"));
-        const uCol = !!(users && users.classList.contains("mpc-aside-collapsed"));
+        const rCol = !!(rooms && (rooms.classList.contains("mpc-aside-collapsed") || rooms.classList.contains("collapsed") || getComputedStyle(rooms).display === "none"));
+        const uCol = !!(users && (users.classList.contains("mpc-aside-collapsed") || users.classList.contains("collapsed") || getComputedStyle(users).display === "none"));
 
         if (rBtn) rBtn.classList.toggle("hidden", !rCol);
         if (uBtn) uBtn.classList.toggle("hidden", !uCol);
@@ -670,37 +342,97 @@
         window.dispatchEvent(new Event("resize"));
       }
 
-      function setPanelState(panel, collapsed) {
+      window.toggleAsidePanel = function (panel, forceState) {
         const { rooms, users } = getPanels();
         const el = panel === "rooms" ? rooms : users;
         const btn = document.getElementById(panel === "rooms" ? "toggle-rooms-aside-btn" : "toggle-users-aside-btn");
         if (!el) return;
 
-        el.classList.toggle("mpc-aside-collapsed", !!collapsed);
-        if (btn) btn.textContent = collapsed ? "فتح" : "طي";
-        localStorage.setItem(panel === "rooms" ? KEY_ROOMS : KEY_USERS, collapsed ? "1" : "0");
-        syncBar();
-      }
+        const currentlyCollapsed = el.classList.contains("mpc-aside-collapsed") || el.classList.contains("collapsed") || getComputedStyle(el).display === "none";
+        const next = typeof forceState === "boolean" ? forceState : !currentlyCollapsed;
 
-      window.toggleAsidePanel = function (panel, forceState) {
-        const { rooms, users } = getPanels();
-        const el = panel === "rooms" ? rooms : users;
-        if (!el) return;
-        const next = typeof forceState === "boolean" ? forceState : !el.classList.contains("mpc-aside-collapsed");
-        setPanelState(panel, next);
+        el.classList.toggle("mpc-aside-collapsed", next);
+        el.classList.toggle("collapsed", next);
+        if (next) {
+          el.style.setProperty("display", "none", "important");
+        } else {
+          el.style.setProperty("display", "flex", "important");
+        }
+        if (btn) btn.textContent = next ? "فتح" : "طي";
+        localStorage.setItem(panel === "rooms" ? KEY_ROOMS : KEY_USERS, next ? "1" : "0");
+        syncExpandBar();
       };
 
-      function initPanels() {
-        if (localStorage.getItem(KEY_ROOMS) === "1") setPanelState("rooms", true);
-        if (localStorage.getItem(KEY_USERS) === "1") setPanelState("users", true);
-        syncBar();
+      window.switchMainTab = function (tab) {
+        if (tab === "games") {
+          if (window.GamesEnvelopesModule?.openGamesHubModal) return window.GamesEnvelopesModule.openGamesHubModal();
+          document.getElementById("games-hub-modal")?.classList.remove("hidden");
+          return;
+        }
+        const sections = { chat: "center-chat", wall: "center-wall", shop: "center-shop" };
+        Object.entries(sections).forEach(([key, id]) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", key !== tab);
+          const btn = document.getElementById("tab-btn-" + key);
+          if (btn) {
+            btn.classList.toggle("bg-blue-600", key === tab);
+            btn.classList.toggle("text-white", key === tab);
+            btn.classList.toggle("text-slate-300", key !== tab);
+          }
+        });
+      };
+
+      window.toggleTopRichDropdown = function (e) {
+        if (window.UIOrganizerModule && typeof window.UIOrganizerModule.toggleRichDropdown === "function") {
+          return window.UIOrganizerModule.toggleRichDropdown(e);
+        }
+        document.getElementById("cc-top-rich-dropdown-menu")?.classList.toggle("hidden");
+      };
+
+      window.sendRoomMessage = async function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const input = document.getElementById("chat-msg-input");
+        if (!input) return;
+        const text = input.value.trim();
+        if (!text) return;
+
+        if (window.RoomsChatModule && typeof window.RoomsChatModule.sendMessage === "function") {
+          await window.RoomsChatModule.sendMessage(text);
+          input.value = "";
+          return;
+        }
+        if (typeof window.handleSendMessage === "function") {
+          return window.handleSendMessage(e);
+        }
+
+        const roomId = window.currentRoom || window.currentRoomId || "general";
+        const u = window.currentUser || { uid: "guest", name: "عضو", rank: "member" };
+        const ref = window.__ccRef ? window.__ccRef(`rooms/${roomId}/messages`) : (window.firebase?.database?.().ref(`rooms/${roomId}/messages`));
+        if (ref) {
+          await ref.push({
+            uid: u.uid,
+            name: u.name || "عضو",
+            rank: u.rank || "member",
+            avatarUrl: u.avatarUrl || "",
+            text,
+            timestamp: window.firebase?.database?.ServerValue?.TIMESTAMP || Date.now()
+          });
+          input.value = "";
+        }
+      };
+
+      function restorePanels() {
+        if (localStorage.getItem(KEY_ROOMS) === "1") window.toggleAsidePanel("rooms", true);
+        if (localStorage.getItem(KEY_USERS) === "1") window.toggleAsidePanel("users", true);
+        syncExpandBar();
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initPanels, { once: true });
+        document.addEventListener("DOMContentLoaded", restorePanels, { once: true });
       } else {
-        initPanels();
+        restorePanels();
       }
+      setTimeout(restorePanels, 1150);
     })();
     </script>
 

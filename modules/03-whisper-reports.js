@@ -116,7 +116,7 @@ if (typeof window.__ccRef !== "function") {
     });
   }
 
-  setInterval(listenIncomingWhispers, 2000);
+  if (!window.__ccWhisperLoop) { window.__ccWhisperLoop = setInterval(listenIncomingWhispers, 6000); }
 
   window.WhisperReportsModule = {
     sendWhisper,

@@ -55,10 +55,7 @@
     });
   }
 
-  setInterval(() => {
-    bindStyleControls();
-    applyTextFormatting();
-  }, 1500);
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", () => { bindStyleControls(); applyTextFormatting(); }, { once: true }); } else { bindStyleControls(); applyTextFormatting(); }
 
   window.RubyPaletteModule = {
     RUBY_COLORS,

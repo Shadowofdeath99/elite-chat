@@ -183,7 +183,7 @@ if (typeof window.__ccRef !== "function") {
 
   function initQuizBot() {
     attachQuizListener();
-    setInterval(attachQuizListener, 3000);
+    if (!window.__ccQuizLoop) { window.__ccQuizLoop = setInterval(attachQuizListener, 8000); }
     // طرح مسابقة تلقائية كل 4 دقائق إذا لم يكن هناك سؤال نشط
     setInterval(() => {
       const roomId = getActiveRoomId();
