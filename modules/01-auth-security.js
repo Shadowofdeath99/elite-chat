@@ -115,12 +115,14 @@ const AuthSecurityModule = {
         };
 
         await window.__ccRef(`profiles/${cred.user.uid}`).set(profileData);
-        await window.__ccRef(`security_questions/${emailKey}`).set({
-            uid: cred.user.uid,
-            email: email.trim().toLowerCase(),
-            question: securityQuestion,
-            answerHash: answerHash
-        });
+        try {
+            await window.__ccRef(`security_questions/${emailKey}`).set({
+                uid: cred.user.uid,
+                email: email.trim().toLowerCase(),
+                question: securityQuestion,
+                answerHash: answerHash
+            });
+        } catch (_) {}
         try {
             await window.__ccRef(`device_registrations/${fp}`).set(firebase.database.ServerValue.increment(1));
         } catch (_) {}
