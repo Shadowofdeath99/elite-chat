@@ -694,3 +694,227 @@ if (document.readyState === "loading") {
     return politeReplies[Math.floor(Math.random() * politeReplies.length)];
   };
 })();
+
+
+/* === Three-Axis Natural Egyptian Bot Engine (Admin/Keys/Filter, Bot-to-Bot, Member Chat) === */
+(function initThreeAxisBotsEngine() {
+  if (typeof WelcomeBotsModule === "undefined" || WelcomeBotsModule.__ccThreeAxisV1) return;
+  WelcomeBotsModule.__ccThreeAxisV1 = true;
+
+  const RUDE_RE = /(شرموط|خول|متناك|عرص|منيك|قحبه|قحبة|كس|طيز|زب|يلعن|وسخ|زبالة|حيوان|تافه|حقير|كلب|يا واطي|يا سافل|ابن الكلب|ابن الوسخة)/i;
+  const AI_CLICHE_RE = /(بصفتي ذكاء اصطناعي|كذكاء اصطناعي|أنا نموذج لغوي|كيف يمكنني مساعدتك|أهلاً بك، يسعدني|بالتأكيد! يسعدني)/gi;
+
+  WelcomeBotsModule.botKeys = WelcomeBotsModule.botKeys || {};
+  WelcomeBotsModule._lastRoomReplyAt = WelcomeBotsModule._lastRoomReplyAt || 0;
+  WelcomeBotsModule._lastBotChatAt = WelcomeBotsModule._lastBotChatAt || 0;
+
+  WelcomeBotsModule.isRudeText = function(text) {
+    return RUDE_RE.test(String(text || "").trim());
+  };
+
+  WelcomeBotsModule.setBotFreeApiKey = function(botUid, config = {}) {
+    if (!botUid) return;
+    this.botKeys[botUid] = {
+      endpoint: String(config.endpoint || this.aiConfig?.endpoint || "").trim(),
+      model: String(config.model || this.aiConfig?.model || "gpt-4o-mini").trim(),
+      apiKey: String(config.apiKey || "").trim()
+    };
+  };
+
+  WelcomeBotsModule.sanitizeEgyptianHumanReply = function(rawText, fallbackText = "") {
+    let clean = String(rawText || "")
+      .replace(AI_CLICHE_RE, "")
+      .replace(/["“”*#]+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!clean || this.isRudeText(clean)) {
+      return fallbackText;
+    }
+
+    // تقصير الرد ليبدو طبيعياً ومختصراً (جملة أو جملتين بحد أقصى ~110 حرف)
+    const parts = clean.split(/(?<=[.!?؟!،])\s+/).filter(Boolean);
+    if (parts.length > 2) {
+      clean = parts.slice(0, 2).join(" ");
+    }
+    if (clean.length > 115) {
+      clean = clean.slice(0, 112).trim() + "...";
+    }
+    return clean || fallbackText;
+  };
+
+  WelcomeBotsModule.pickActiveMemberBots = function(count = 1, excludeUid = "") {
+    const pool = (this.memberBots || []).filter(b => b && b.uid && b.uid !== excludeUid);
+    const copy = [...pool];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, Math.max(1, count));
+  };
+
+  WelcomeBotsModule.generateHumanEgyptianReply = async function(bot, promptText, contextHint = "") {
+    if (!bot || this.isRudeText(promptText)) return null;
+
+    const cfg = this.botKeys[bot.uid] || this.aiConfig || {};
+    const fallbackPool = [
+      "أمّال أنا هنا بعمل إيه يا عسل؟ 😄",
+      "ما كلنا موجودين أهو، نظرك ضعف ولا إيه يا عم؟ 😂",
+      "موجودين ورايقين أهو، إنت اللي ساكت من بدري 😉",
+      "يا عم إحنا هنا من بدري، قوللي مودك إيه النهاردة؟ ✨",
+      "طب ما إحنا أهو يا سيدي، بتنده على مين؟ 😄"
+    ];
+    const fallback = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+
+    if (cfg.endpoint && cfg.apiKey) {
+      try {
+        const res = await fetch(cfg.endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${cfg.apiKey}`
+          },
+          body: JSON.stringify({
+            model: cfg.model || "gpt-4o-mini",
+            messages: [
+              {
+                role: "system",
+                content: `اسمك ${bot.name} وطبعك (${bot.vibe || "مصري طبيعي خفيف الدم"}). اتكلم بالمصري الدارج الطبيعي جداً واختصر في جملة أو جملتين قصيرتين بدون أي كلام رسمي أو إيحاء إنك بوت أو ذكاء اصطناعي، وفي حدود الأدب والاحترام. ${contextHint}`
+              },
+              { role: "user", content: String(promptText) }
+            ],
+            max_tokens: 65,
+            temperature: 0.8
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const content = data?.choices?.[0]?.message?.content;
+          if (content) return this.sanitizeEgyptianHumanReply(content, fallback);
+        }
+      } catch (_) {}
+    }
+
+    return this.sanitizeEgyptianHumanReply(fallback, fallback);
+  };
+
+  WelcomeBotsModule.postBotMessageToRoom = async function(roomId, bot, text) {
+    if (!bot || !text || this.isRudeText(text)) return;
+    const targetRoom = roomId || window.currentRoom || window.currentRoomId || "general";
+    const cleanText = this.sanitizeEgyptianHumanReply(text, "");
+    if (!cleanText) return;
+
+    const msgPayload = {
+      uid: bot.uid,
+      name: bot.name,
+      rank: bot.rank || "member",
+      avatarUrl: bot.avatar || "",
+      text: cleanText,
+      isBot: false,
+      timestamp: Date.now()
+    };
+
+    try {
+      if (typeof window.__ccRef === "function") {
+        await window.__ccRef(`rooms/${targetRoom}/messages`).push({
+          ...msgPayload,
+          timestamp: window.firebase?.database?.ServerValue?.TIMESTAMP || Date.now()
+        });
+      }
+    } catch (_) {}
+  };
+
+  WelcomeBotsModule.handleRoomUserMessage = async function(roomId, msgObj) {
+    if (!this.enabled || !msgObj) return;
+    const senderUid = msgObj.uid || "";
+    if (!senderUid || senderUid.startsWith("bot_")) return;
+
+    const text = String(msgObj.text || "").trim();
+    if (!text || this.isRudeText(text)) return; // تجاهل تام لأي قلة أدب
+
+    const now = Date.now();
+    if (now - this._lastRoomReplyAt < 4500) return;
+
+    const isNobodyHereQuery = /(مفيش حد|مافيش حد|فين الناس|حد هنا|نايمين|فاضية)/i.test(text);
+    const chosenBots = this.pickActiveMemberBots(isNobodyHereQuery ? 2 : 1, senderUid);
+    if (!chosenBots.length) return;
+
+    this._lastRoomReplyAt = now;
+
+    if (isNobodyHereQuery) {
+      const firstReply = await this.generateHumanEgyptianReply(
+        chosenBots[0],
+        text,
+        "العضو بيقول مفيش حد هنا، رد بدلع مصري خفيف ومختصر زي: أمّال أنا هنا بعمل إيه يا عسل؟"
+      );
+      await this.postBotMessageToRoom(roomId, chosenBots[0], firstReply || "أمّال أنا هنا بعمل إيه يا عسل؟ 😄");
+
+      if (chosenBots[1]) {
+        setTimeout(async () => {
+          const secondReply = await this.generateHumanEgyptianReply(
+            chosenBots[1],
+            text,
+            "كمّل على زميلتك بهزار مصري خفيف ومختصر زي: ما كلنا موجودين أهو، نظرك ضعف ولا إيه يا عم؟"
+          );
+          await this.postBotMessageToRoom(
+            roomId,
+            chosenBots[1],
+            secondReply || "ما كلنا موجودين أهو، نظرك ضعف ولا إيه يا عم؟ 😂"
+          );
+        }, 1800);
+      }
+      return;
+    }
+
+    if (Math.random() < 0.45) {
+      setTimeout(async () => {
+        const reply = await this.generateHumanEgyptianReply(chosenBots[0], text, "رد مختصر وطبيعي في الروم.");
+        if (reply) await this.postBotMessageToRoom(roomId, chosenBots[0], reply);
+      }, 1500);
+    }
+  };
+
+  WelcomeBotsModule.runBotToBotChatTick = async function(roomId) {
+    if (!this.enabled) return;
+    const now = Date.now();
+    if (now - this._lastBotChatAt < 45000) return;
+    this._lastBotChatAt = now;
+
+    const pair = this.pickActiveMemberBots(2);
+    if (pair.length < 2) return;
+
+    const starters = [
+      "عاملين إيه النهاردة؟ الجو محتاج كوباية قهوة رايقة ☕",
+      "مين سمع أغنية حلوة النهاردة تظبط المود؟ 🎵",
+      "الروقان واصل لأعلى حاجة هنا ولا إيه؟ 😄"
+    ];
+    const line1 = starters[Math.floor(Math.random() * starters.length)];
+    await this.postBotMessageToRoom(roomId, pair[0], line1);
+
+    setTimeout(async () => {
+      const line2 = await this.generateHumanEgyptianReply(
+        pair[1],
+        line1,
+        "رد باختصار وتلقائية على صاحبتك في الروم."
+      );
+      if (line2) await this.postBotMessageToRoom(roomId, pair[1], line2);
+    }, 2400);
+  };
+
+  // ربط الاستماع لرسائل الغرفة وحوار البوتات مع بعض بأمان
+  setInterval(() => {
+    const roomId = window.currentRoom || window.currentRoomId || "general";
+    if (typeof window.__ccRef === "function" && !window.__ccBotRoomHookAttached) {
+      window.__ccBotRoomHookAttached = true;
+      try {
+        const startedAt = Date.now();
+        window.__ccRef(`rooms/${roomId}/messages`).limitToLast(1).on("child_added", (snap) => {
+          const val = snap.val();
+          if (!val || Number(val.timestamp || 0) < startedAt - 1000) return;
+          WelcomeBotsModule.handleRoomUserMessage(roomId, val);
+        });
+      } catch (_) {}
+    }
+    WelcomeBotsModule.runBotToBotChatTick(roomId);
+  }, 15000);
+})();
