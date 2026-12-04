@@ -570,38 +570,45 @@ const WelcomeBotsModule = {
   },
 
   async generateSmartReply(text, senderName, botObj, isBotPeer = false) {
-    const activeKey = this.getKeyForBot(botObj);
-    if (this.aiConfig.endpoint && activeKey) {
-      try {
-        const res = await fetch(this.aiConfig.endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${activeKey}`
-          },
-          body: JSON.stringify({
-            model: this.aiConfig.model || "gpt-4o-mini",
-            messages: [
-              {
-                role: "system",
-                content: `أنت عضو دردشة عربي تتحدث باللهجة المصرية الطبيعية الخفيفة والودودة كإنسان عادي في شات صوتي/كتابي. اسمك ${botObj.name} وشخصيتك ${botObj.vibe}. رد بجملة واحدة قصيرة وطبيعية بدون أسلوب آلي.`
-              },
-              {
-                role: "user",
-                content: `${senderName} قال: "${text}"`
-              }
-            ],
-            max_tokens: 80,
-            temperature: 0.85
-          })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const aiText = data?.choices?.[0]?.message?.content?.trim();
-          if (aiText) return aiText;
-        }
-      } catch (_) {}
+    const mgr = window.BotApiKeyManager;
+    const botsArr = Array.isArray(this.bots) ? this.bots : [];
+    const botUid = (botObj && botObj.uid) || "bot_unknown";
+    const botIndex = Math.max(0, botsArr.findIndex(b => b.uid === botUid));
+    const globalCfg = this.aiConfig || {};
+    const sysPrompt = `أنت عضو دردشة عربي تتحدث باللهجة المصرية الطبيعية الخفيفة والودودة كإنسان عادي في شات صوتي/كتابي. اسمك ${botObj?.name || "نور"} وشخصيتك ${botObj?.vibe || "بنت مصرية طبيعية"}. رد بجملة واحدة قصيرة وطبيعية بدون أسلوب آلي.`;
+    const userPrompt = `${senderName} قال: "${text}"`;
+
+    let lease = mgr ? mgr.acquireKeyForBot(botUid, botIndex, false) : null;
+    const candidates = [];
+    if (lease && lease.apiKey) {
+      candidates.push({ lease, key: lease.apiKey, model: lease.model || globalCfg.model, ep: lease.endpoint || globalCfg.endpoint });
     }
+    if (globalCfg.apiKey && (!lease || globalCfg.apiKey !== lease.apiKey)) {
+      candidates.push({ lease: null, key: globalCfg.apiKey, model: globalCfg.model, ep: globalCfg.endpoint });
+    }
+
+    for (const cand of candidates) {
+      try {
+        const target = detectApiTarget(cand.key, cand.ep, cand.model);
+        const aiText = await callAiWithTarget(target, sysPrompt, userPrompt, 80);
+        if (cand.lease && mgr) mgr.releaseKeyForBot(botUid);
+        if (aiText) return aiText;
+      } catch (_) {
+        if (cand.lease && mgr) mgr.releaseKeyForBot(botUid);
+        const resLease = mgr ? mgr.acquireKeyForBot(botUid, botIndex, true) : null;
+        if (resLease && resLease.apiKey) {
+          try {
+            const resTarget = detectApiTarget(resLease.apiKey, resLease.endpoint || globalCfg.endpoint, resLease.model || globalCfg.model);
+            const resText = await callAiWithTarget(resTarget, sysPrompt, userPrompt, 80);
+            mgr.releaseKeyForBot(botUid);
+            if (resText) return resText;
+          } catch (_) {
+            mgr.releaseKeyForBot(botUid);
+          }
+        }
+      }
+    }
+
     return this.generateEgyptianReply(text, senderName, botObj, isBotPeer);
   },
 
