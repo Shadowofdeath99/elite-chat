@@ -279,7 +279,28 @@
       body:not(.dark-theme) #messages-container [data-msg-text] {
         color: #0f172a !important;
       }
-</style>
+
+      /* حجم خط افتراضي مريح للعين ومتجاوب مع الموبايل والتابلت والشاشات الكبيرة */
+      :root {
+        --cc-base-font: clamp(13.5px, 0.72vw + 10.5px, 15.5px);
+        --cc-msg-font: clamp(14.5px, 0.9vw + 11.2px, 17px);
+      }
+      body {
+        font-size: var(--cc-base-font) !important;
+        line-height: 1.65 !important;
+      }
+      #messages-container,
+      .cc-chat-bubble-card,
+      .cc-chat-bubble-card p {
+        font-size: var(--cc-msg-font) !important;
+        line-height: 1.7 !important;
+      }
+      .cc-reply-box {
+        font-size: clamp(12.5px, 0.65vw + 10px, 14.5px) !important;
+        line-height: 1.55 !important;
+      }
+
+    </style>
 
 <style id="cc-landing-page-fix">
   #login-screen {

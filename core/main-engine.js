@@ -366,7 +366,8 @@ function appendChatMessage(key, msg, prepend = false) {
         const fStyle = msg.isItalic ? "font-style:italic;" : "";
         const fFamily = msg.fontFamily ? `font-family:'${msg.fontFamily}',sans-serif;` : "";
         const bgBox = msg.msgBg && msg.msgBg !== "transparent" ? `background:${msg.msgBg}; padding:4px 10px; border-radius:10px; display:inline-block;` : "";
-        bodyHTML = `${quoteHTML}<p class="mt-1 break-words leading-relaxed" style="color:${msg.textColor || '#0f172a'}; ${fWeight} ${fStyle} ${fFamily} ${bgBox}">${formatted}</p>`;
+        const fSize = msg.fontSize ? `font-size:${escapeHTML(String(msg.fontSize))};` : "font-size:var(--cc-msg-font, clamp(14.5px, 0.9vw + 11.2px, 17px));";
+        bodyHTML = `${quoteHTML}<p class="mt-1 break-words" style="color:${msg.textColor || '#0f172a'}; ${fSize} line-height:1.7; ${fWeight} ${fStyle} ${fFamily} ${bgBox}">${formatted}</p>`;
         if (ytId) bodyHTML += MediaEphemeralModule.renderYouTubeEmbed(ytId);
     }
 
