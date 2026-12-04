@@ -1296,3 +1296,53 @@ if (document.readyState === "loading") {
       }, 1800);
     }
   };
+
+window.testBotApiKey = async function(slotOrKey = 1) {
+  const mgr = window.BotApiKeyManager;
+  if (mgr && typeof mgr.loadFromStorage === "function") mgr.loadFromStorage();
+  const globalCfg = (typeof WelcomeBotsModule !== "undefined" && WelcomeBotsModule.aiConfig) || {};
+
+  let apiKey = "";
+  let model = globalCfg.model || "";
+  let endpoint = globalCfg.endpoint || "";
+  let label = String(slotOrKey);
+
+  if (typeof slotOrKey === "number" || (typeof slotOrKey === "string" && /^\d+$/.test(slotOrKey.trim()))) {
+    const slotNum = Number(slotOrKey);
+    const pool = (mgr && Array.isArray(mgr.keysPool)) ? mgr.keysPool : [];
+    const item = pool[slotNum - 1];
+    label = `Slot #${slotNum}`;
+    if (item) {
+      apiKey = String(item.apiKey || "").trim();
+      model = String(item.model || "").trim() || model;
+      endpoint = String(item.endpoint || "").trim() || endpoint;
+    }
+  } else {
+    apiKey = String(slotOrKey || "").trim();
+    label = "Direct Key";
+  }
+
+  if (!apiKey) {
+    console.warn(`[testBotApiKey:${label}] FAIL — مفيش مفتاح API مدخل في الخانة دي.`);
+    return { ok: false, reason: "missing_api_key" };
+  }
+
+  const target = detectApiTarget(apiKey, endpoint, model);
+  console.info(`[testBotApiKey:${label}] Testing provider=${target.provider} model=${target.model} endpoint=${target.endpoint}`);
+
+  try {
+    const reply = await callAiWithTarget(
+      target,
+      "رد بجملة قصيرة جداً باللهجة المصرية: أنا جاهز.",
+      "اختبار اتصال سريع",
+      30
+    );
+    console.log(`[testBotApiKey:${label}] OK — الرد:`, reply);
+    return { ok: true, provider: target.provider, model: target.model, reply };
+  } catch (err) {
+    const reason = err?.message || String(err);
+    console.error(`[testBotApiKey:${label}] FAIL — السبب الحقيقي:`, reason);
+    return { ok: false, provider: target.provider, model: target.model, reason };
+  }
+};
+
