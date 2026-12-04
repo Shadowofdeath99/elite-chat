@@ -73,6 +73,24 @@
         ".read": "auth != null",
         ".write": "auth != null && root.child('profiles/' + auth.uid + '/rank').val() === 'owner'"
       }
+    },
+    "device_registrations": {
+      "$fp": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "banned_devices": {
+      "$fp": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('profiles/' + auth.uid + '/rank').val() === 'owner' || root.child('profiles/' + auth.uid + '/rank').val() === 'admin' || root.child('profiles/' + auth.uid + '/rank').val() === 'founder')"
+      }
+    },
+    "security_questions": {
+      "$emailKey": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
     }
   }
 }

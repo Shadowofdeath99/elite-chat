@@ -33,11 +33,15 @@ const AuthSecurityModule = {
     },
 
     async checkMultiAccountLimit() {
-        const fp = this.getDeviceFingerprint();
-        const snap = await window.__ccRef(`device_registrations/${fp}`).once("value");
-        const count = snap.val() || 0;
-        if (count >= 2) {
-            throw new Error("تم الوصول للحد الأقصى لإنشاء الحسابات من هذا الجهاز (مكافحة الحسابات الوهمية).");
+        try {
+            const fp = this.getDeviceFingerprint();
+            const snap = await window.__ccRef(`device_registrations/${fp}`).once("value");
+            const count = snap.val() || 0;
+            if (count >= 2) {
+                throw new Error("تم الوصول للحد الأقصى لإنشاء الحسابات من هذا الجهاز (مكافحة الحسابات الوهمية).");
+            }
+        } catch (err) {
+            if (err && String(err.message || "").includes("الحد الأقصى")) throw err;
         }
     },
 
@@ -117,7 +121,9 @@ const AuthSecurityModule = {
             question: securityQuestion,
             answerHash: answerHash
         });
-        await window.__ccRef(`device_registrations/${fp}`).set(firebase.database.ServerValue.increment(1));
+        try {
+            await window.__ccRef(`device_registrations/${fp}`).set(firebase.database.ServerValue.increment(1));
+        } catch (_) {}
 
         this.saveLocalSession({ type: "member", name: username, gender, age });
         return profileData;
