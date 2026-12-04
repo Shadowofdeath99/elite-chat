@@ -1136,3 +1136,58 @@ if (document.readyState === "loading") {
       }, 1800);
     }
   };
+
+
+(function attachPerBotKeyFailover() {
+  if (typeof WelcomeBotsModule === "undefined" || WelcomeBotsModule._keyFailoverAttached) return;
+  WelcomeBotsModule._keyFailoverAttached = true;
+
+  const origGen = typeof WelcomeBotsModule.generateSmartReply === "function"
+    ? WelcomeBotsModule.generateSmartReply.bind(WelcomeBotsModule)
+    : null;
+
+  if (origGen) {
+    WelcomeBotsModule.generateSmartReply = async function(text, senderName, botObj, isBotPeer = false) {
+      const mgr = window.BotApiKeyManager;
+      const botsArr = Array.isArray(this.bots) ? this.bots : [];
+      const botUid = (botObj && botObj.uid) || "bot_unknown";
+      const idx = Math.max(0, botsArr.findIndex(b => b.uid === botUid));
+
+      const prevGlobalKey = this.aiConfig.apiKey;
+      const prevGlobalModel = this.aiConfig.model;
+      const prevGlobalEp = this.aiConfig.endpoint;
+
+      let lease = mgr ? mgr.acquireKeyForBot(botUid, idx, false) : null;
+      if (lease && lease.apiKey) {
+        this.aiConfig.apiKey = lease.apiKey;
+        if (lease.model) this.aiConfig.model = lease.model;
+        if (lease.endpoint) this.aiConfig.endpoint = lease.endpoint;
+      }
+
+      try {
+        return await origGen(text, senderName, botObj, isBotPeer);
+      } catch (err) {
+        if (mgr) {
+          mgr.releaseKeyForBot(botUid);
+          const fallbackLease = mgr.acquireKeyForBot(botUid, idx, true);
+          if (fallbackLease && fallbackLease.apiKey) {
+            this.aiConfig.apiKey = fallbackLease.apiKey;
+            if (fallbackLease.model) this.aiConfig.model = fallbackLease.model;
+            if (fallbackLease.endpoint) this.aiConfig.endpoint = fallbackLease.endpoint;
+            try {
+              return await origGen(text, senderName, botObj, isBotPeer);
+            } finally {
+              mgr.releaseKeyForBot(botUid);
+            }
+          }
+        }
+        throw err;
+      } finally {
+        if (mgr) mgr.releaseKeyForBot(botUid);
+        this.aiConfig.apiKey = prevGlobalKey;
+        this.aiConfig.model = prevGlobalModel;
+        this.aiConfig.endpoint = prevGlobalEp;
+      }
+    };
+  }
+})();
