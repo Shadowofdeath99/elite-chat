@@ -1,3 +1,5 @@
+if (!window["__ccGuard_modules_19_cody_modals_suite_js"]) {
+window["__ccGuard_modules_19_cody_modals_suite_js"] = true;
 if (typeof window.__ccRef !== "function") {
   window.__ccRef = (path) => {
     if (window.CCDB && typeof window.CCDB.ref === "function") {
@@ -673,3 +675,5 @@ Object.assign(CodyModalsSuite, {
 });
 
 CodyModalsSuite.listenRoomGiftBroadcast();
+
+}

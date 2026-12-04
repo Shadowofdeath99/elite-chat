@@ -1,3 +1,5 @@
+if (!window["__ccGuard_modules_26_complete_ui_bridge_js"]) {
+window["__ccGuard_modules_26_complete_ui_bridge_js"] = true;
 if (typeof window.__ccRef !== "function") {
   window.__ccRef = (path) => {
     if (window.CCDB && typeof window.CCDB.ref === "function") {
@@ -437,3 +439,5 @@ if (typeof window.__ccRef !== "function") {
     }
   });
 })();
+
+}

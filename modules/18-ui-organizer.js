@@ -1,3 +1,5 @@
+if (!window["__ccGuard_modules_18_ui_organizer_js"]) {
+window["__ccGuard_modules_18_ui_organizer_js"] = true;
 if (typeof window.__ccRef !== "function") {
   window.__ccRef = (path) => {
     if (window.CCDB && typeof window.CCDB.ref === "function") {
@@ -720,3 +722,5 @@ setTimeout(() => {
   [400, 1100, 2200, 3600].forEach((ms) => setTimeout(refreshUsersCol, ms));
 })();
 
+
+}
