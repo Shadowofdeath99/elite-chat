@@ -224,6 +224,60 @@ if (typeof window.__ccRef !== "function") {
     return data?.choices?.[0]?.message?.content?.trim() || null;
   }
 
+
+  function analyzeMessageIntent(rawText) {
+    const text = String(rawText || "").trim();
+    const lower = text.toLowerCase();
+    const isGreeting = /^(هاي|hi|hello|hey|السلام عليكم|سلام عليكم|اهلا|أهلا|هلا|مرحبا|ازيك|إزيك|عامل ايه|عامين ايه|اخبارك|أخبارك|صباح|مساء)/i.test(text);
+    const isMusic = /(اغنية|أغنية|مزيكا|اغاني|أغاني|مطرب|عمرو دياب|عمر الدياب|شيرين|فيروز|تامر|محمد)/i.test(text);
+    const isPresence = /(موجود|حد هنا|فين الناس|مافيش حد|مفيش حد|نايمين|فاضية)/i.test(text);
+    const isQuestion = /[؟?]|(ايه|إيه|ليه|ازاي|إزاي|مين|فين|كام|متى|هل|احدث|أحدث|رأيك|ايه رايك)/.test(text);
+
+    let intent = "chat";
+    if (isMusic) intent = "music";
+    else if (isGreeting) intent = "greeting";
+    else if (isPresence) intent = "presence";
+    else if (isQuestion) intent = "question";
+
+    const cleanWords = text
+      .replace(/[^؀-ۿa-zA-Z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter(w => w.length >= 2);
+
+    return {
+      intent,
+      text,
+      lower,
+      keywords: cleanWords.slice(0, 6)
+    };
+  }
+
+  function buildAnalyzedFallbackReply(analysis, senderName, botObj) {
+    const shortName = String(senderName || "").trim().split(" ")[0] || "";
+    const who = shortName ? ` يا ${shortName}` : "";
+    const topic = analysis.keywords.slice(0, 3).join(" ");
+
+    if (analysis.intent === "greeting") {
+      return `أهلاً بيك${who}، منور الشات! عامل إيه النهاردة؟`;
+    }
+    if (analysis.intent === "presence") {
+      return `موجودين${who} ومتابعين معاك، تحب نحكي في إيه؟`;
+    }
+    if (analysis.intent === "music") {
+      return topic
+        ? `بخصوص ${topic}، ذوقك حلو؛ تحب نسمع إيه رايق دلوقتي؟`
+        : `مزاج المزيكا حلو${who}، إيه أكتر أغنية بتحب تسمعها؟`;
+    }
+    if (analysis.intent === "question") {
+      return topic
+        ? `سؤالك عن "${topic}" مهم${who}، إيه أكتر نقطة حابب نركز فيها؟`
+        : `سؤال حلو${who}، قوللي التفاصيل وإيه رأيك فيه؟`;
+    }
+    return topic
+      ? `فهمت قصدك بخصوص "${topic}"${who}، كمل كلامك وإيه رأيك في الموضوع؟`
+      : `سمعتك${who}، تحب نكمل كلام في إيه دلوقتي؟`;
+  }
+
 const WelcomeBotsModule = {
   enabled: true,
   egyptianMode: true,
@@ -982,20 +1036,14 @@ if (document.readyState === "loading") {
   WelcomeBotsModule.generateHumanEgyptianReply = async function(bot, promptText, contextHint = "") {
     if (!bot || this.isRudeText(promptText)) return null;
 
+    const analysis = analyzeMessageIntent(promptText);
+    const analyzedFallback = buildAnalyzedFallbackReply(analysis, "", bot);
+
     const mgr = window.BotApiKeyManager;
     const botsArr = Array.isArray(this.bots) ? this.bots : [];
     const botIndex = Math.max(0, botsArr.findIndex(b => b.uid === bot.uid));
     const globalCfg = this.aiConfig || {};
-    const sysPrompt = `اسمك ${bot.name} وطبعك (${bot.vibe || "بنت مصرية طبيعية خفيفة الظل"}). اتكلمي بالمصري الدارج الطبيعي جداً واختصري في جملة أو جملتين قصيرتين بدون أي كلام رسمي أو إيحاء إنك بوت أو ذكاء اصطناعي، وفي حدود الأدب والاحترام. ${contextHint}`;
-
-    const fallbackPool = [
-      "أمّال أنا هنا بعمل إيه يا عسل؟ 😄",
-      "ما كلنا موجودين أهو، نظرك ضعف ولا إيه يا عم؟ 😂",
-      "موجودين ورايقين أهو، إنت اللي ساكت من بدري 😉",
-      "يا عم إحنا هنا من بدري، قوللي مودك إيه النهاردة؟ ✨",
-      "طب ما إحنا أهو يا سيدي، بتنده على مين؟ 😄"
-    ];
-    const fallback = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+    const sysPrompt = `اسمك ${bot.name} وعمرك ${bot.age || 23} سنة من ${bot.governorate || "مصر"} وطبعك (${bot.vibe || "بنت مصرية طبيعية خفيفة الظل"}). تم تحليل رسالة المستخدم كالتالي: النوع=${analysis.intent}، الكلمات المفتاحية=${analysis.keywords.join(", ") || "عام"}. ردي مباشرة على نفس مضمون رسالة المستخدم بالمصري الدارج الطبيعي المختصر في جملة أو جملتين بدون أي كلام عام غير مرتبط بالرسالة. ${contextHint}`;
 
     let lease = mgr ? mgr.acquireKeyForBot(bot.uid, botIndex, false) : null;
     const candidateKeys = [];
@@ -1007,18 +1055,18 @@ if (document.readyState === "loading") {
     for (const cand of candidateKeys) {
       try {
         const target = detectApiTarget(cand.key, cand.ep, cand.model);
-        const content = await callAiWithTarget(target, sysPrompt, String(promptText), 65);
+        const content = await callAiWithTarget(target, sysPrompt, String(promptText), 75);
         if (cand.lease && mgr) mgr.releaseKeyForBot(bot.uid);
-        if (content) return this.sanitizeEgyptianHumanReply(content, fallback);
+        if (content) return this.sanitizeEgyptianHumanReply(content, analyzedFallback);
       } catch (_) {
         if (cand.lease && mgr) mgr.releaseKeyForBot(bot.uid);
         const resLease = mgr ? mgr.acquireKeyForBot(bot.uid, botIndex, true) : null;
         if (resLease && resLease.apiKey) {
           try {
             const resTarget = detectApiTarget(resLease.apiKey, resLease.endpoint || globalCfg.endpoint, resLease.model || globalCfg.model);
-            const resContent = await callAiWithTarget(resTarget, sysPrompt, String(promptText), 65);
+            const resContent = await callAiWithTarget(resTarget, sysPrompt, String(promptText), 75);
             mgr.releaseKeyForBot(bot.uid);
-            if (resContent) return this.sanitizeEgyptianHumanReply(resContent, fallback);
+            if (resContent) return this.sanitizeEgyptianHumanReply(resContent, analyzedFallback);
           } catch (_) {
             mgr.releaseKeyForBot(bot.uid);
           }
@@ -1026,8 +1074,7 @@ if (document.readyState === "loading") {
       }
     }
 
-    if (!candidateKeys.length) return null;
-    return this.sanitizeEgyptianHumanReply(fallback, fallback);
+    return this.sanitizeEgyptianHumanReply(analyzedFallback, analyzedFallback);
   };
 
   WelcomeBotsModule.postBotMessageToRoom = async function(roomId, bot, text) {
