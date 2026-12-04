@@ -255,27 +255,41 @@ if (typeof window.__ccRef !== "function") {
   function buildAnalyzedFallbackReply(analysis, senderName, botObj) {
     const shortName = String(senderName || "").trim().split(" ")[0] || "";
     const who = shortName ? ` يا ${shortName}` : "";
-    const topic = analysis.keywords.slice(0, 3).join(" ");
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
     if (analysis.intent === "greeting") {
-      return `أهلاً بيك${who}، منور الشات! عامل إيه النهاردة؟`;
+      return pick([
+        `يا أهلاً${who}، نورت الروم! إيه الأخبار؟`,
+        `أهلاً بيك${who}، الدنيا عاملة إيه معاك النهاردة؟`,
+        `يا هلا${who}، منور الدنيا، قوللي مودك إيه؟`
+      ]);
     }
     if (analysis.intent === "presence") {
-      return `موجودين${who} ومتابعين معاك، تحب نحكي في إيه؟`;
+      return pick([
+        `أهو إحنا موجودين${who}، مين صاحي ورايق؟`,
+        `موجودين${who} وقاعدين، بتنده على مين؟ 😄`,
+        `هنا أهو${who}، إيه اللي شاغلك؟`
+      ]);
     }
     if (analysis.intent === "music") {
-      return topic
-        ? `بخصوص ${topic}، ذوقك حلو؛ تحب نسمع إيه رايق دلوقتي؟`
-        : `مزاج المزيكا حلو${who}، إيه أكتر أغنية بتحب تسمعها؟`;
+      return pick([
+        `أغاني المزاج دي بتظبط القعدة${who}، تحب تسمع إيه؟`,
+        `ذوقك حلو في الأغاني${who}، إيه أكتر تراك رايق معاك؟`,
+        `المزيكا رايقة${who}، كمل وقوللي إيه المود؟`
+      ]);
     }
     if (analysis.intent === "question") {
-      return topic
-        ? `سؤالك عن "${topic}" مهم${who}، إيه أكتر نقطة حابب نركز فيها؟`
-        : `سؤال حلو${who}، قوللي التفاصيل وإيه رأيك فيه؟`;
+      return pick([
+        `حسب الموقف${who}، إنت شايفها إزاي؟`,
+        `بصراحة${who} الموضوع له كذا زاوية، إيه رأيك إنت؟`,
+        `سؤال حلو${who}، قوللي إيه اللي في دماغك بالظبط؟`
+      ]);
     }
-    return topic
-      ? `فهمت قصدك بخصوص "${topic}"${who}، كمل كلامك وإيه رأيك في الموضوع؟`
-      : `سمعتك${who}، تحب نكمل كلام في إيه دلوقتي؟`;
+    return pick([
+      `كلامك حلو${who}، كمل نشوف هنوصل لإيه.`,
+      `معاك${who}، الدنيا ماشية إزاي في الموضوع ده؟`,
+      `تمام${who}، احكي أكتر وقوللي رأيك.`
+    ]);
   }
 
 const WelcomeBotsModule = {
@@ -747,7 +761,7 @@ const WelcomeBotsModule = {
     this._roomBusyUntil[activeRoom] = now + 5200;
 
     const rawReply = await this.generateSmartReply(cleanText, sender.name, chosenBot, isBotPeer);
-    const draft = this.applyHumanTypo(rawReply);
+    const draft = { text: rawReply, typo: false, corrected: rawReply };
     const delay = this.calcTypingDelayMs(draft.text);
 
     setTimeout(() => {
@@ -1002,25 +1016,30 @@ if (document.readyState === "loading") {
   };
 
   WelcomeBotsModule.sanitizeEgyptianHumanReply = function(rawText, fallbackText = "") {
+    const forbiddenRe = /(فهمت قصدك|سؤالك عن|إيه أكتر نقطة حابب نركز فيها|كمل كلامك وإيه رأيك في الموضوع|كذكاء اصطناعي|نموذج لغوي|بصفتي ذكاء اصطناعي|ai language model|as an ai)/gi;
     let clean = String(rawText || "")
       .replace(AI_CLICHE_RE, "")
+      .replace(forbiddenRe, "")
       .replace(/["“”*#]+/g, "")
       .replace(/\s+/g, " ")
       .trim();
 
     if (!clean || this.isRudeText(clean)) {
-      return fallbackText;
+      clean = String(fallbackText || "").replace(forbiddenRe, "").trim();
+    }
+    if (!clean || this.isRudeText(clean)) {
+      return "";
     }
 
-    // تقصير الرد ليبدو طبيعياً ومختصراً (جملة أو جملتين بحد أقصى ~110 حرف)
-    const parts = clean.split(/(?<=[.!?؟!،])\s+/).filter(Boolean);
-    if (parts.length > 2) {
-      clean = parts.slice(0, 2).join(" ");
+    // فلتر المصري المختصر: جملة واحدة أو جملتين قصيرتين بحد أقصى 95 حرف
+    const sentences = clean.split(/(?<=[.!?؟!،])\s+/).map(s => s.trim()).filter(Boolean);
+    if (sentences.length > 2) {
+      clean = sentences.slice(0, 2).join(" ");
     }
-    if (clean.length > 115) {
-      clean = clean.slice(0, 112).trim() + "...";
+    if (clean.length > 95) {
+      clean = clean.slice(0, 92).replace(/\s+\S*$/, "").trim() + "...";
     }
-    return clean || fallbackText;
+    return clean;
   };
 
   WelcomeBotsModule.pickActiveMemberBots = function(count = 1, excludeUid = "") {
