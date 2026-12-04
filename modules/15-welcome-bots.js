@@ -967,3 +967,37 @@ if (document.readyState === "loading") {
     };
   }
 })();
+
+
+  WelcomeBotsModule.triggerWelcomeSequence = async function(roomId, userName) {
+    if (!this.enabled) return;
+    const targetRoom = roomId || window.currentRoom || window.currentRoomId || "general";
+    const safeName = String(userName || "صديقنا").trim() || "صديقنا";
+    const tpl = this.customWelcomeTemplate || "أهلاً يا {name}، نورت {room} 🌸 عامل إيه؟";
+    const roomLabel = document.getElementById("current-room-title")?.textContent?.trim() || targetRoom;
+    const greeting = tpl.replace(/\{name\}/g, safeName).replace(/\{room\}/g, roomLabel);
+
+    const welcomeBot = this.moderatorBot || (Array.isArray(this.bots) && this.bots[0]) || null;
+    if (welcomeBot && typeof this.postBotMessageToRoom === "function") {
+      try {
+        await this.postBotMessageToRoom(targetRoom, welcomeBot, greeting);
+      } catch (_) {}
+    }
+
+    const extraBots = typeof this.pickActiveMemberBots === "function"
+      ? this.pickActiveMemberBots(1, welcomeBot?.uid || "")
+      : [];
+    const friendBot = extraBots[0];
+    if (friendBot && typeof this.generateHumanEgyptianReply === "function" && typeof this.postBotMessageToRoom === "function") {
+      setTimeout(async () => {
+        try {
+          const line = await this.generateHumanEgyptianReply(
+            friendBot,
+            `العضو ${safeName} دخل الغرفة لأول مرة`,
+            "ترحيب مصري قصير وودود بالعضو الجديد في الغرفة."
+          );
+          if (line) await this.postBotMessageToRoom(targetRoom, friendBot, line);
+        } catch (_) {}
+      }, 1800);
+    }
+  };
