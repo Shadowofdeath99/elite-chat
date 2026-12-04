@@ -175,9 +175,44 @@
         flex: 0 0 44px;
         height: 44px;
       }
-    </style>
+    
+      /* خلفية بيضاء مريحة للعين في الوضع العادي */
+      body:not(.dark-theme),
+      body:not(.dark-theme) #app-shell,
+      body:not(.dark-theme) #chat-workspace,
+      body:not(.dark-theme) #cc-main-grid,
+      body:not(.dark-theme) #center-chat,
+      body:not(.dark-theme) #messages-container,
+      body:not(.dark-theme) #center-wall,
+      body:not(.dark-theme) #center-shop,
+      body:not(.dark-theme) #rooms-aside,
+      body:not(.dark-theme) #users-aside,
+      body:not(.dark-theme) #cc-right-users-col {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+      }
+
+      body:not(.dark-theme) #top-header,
+      body:not(.dark-theme) #mpc-aside-expand-bar,
+      body:not(.dark-theme) #chat-form,
+      body:not(.dark-theme) #center-chat > form {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #e2e8f0 !important;
+      }
+
+      body:not(.dark-theme) #chat-msg-input,
+      body:not(.dark-theme) input#chat-msg-input {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+      }
+</style>
 </head>
-<body class="bg-slate-950 text-slate-100 antialiased">
+<body class="bg-white text-slate-900 antialiased">
     <!-- شاشة الدخول (تُخفى تلقائياً بعد المصادقة) -->
     <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4 overflow-y-auto"></div>
 
