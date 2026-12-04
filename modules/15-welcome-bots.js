@@ -1098,11 +1098,11 @@ if (document.readyState === "loading") {
       return;
     }
 
-    if (Math.random() < 0.45) {
+    if (this.roomReplyEnabled !== false) {
       setTimeout(async () => {
-        const reply = await this.generateHumanEgyptianReply(chosenBots[0], text, "رد مختصر وطبيعي في الروم.");
+        const reply = await this.generateHumanEgyptianReply(chosenBots[0], text, "رد مختصر وطبيعي بالمصري في الروم على كلام العضو.");
         if (reply) await this.postBotMessageToRoom(roomId, chosenBots[0], reply);
-      }, 1500);
+      }, 1200);
     }
   };
 
