@@ -258,54 +258,48 @@ if (typeof window.__ccRef !== "function") {
     }
     const data = await res.json();
 
-  function sanitizeEgyptianBotReply(rawText, fallbackText, speakerName) {
+function sanitizeEgyptianBotReply(rawText, fallbackText, speakerName) {
     const sender = String(speakerName || "").replace(/يا\s*اسمك|اسمك/g, "").trim();
-    const cleanBase = String(fallbackText || "منور الدنيا، إيه الأخبار؟")
+    const emergencyFallback = String(fallbackText || "أهلاً يا باشا، منور الدنيا، إيه الأخبار؟")
       .replace(/يا\s*اسمك/g, sender ? `يا ${sender}` : "")
-      .replace(/اسمك/g, sender || "صاحبي")
+      .replace(/اسمك/g, sender || "")
       .replace(/\s{2,}/g, " ")
       .trim();
 
-    if (!rawText || typeof rawText !== "string") return cleanBase;
+    if (!rawText || typeof rawText !== "string") return emergencyFallback;
     let s = rawText.replace(/\r/g, "").trim();
 
     const leakPatterns = [
       /we need to/i, /the system/i, /developer message/i, /you are chatgpt/i,
       /respond in/i, /your name is/i, /personality:/i, /user says:/i,
       /so answer:/i, /assistant:/i, /reasoning/i, /the user wants/i,
-      /must follow/i, /friendly chat between/i
+      /must follow/i, /friendly chat between/i, /let's reply/i, /the user asks/i
     ];
     if (leakPatterns.some((re) => re.test(s))) {
-      return cleanBase;
+      return emergencyFallback;
     }
 
     s = s.replace(/^[""«'\s]+|[""»'\s]+$/g, "").trim();
-    s = s.replace(/^(الرد|الإجابة|الرد المقترح|الجواب)\s*[:：-]\s*/i, "").trim();
+    s = s.replace(/^(الرد|الإجابة|الرد المقترح|الجواب|نور|ليلى|سارة|ملك|ريم)\s*[:：-]\s*/i, "").trim();
 
     const lines = s.split(/\n+/).map((x) => x.trim()).filter(Boolean);
     const arabicLine = lines.reverse().find((line) => {
       if (leakPatterns.some((re) => re.test(line))) return false;
       const arCount = (line.match(/[\u0600-\u06FF]/g) || []).length;
       const latCount = (line.match(/[A-Za-z]/g) || []).length;
-      return arCount >= 3 && latCount === 0;
+      return arCount >= 2 && latCount === 0;
     });
 
-    if (!arabicLine) return cleanBase;
+    if (!arabicLine) return emergencyFallback;
 
-    let finalReply = arabicLine
+    const finalReply = arabicLine
       .replace(/[""«»]/g, "")
       .replace(/يا\s*اسمك/g, sender ? `يا ${sender}` : "")
       .replace(/اسمك/g, sender || "")
       .replace(/\s{2,}/g, " ")
       .trim();
 
-    const bannedClichés = [
-      "معاك يا اسمك، الدنيا ماشية إزاي في الموضوع ده؟",
-      "تمام يا اسمك، احكي أكتر وقوللي رأيك."
-    ];
-    if (bannedClichés.includes(finalReply) || !finalReply || finalReply.length < 2) {
-      return cleanBase;
-    }
+    if (!finalReply || finalReply.length < 2) return emergencyFallback;
     return finalReply.slice(0, 140);
   }
 
@@ -351,36 +345,14 @@ if (typeof window.__ccRef !== "function") {
     };
   }
 
-  function buildAnalyzedFallbackReply(incomingText, botProfile) {
-    const raw = String(incomingText || "").trim();
-    const botName = (botProfile && (botProfile.name || botProfile.displayName)) || "";
-    const isSong = /(أغنية|اغنية|أصالة|اصالة|قد الحروف|مزيكا|أغاني|اغاني)/i.test(raw);
-    const isGreeting = /(سلام|أهلا|اهلا|ازيك|إزيك|عامل إيه|اخبارك|أخبارك|صباح|مساء)/i.test(raw);
-
-    const songPool = [
-      "قد الحروف بتاعة أصالة ذوقها عالي جداً، اختيار يجنن بصراحة.",
-      "أصالة في قد الحروف بتاخد الواحد في حتة تانية خالص، ذوقك رايق.",
-      "لو حد معاه لينك قد الحروف لأصالة يبعته، الأغنية دي بتظبط المزاج."
+  function buildAnalyzedFallbackReply() {
+    const basic = [
+      "أهلاً يا باشا، إيه الأخبار؟",
+      "تمام الحمد لله، منور الروم.",
+      "يا هلا بيك، عامل إيه؟",
+      "أيوة معاك، قوللي."
     ];
-    const greetPool = [
-      "أهلاً بيك يا غالي، منور الروم ومبسوطين بوجودك.",
-      "يا هلا بيك، الدنيا هنا رايقة وإنت منور المكان.",
-      "أهلاً وسهلاً، إيه أخبارك النهاردة؟"
-    ];
-    const generalPool = [
-      "فكرة حلوة، قولي إيه أكتر حاجة عاجباك فيها؟",
-      "والله كلامك منطقي، كمل وشايفها من أنهي زاوية؟",
-      "جميل جداً، إحنا متابعين معاك في الروم.",
-      "حلو الكلام ده، تحب نفتح فيه أكتر؟",
-      "ذوقك حلو، الروم بيحلى بالكلام الرايق ده."
-    ];
-
-    const pickFrom = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    let reply = isSong ? pickFrom(songPool) : (isGreeting ? pickFrom(greetPool) : pickFrom(generalPool));
-    if (botName && Math.random() < 0.25 && !reply.includes("أصالة")) {
-      reply = `${reply} — ${botName.split(" ")[0]}`;
-    }
-    return reply;
+    return basic[Math.floor(Math.random() * basic.length)];
   }
 
 const WelcomeBotsModule = {
@@ -1267,8 +1239,8 @@ if (document.readyState === "loading") {
     if (this.roomReplyEnabled !== false) {
       setTimeout(async () => {
         const mentionHint = mentionedBot
-          ? "رد بكلمة أو جملة واحدة قصيرة جداً وبسيطة وطبيعية على قد المنشن وبأسلوب مصري عفوي جداً بدون تكلف."
-          : "رد بجملة واحدة قصيرة وبسيطة وطبيعية بالمصري على قد كلام العضو.";
+          ? "رد بمصري طبيعي وبسيط جداً على قد رسالة المنشن بالظبط كأنك إنسان حقيقي في الشات، بدون تكلف أو إنجليزي أو مقدمات."
+          : "رد بمصري طبيعي وبسيط على قد كلام العضو بالظبط، بأسلوب إنسان عادي في دردشة.";
         const reply = await this.generateHumanEgyptianReply(chosenBots[0], text, mentionHint);
         if (reply) await this.postBotMessageToRoom(roomId, chosenBots[0], reply);
       }, 1200);
