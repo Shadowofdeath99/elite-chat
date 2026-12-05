@@ -257,15 +257,56 @@ if (typeof window.__ccRef !== "function") {
       throw new Error(`AI HTTP ${res.status}: ${errBody.slice(0, 140)}`);
     }
     const data = await res.json();
+
+  function sanitizeEgyptianBotReply(rawText, fallbackText) {
+    const cleanBase = String(fallbackText || "منور الدنيا، إيه الأخبار؟").trim();
+    if (!rawText || typeof rawText !== "string") return cleanBase;
+    let s = rawText.replace(/\r/g, "").trim();
+
+    // لو النص يحتوي على مقدمات تفكير/نظام/إنجليزي مفضوحة نرفضه فوراً
+    const leakPatterns = [
+      /we need to/i, /the system/i, /developer message/i, /you are chatgpt/i,
+      /respond in/i, /your name is/i, /personality:/i, /user says:/i,
+      /so answer:/i, /assistant:/i, /reasoning/i, /the user wants/i,
+      /must follow/i, /friendly chat between/i
+    ];
+    if (leakPatterns.some((re) => re.test(s))) {
+      return cleanBase;
+    }
+
+    // إزالة أي علامات تنصيص محيطة أو بادئات شائعة
+    s = s.replace(/^[""«'\s]+|[""»'\s]+$/g, "").trim();
+    s = s.replace(/^(الرد|الإجابة|الرد المقترح|الجواب)\s*[:：-]\s*/i, "").trim();
+
+    // لو فيه أسطر متعددة، نأخذ سطراً عربياً نظيفاً
+    const lines = s.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+    const arabicLine = lines.reverse().find((line) => {
+      if (leakPatterns.some((re) => re.test(line))) return false;
+      const arCount = (line.match(/[\u0600-\u06FF]/g) || []).length;
+      const latCount = (line.match(/[A-Za-z]/g) || []).length;
+      return arCount >= 3 && latCount === 0;
+    });
+
+    if (!arabicLine) return cleanBase;
+
+    const finalReply = arabicLine.replace(/[""«»]/g, "").trim();
+    if (!finalReply || finalReply.length < 2) return cleanBase;
+    return finalReply.slice(0, 140);
+  }
+
     const msg = data?.choices?.[0]?.message || {};
+    const safeFallback = buildAnalyzedFallbackReply(userPrompt, systemPrompt);
     const direct = (typeof msg.content === "string" ? msg.content : "").trim();
-    if (direct) return direct;
+    if (direct) {
+      return sanitizeEgyptianBotReply(direct, safeFallback);
+    }
     const reasonText = (typeof msg.reasoning_content === "string" ? msg.reasoning_content : (typeof msg.reasoning === "string" ? msg.reasoning : "")).trim();
-    if (!reasonText) return null;
-    const quoted = reasonText.match(/[""«]([^""»]{3,160})[""»]/);
-    if (quoted && quoted[1]) return quoted[1].trim();
-    const lines = reasonText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    return (lines[lines.length - 1] || reasonText).slice(0, 180);
+    if (!reasonText) return safeFallback;
+    const quoted = reasonText.match(/[""«]([^\u0000-\u007F]{3,140})[""»]/);
+    if (quoted && quoted[1]) {
+      return sanitizeEgyptianBotReply(quoted[1], safeFallback);
+    }
+    return sanitizeEgyptianBotReply(reasonText, safeFallback);
   }
 
   function analyzeMessageIntent(rawText) {
