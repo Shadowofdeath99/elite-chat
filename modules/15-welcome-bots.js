@@ -172,10 +172,13 @@ if (typeof window.__ccRef !== "function") {
       };
     }
     if (key.startsWith("gsk_")) {
+      const cleanMod = (!mod || mod === "llama-3.3-70b-versatile" || mod.startsWith("gpt-"))
+        ? "llama-3.1-8b-instant"
+        : mod;
       return {
         provider: "openai_compat",
         endpoint: "https://api.groq.com/openai/v1/chat/completions",
-        model: mod && !mod.startsWith("gpt-") ? mod : "llama-3.3-70b-versatile",
+        model: cleanMod,
         apiKey: key
       };
     }
