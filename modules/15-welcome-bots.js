@@ -172,8 +172,8 @@ if (typeof window.__ccRef !== "function") {
       };
     }
     if (key.startsWith("gsk_")) {
-      const cleanMod = (!mod || mod === "llama-3.3-70b-versatile" || mod.startsWith("gpt-"))
-        ? "llama-3.1-8b-instant"
+      const cleanMod = (!mod || mod === "llama-3.3-70b-versatile" || mod === "llama-3.1-8b-instant" || mod === "gpt-4o-mini")
+        ? "openai/gpt-oss-120b"
         : mod;
       return {
         provider: "openai_compat",
