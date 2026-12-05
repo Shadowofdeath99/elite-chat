@@ -1587,3 +1587,32 @@ window.testBotApiKey = async function(slotOrKey) {
     }
     setInterval(injectMentionButtons, 1800);
   }
+
+
+if (typeof window.mentionUser !== "function") {
+  window.mentionUser = function(rawName) {
+    const clean = String(rawName || "")
+      .replace(/[🌸🤖💎🎯🎵🦋👑⚡✨@]/g, "")
+      .trim()
+      .split(/\s+/)[0];
+    if (!clean) return false;
+
+    const inputs = Array.from(document.querySelectorAll("textarea, input[type='text']"));
+    const chatInput = inputs.find((el) => {
+      if (el.offsetParent === null || el.disabled || el.readOnly) return false;
+      const ph = (el.placeholder || "").toLowerCase();
+      const idCls = ((el.id || "") + " " + (el.className || "")).toLowerCase();
+      return /message|msg|chat|رسالة|اكتب|تكلم/.test(ph + " " + idCls) || el.tagName === "TEXTAREA";
+    });
+
+    if (!chatInput) return false;
+    const tag = `@${clean} `;
+    const cur = chatInput.value || "";
+    if (!cur.includes(`@${clean}`)) {
+      chatInput.value = cur ? `${cur.trimEnd()} ${tag}` : tag;
+    }
+    chatInput.focus();
+    chatInput.dispatchEvent(new Event("input", { bubbles: true }));
+    return true;
+  };
+}
