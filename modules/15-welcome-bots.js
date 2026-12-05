@@ -1226,7 +1226,15 @@ if (document.readyState === "loading") {
     if (now - this._lastRoomReplyAt < 4500) return;
 
     const isNobodyHereQuery = /(مفيش حد|مافيش حد|فين الناس|حد هنا|نايمين|فاضية)/i.test(text);
-    const chosenBots = this.pickActiveMemberBots(isNobodyHereQuery ? 2 : 1, senderUid);
+    const botsPool = Array.isArray(this.memberBots) ? this.memberBots : [];
+    const mentionedBot = botsPool.find((b) => {
+      const cleanBotName = String(b.name || "").replace(/[🌸🤖💎🎯🎵🦋👑⚡✨]/g, "").trim();
+      const firstToken = cleanBotName.split(/\s+/)[0] || "";
+      return (firstToken && text.includes(firstToken)) || (cleanBotName && text.includes(cleanBotName));
+    });
+    const chosenBots = mentionedBot
+      ? [mentionedBot]
+      : this.pickActiveMemberBots(isNobodyHereQuery ? 2 : 1, senderUid);
     if (!chosenBots.length) return;
 
     this._lastRoomReplyAt = now;
@@ -1258,7 +1266,10 @@ if (document.readyState === "loading") {
 
     if (this.roomReplyEnabled !== false) {
       setTimeout(async () => {
-        const reply = await this.generateHumanEgyptianReply(chosenBots[0], text, "رد مختصر وطبيعي بالمصري في الروم على كلام العضو.");
+        const mentionHint = mentionedBot
+          ? "رد بكلمة أو جملة واحدة قصيرة جداً وبسيطة وطبيعية على قد المنشن وبأسلوب مصري عفوي جداً بدون تكلف."
+          : "رد بجملة واحدة قصيرة وبسيطة وطبيعية بالمصري على قد كلام العضو.";
+        const reply = await this.generateHumanEgyptianReply(chosenBots[0], text, mentionHint);
         if (reply) await this.postBotMessageToRoom(roomId, chosenBots[0], reply);
       }, 1200);
     }
@@ -1444,3 +1455,61 @@ window.testBotApiKey = async function(slotOrKey) {
     return { ok: false, provider: target.provider, model: target.model, reason, reserveCount };
   }
 };
+
+
+  // إضافة @الاسم في خانة الكتابة عند الضغط على اسم عضو أو بوت في الروم
+  if (!window.__ccMentionClickBound) {
+    window.__ccMentionClickBound = true;
+    document.addEventListener("click", (e) => {
+      const target = e.target && e.target.closest ? e.target.closest("button, a, span, div, li, strong, b") : null;
+      if (!target) return;
+      if (target.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (target.querySelector("input, textarea, select")) return;
+
+      const rawLabel = (
+        target.getAttribute("data-mention-name") ||
+        target.getAttribute("data-username") ||
+        target.getAttribute("data-user-name") ||
+        target.getAttribute("data-bot-name") ||
+        ""
+      ).trim();
+
+      const bots = (window.WelcomeBotsModule && Array.isArray(window.WelcomeBotsModule.memberBots))
+        ? window.WelcomeBotsModule.memberBots
+        : [];
+
+      let pickedName = rawLabel;
+      if (!pickedName) {
+        const txtContent = (target.textContent || "").trim();
+        if (!txtContent || txtContent.length > 40) return;
+        const matchedBot = bots.find((b) => {
+          const cleanN = String(b.name || "").replace(/[🌸🤖💎🎯🎵🦋👑⚡✨]/g, "").trim();
+          return txtContent === b.name || txtContent === cleanN;
+        });
+        if (matchedBot) {
+          pickedName = String(matchedBot.name || "").replace(/[🌸🤖💎🎯🎵🦋👑⚡✨]/g, "").trim().split(/\s+/)[0];
+        } else if (target.matches("[class*='user'], [class*='member'], [class*='name'], [class*='author'], [class*='sender'], [data-uid]")) {
+          pickedName = txtContent.replace(/[🌸🤖💎🎯🎵🦋👑⚡✨]/g, "").trim().split(/\s+/)[0];
+        }
+      }
+
+      if (!pickedName || pickedName.length < 2) return;
+
+      const inputs = Array.from(document.querySelectorAll("textarea, input[type='text']"));
+      const chatInput = inputs.find((el) => {
+        if (el.offsetParent === null || el.disabled || el.readOnly) return false;
+        const ph = (el.placeholder || "").toLowerCase();
+        const idCls = ((el.id || "") + " " + (el.className || "")).toLowerCase();
+        return /message|msg|chat|رسالة|اكتب|تكلم/.test(ph + " " + idCls) || el.tagName === "TEXTAREA";
+      });
+
+      if (!chatInput) return;
+      const mentionTag = `@${pickedName} `;
+      const cur = chatInput.value || "";
+      if (!cur.includes(`@${pickedName}`)) {
+        chatInput.value = cur ? `${cur.trimEnd()} ${mentionTag}` : mentionTag;
+      }
+      chatInput.focus();
+      chatInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }, true);
+  }
