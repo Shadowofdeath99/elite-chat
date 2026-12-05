@@ -258,12 +258,17 @@ if (typeof window.__ccRef !== "function") {
     }
     const data = await res.json();
 
-  function sanitizeEgyptianBotReply(rawText, fallbackText) {
-    const cleanBase = String(fallbackText || "منور الدنيا، إيه الأخبار؟").trim();
+  function sanitizeEgyptianBotReply(rawText, fallbackText, speakerName) {
+    const sender = String(speakerName || "").replace(/يا\s*اسمك|اسمك/g, "").trim();
+    const cleanBase = String(fallbackText || "منور الدنيا، إيه الأخبار؟")
+      .replace(/يا\s*اسمك/g, sender ? `يا ${sender}` : "")
+      .replace(/اسمك/g, sender || "صاحبي")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
     if (!rawText || typeof rawText !== "string") return cleanBase;
     let s = rawText.replace(/\r/g, "").trim();
 
-    // لو النص يحتوي على مقدمات تفكير/نظام/إنجليزي مفضوحة نرفضه فوراً
     const leakPatterns = [
       /we need to/i, /the system/i, /developer message/i, /you are chatgpt/i,
       /respond in/i, /your name is/i, /personality:/i, /user says:/i,
@@ -274,11 +279,9 @@ if (typeof window.__ccRef !== "function") {
       return cleanBase;
     }
 
-    // إزالة أي علامات تنصيص محيطة أو بادئات شائعة
     s = s.replace(/^[""«'\s]+|[""»'\s]+$/g, "").trim();
     s = s.replace(/^(الرد|الإجابة|الرد المقترح|الجواب)\s*[:：-]\s*/i, "").trim();
 
-    // لو فيه أسطر متعددة، نأخذ سطراً عربياً نظيفاً
     const lines = s.split(/\n+/).map((x) => x.trim()).filter(Boolean);
     const arabicLine = lines.reverse().find((line) => {
       if (leakPatterns.some((re) => re.test(line))) return false;
@@ -289,8 +292,20 @@ if (typeof window.__ccRef !== "function") {
 
     if (!arabicLine) return cleanBase;
 
-    const finalReply = arabicLine.replace(/[""«»]/g, "").trim();
-    if (!finalReply || finalReply.length < 2) return cleanBase;
+    let finalReply = arabicLine
+      .replace(/[""«»]/g, "")
+      .replace(/يا\s*اسمك/g, sender ? `يا ${sender}` : "")
+      .replace(/اسمك/g, sender || "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
+    const bannedClichés = [
+      "معاك يا اسمك، الدنيا ماشية إزاي في الموضوع ده؟",
+      "تمام يا اسمك، احكي أكتر وقوللي رأيك."
+    ];
+    if (bannedClichés.includes(finalReply) || !finalReply || finalReply.length < 2) {
+      return cleanBase;
+    }
     return finalReply.slice(0, 140);
   }
 
@@ -298,7 +313,7 @@ if (typeof window.__ccRef !== "function") {
     const safeFallback = buildAnalyzedFallbackReply(userPrompt, systemPrompt);
     const direct = (typeof msg.content === "string" ? msg.content : "").trim();
     if (direct) {
-      return sanitizeEgyptianBotReply(direct, safeFallback);
+      return sanitizeEgyptianBotReply(direct, safeFallback, userPrompt);
     }
     const reasonText = (typeof msg.reasoning_content === "string" ? msg.reasoning_content : (typeof msg.reasoning === "string" ? msg.reasoning : "")).trim();
     if (!reasonText) return safeFallback;
@@ -306,7 +321,7 @@ if (typeof window.__ccRef !== "function") {
     if (quoted && quoted[1]) {
       return sanitizeEgyptianBotReply(quoted[1], safeFallback);
     }
-    return sanitizeEgyptianBotReply(reasonText, safeFallback);
+    return sanitizeEgyptianBotReply(reasonText, safeFallback, userPrompt);
   }
 
   function analyzeMessageIntent(rawText) {
@@ -336,44 +351,36 @@ if (typeof window.__ccRef !== "function") {
     };
   }
 
-  function buildAnalyzedFallbackReply(analysis, senderName, botObj) {
-    const shortName = String(senderName || "").trim().split(" ")[0] || "";
-    const who = shortName ? ` يا ${shortName}` : "";
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function buildAnalyzedFallbackReply(incomingText, botProfile) {
+    const raw = String(incomingText || "").trim();
+    const botName = (botProfile && (botProfile.name || botProfile.displayName)) || "";
+    const isSong = /(أغنية|اغنية|أصالة|اصالة|قد الحروف|مزيكا|أغاني|اغاني)/i.test(raw);
+    const isGreeting = /(سلام|أهلا|اهلا|ازيك|إزيك|عامل إيه|اخبارك|أخبارك|صباح|مساء)/i.test(raw);
 
-    if (analysis.intent === "greeting") {
-      return pick([
-        `يا أهلاً${who}، نورت الروم! إيه الأخبار؟`,
-        `أهلاً بيك${who}، الدنيا عاملة إيه معاك النهاردة؟`,
-        `يا هلا${who}، منور الدنيا، قوللي مودك إيه؟`
-      ]);
+    const songPool = [
+      "قد الحروف بتاعة أصالة ذوقها عالي جداً، اختيار يجنن بصراحة.",
+      "أصالة في قد الحروف بتاخد الواحد في حتة تانية خالص، ذوقك رايق.",
+      "لو حد معاه لينك قد الحروف لأصالة يبعته، الأغنية دي بتظبط المزاج."
+    ];
+    const greetPool = [
+      "أهلاً بيك يا غالي، منور الروم ومبسوطين بوجودك.",
+      "يا هلا بيك، الدنيا هنا رايقة وإنت منور المكان.",
+      "أهلاً وسهلاً، إيه أخبارك النهاردة؟"
+    ];
+    const generalPool = [
+      "فكرة حلوة، قولي إيه أكتر حاجة عاجباك فيها؟",
+      "والله كلامك منطقي، كمل وشايفها من أنهي زاوية؟",
+      "جميل جداً، إحنا متابعين معاك في الروم.",
+      "حلو الكلام ده، تحب نفتح فيه أكتر؟",
+      "ذوقك حلو، الروم بيحلى بالكلام الرايق ده."
+    ];
+
+    const pickFrom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    let reply = isSong ? pickFrom(songPool) : (isGreeting ? pickFrom(greetPool) : pickFrom(generalPool));
+    if (botName && Math.random() < 0.25 && !reply.includes("أصالة")) {
+      reply = `${reply} — ${botName.split(" ")[0]}`;
     }
-    if (analysis.intent === "presence") {
-      return pick([
-        `أهو إحنا موجودين${who}، مين صاحي ورايق؟`,
-        `موجودين${who} وقاعدين، بتنده على مين؟ 😄`,
-        `هنا أهو${who}، إيه اللي شاغلك؟`
-      ]);
-    }
-    if (analysis.intent === "music") {
-      return pick([
-        `أغاني المزاج دي بتظبط القعدة${who}، تحب تسمع إيه؟`,
-        `ذوقك حلو في الأغاني${who}، إيه أكتر تراك رايق معاك؟`,
-        `المزيكا رايقة${who}، كمل وقوللي إيه المود؟`
-      ]);
-    }
-    if (analysis.intent === "question") {
-      return pick([
-        `حسب الموقف${who}، إنت شايفها إزاي؟`,
-        `بصراحة${who} الموضوع له كذا زاوية، إيه رأيك إنت؟`,
-        `سؤال حلو${who}، قوللي إيه اللي في دماغك بالظبط؟`
-      ]);
-    }
-    return pick([
-      `كلامك حلو${who}، كمل نشوف هنوصل لإيه.`,
-      `معاك${who}، الدنيا ماشية إزاي في الموضوع ده؟`,
-      `تمام${who}، احكي أكتر وقوللي رأيك.`
-    ]);
+    return reply;
   }
 
 const WelcomeBotsModule = {
