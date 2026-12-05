@@ -1256,21 +1256,36 @@ if (document.readyState === "loading") {
     const pair = this.pickActiveMemberBots(2);
     if (pair.length < 2) return;
 
-    const line1 = await this.generateHumanEgyptianReply(
+    const cleanPeer = String(pair[1].name || "صاحبي").replace(/[🌸🤖💎🎯🎵🦋👑⚡✨]/g, "").trim().split(/\s+/)[0] || "صاحبي";
+    const topics = [
+      `منشن ${cleanPeer} واسأله سؤال عادي وطبيعي في الشات: إيه أكتر حاجة شاغلاك النهاردة أو مزاجك عامل إيه؟`,
+      `منشن ${cleanPeer} واسأله سؤال خفيف وعادي: تحب تسمع أغنية إيه دلوقتي أو إيه جو الروم معاك؟`,
+      `منشن ${cleanPeer} واسأله سؤال طبيعي: إيه أخبار يومك لحد دلوقتي ومين منور معانا في الروم؟`
+    ];
+    const topicPrompt = topics[Math.floor(Math.random() * topics.length)];
+
+    let line1 = await this.generateHumanEgyptianReply(
       pair[0],
-      "افتح كلام طبيعي قصير في الغرفة باللهجة المصرية مع زميلك.",
-      "بداية دردشة ودية وقصيرة جداً بين عضوين في الروم."
+      topicPrompt,
+      `ابدأ كلام طبيعي مع @${cleanPeer} واسأله نفس السؤال مباشرة بلهجة مصرية بسيطة وعفوية.`
     );
-    if (!line1) return;
+    if (!line1) {
+      line1 = `@${cleanPeer} إزيك النهاردة؟ إيه أخبارك ومزاجك عامل إيه؟`;
+    }
+    if (!line1.includes(cleanPeer) && !line1.includes("@")) {
+      line1 = `@${cleanPeer} ${line1}`;
+    }
     await this.postBotMessageToRoom(roomId, pair[0], line1);
 
     setTimeout(async () => {
       const line2 = await this.generateHumanEgyptianReply(
         pair[1],
         line1,
-        "رد باختصار وتلقائية على صاحبتك في الروم."
+        `رد على نفس سؤال ${pair[0].name || "زميلك"} بالظبط في نفس الموضوع بلهجة مصرية طبيعية وبسيطة جداً.`
       );
-      if (line2) await this.postBotMessageToRoom(roomId, pair[1], line2);
+      const cleanSpeaker = String(pair[0].name || "").replace(/[🌸🤖💎🎯🎵🦋👑⚡✨]/g, "").trim().split(/\s+/)[0];
+      const finalLine2 = line2 || (cleanSpeaker ? `@${cleanSpeaker} أنا تمام الحمد لله، الدنيا ماشية حلو والروم منور بوجودكم.` : "أنا تمام الحمد لله، الدنيا ماشية حلو والروم منور.");
+      await this.postBotMessageToRoom(roomId, pair[1], finalLine2);
     }, 2400);
   };
 
@@ -1335,10 +1350,16 @@ if (document.readyState === "loading") {
   WelcomeBotsModule.triggerWelcomeSequence = async function(roomId, userName) {
     if (!this.enabled) return;
     const targetRoom = roomId || window.currentRoom || window.currentRoomId || "general";
-    const safeName = String(userName || "صديقنا").trim() || "صديقنا";
-    const tpl = this.customWelcomeTemplate || "أهلاً يا {name}، نورت {room} 🌸 عامل إيه؟";
+    const safeName = String(userName || "زائر").trim() || "زائر";
+    const cleanFirst = safeName.replace(/[🌸🤖💎🎯🎵🦋👑⚡✨@]/g, "").trim().split(/\s+/)[0] || safeName;
     const roomLabel = document.getElementById("current-room-title")?.textContent?.trim() || targetRoom;
-    const greeting = tpl.replace(/\{name\}/g, safeName).replace(/\{room\}/g, roomLabel);
+
+    const isGuestLike = /زائر|guest|ضيف/i.test(safeName) || (window.currentUser && String(window.currentUser.rank || "").toLowerCase() === "guest");
+    const defaultGreeting = isGuestLike
+      ? `@${cleanFirst} منورنا يا غالي في ${roomLabel} 🌸 إحنا مبسوطين جداً بوجودك معانا.`
+      : `أهلاً يا @${cleanFirst}، نورت ${roomLabel} 🌸 عامل إيه؟`;
+    const tpl = this.customWelcomeTemplate || defaultGreeting;
+    const greeting = tpl.replace(/\{name\}/g, cleanFirst).replace(/\{room\}/g, roomLabel);
 
     const welcomeBot = this.moderatorBot || (Array.isArray(this.bots) && this.bots[0]) || null;
     if (welcomeBot && typeof this.postBotMessageToRoom === "function") {
@@ -1351,15 +1372,26 @@ if (document.readyState === "loading") {
       ? this.pickActiveMemberBots(1, welcomeBot?.uid || "")
       : [];
     const friendBot = extraBots[0];
-    if (friendBot && typeof this.generateHumanEgyptianReply === "function" && typeof this.postBotMessageToRoom === "function") {
+    if (friendBot && typeof this.postBotMessageToRoom === "function") {
       setTimeout(async () => {
         try {
-          const line = await this.generateHumanEgyptianReply(
-            friendBot,
-            `العضو ${safeName} دخل الغرفة لأول مرة`,
-            "ترحيب مصري قصير وودود بالعضو الجديد في الغرفة."
-          );
-          if (line) await this.postBotMessageToRoom(targetRoom, friendBot, line);
+          let line = "";
+          if (typeof this.generateHumanEgyptianReply === "function") {
+            line = await this.generateHumanEgyptianReply(
+              friendBot,
+              isGuestLike
+                ? `الزائر ${cleanFirst} دخل الروم، ادعوه يكمّل تسجيل معانا ويدوس على الزر الأخضر اللي جنب مكان الكتابة عشان يسجّل وينضم.`
+                : `العضو ${cleanFirst} دخل الروم، رحب بيه بمنشن وقوله منورنا.`,
+              "رد مصري قصير وطبيعي جداً من غير تكلف."
+            );
+          }
+          if (!line) {
+            line = isGuestLike
+              ? `@${cleanFirst} أهلاً بيك معانا! لو حابب تسجّل وتنضم كعضو دوس على الزر الأخضر اللي جنب مكان الكتابة.`
+              : `@${cleanFirst} منور الروم يا غالي، إيه أخبارك؟`;
+          }
+          if (!line.includes(cleanFirst)) line = `@${cleanFirst} ${line}`;
+          await this.postBotMessageToRoom(targetRoom, friendBot, line);
         } catch (_) {}
       }, 1800);
     }
