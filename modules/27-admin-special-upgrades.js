@@ -1713,3 +1713,83 @@ window.openFullAdminControlPanel = openFullAdminControlPanel;
     }
     setInterval(syncDeveloperClearButton, 2000);
   }
+
+
+(function ensureRedClearButtonBesideAdmin() {
+  if (window.__ccRedClearBesideAdminBound) return;
+  window.__ccRedClearBesideAdminBound = true;
+
+  const clearRoomMessagesNow = async () => {
+    const roomId = window.currentRoom || window.currentRoomId || "general";
+    if (!confirm("هل أنت متأكد من مسح كل رسائل الشات في الغرفة الحالية؟")) return;
+
+    try {
+      if (typeof window.__ccRef === "function") {
+        await window.__ccRef(`rooms/${roomId}/messages`).remove();
+      } else if (window.firebase && typeof window.firebase.database === "function") {
+        await window.firebase.database().ref(`rooms/${roomId}/messages`).remove();
+      }
+    } catch (err) {
+      console.error("Clear chat error:", err);
+    }
+
+    const containers = document.querySelectorAll("#messages-container, .messages-container, [id*='messages'], [class*='messages-list']");
+    containers.forEach((box) => {
+      if (box && box.id !== "cc-dev-clear-all-chat-btn") {
+        box.innerHTML = "";
+      }
+    });
+  };
+
+  const attachBesideAdmin = () => {
+    if (document.getElementById("cc-beside-admin-clear-btn")) return;
+
+    const allEls = Array.from(document.querySelectorAll("button, a, div, span"));
+    const adminTrigger = allEls.find((el) => {
+      if (!el || el.offsetParent === null) return false;
+      if (el.id === "cc-beside-admin-clear-btn" || el.id === "cc-dev-clear-all-chat-btn") return false;
+      if (el.children.length > 2) return false;
+      const txt = (el.textContent || "").trim();
+      return /لوحة الإدارة|لوحة التحكم|ACP|إدارة/i.test(txt) && txt.length <= 32;
+    });
+
+    if (!adminTrigger || !adminTrigger.parentElement) return;
+
+    const btn = document.createElement("button");
+    btn.id = "cc-beside-admin-clear-btn";
+    btn.type = "button";
+    btn.textContent = "🗑️ مسح الشات";
+    btn.title = "مسح جميع رسائل الغرفة الحالية";
+    btn.style.cssText = [
+      "display:inline-flex",
+      "align-items:center",
+      "gap:4px",
+      "margin-right:6px",
+      "margin-left:6px",
+      "padding:5px 10px",
+      "border-radius:8px",
+      "border:1px solid #ef4444",
+      "background:#dc2626",
+      "color:#ffffff",
+      "font-size:12px",
+      "font-weight:800",
+      "cursor:pointer",
+      "z-index:9999"
+    ].join(";");
+
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      clearRoomMessagesNow();
+    });
+
+    adminTrigger.insertAdjacentElement("afterend", btn);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBesideAdmin, { once: true });
+  } else {
+    attachBesideAdmin();
+  }
+  setInterval(attachBesideAdmin, 1500);
+})();
