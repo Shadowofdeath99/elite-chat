@@ -1596,3 +1596,119 @@ window.openFullAdminControlPanel = openFullAdminControlPanel;
     return openFullAdminControlPanel();
   };
 })();
+
+
+  // زر مسح محتوى الشات بالكامل — للمطور فقط باللون الأحمر
+  if (!window.__ccDevClearAllChatBound) {
+    window.__ccDevClearAllChatBound = true;
+
+    const checkIsStrictDeveloper = () => {
+      try {
+        if (typeof hasActiveDevBypass === "function" && hasActiveDevBypass()) return true;
+        if (typeof isDeveloperUser === "function") {
+          const candidates = [
+            window.currentUser,
+            window.ccCurrentUser,
+            window.activeUser,
+            window.AuthModule?.currentUser,
+            window.ChatCore?.currentUser
+          ];
+          for (const c of candidates) {
+            if (c && isDeveloperUser(c)) return true;
+          }
+          const savedUid = localStorage.getItem("cc_uid") || localStorage.getItem("uid") || "";
+          const savedRole = localStorage.getItem("cc_role") || localStorage.getItem("role") || "";
+          if (savedUid || savedRole) {
+            if (isDeveloperUser({ uid: savedUid, role: savedRole })) return true;
+          }
+        }
+      } catch (_) {}
+      return false;
+    };
+
+    const getCurrentChatRoomId = () => {
+      try {
+        if (window.ChatCore?.currentRoomId) return String(window.ChatCore.currentRoomId);
+        if (window.currentRoomId) return String(window.currentRoomId);
+        const activeRoomEl = document.querySelector("[data-room-id].active, .room-item.active, [aria-selected='true'][data-room-id]");
+        if (activeRoomEl?.getAttribute("data-room-id")) return String(activeRoomEl.getAttribute("data-room-id"));
+      } catch (_) {}
+      return "general";
+    };
+
+    const executeDeveloperFullChatClear = async () => {
+      if (!checkIsStrictDeveloper()) return;
+      const ok = confirm("⚠️ تحذير للمطور: هل أنت متأكد من مسح محتوى الشات بالكامل؟");
+      if (!ok) return;
+
+      const roomId = getCurrentChatRoomId();
+      const msgBox = document.getElementById("messages-container");
+      if (msgBox) {
+        msgBox.innerHTML = "";
+      }
+
+      try {
+        if (typeof window.__ccRef === "function") {
+          await window.__ccRef(`rooms/${roomId}/messages`).remove();
+        } else if (window.firebase?.database) {
+          await window.firebase.database().ref(`rooms/${roomId}/messages`).remove();
+        }
+      } catch (_) {}
+
+      if (typeof window.showToast === "function") {
+        window.showToast("🗑️ تم مسح محتوى الشات بالكامل بواسطة المطور.");
+      }
+    };
+
+    const syncDeveloperClearButton = () => {
+      const isDev = checkIsStrictDeveloper();
+      const msgBox = document.getElementById("messages-container");
+      let btn = document.getElementById("cc-dev-clear-all-chat-btn");
+
+      if (!isDev) {
+        if (btn) btn.remove();
+        return;
+      }
+
+      if (!msgBox || !msgBox.parentElement) return;
+
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.id = "cc-dev-clear-all-chat-btn";
+        btn.type = "button";
+        btn.textContent = "🗑️ مسح الشات بالكامل";
+        btn.title = "مسح محتوى الشات بالكامل (للمطور فقط)";
+        btn.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "gap:6px",
+          "background:#dc2626",
+          "color:#ffffff",
+          "border:1px solid #ef4444",
+          "border-radius:8px",
+          "padding:6px 12px",
+          "margin:0 0 8px 0",
+          "font-size:12px",
+          "font-weight:800",
+          "cursor:pointer",
+          "box-shadow:0 2px 8px rgba(220,38,38,0.35)"
+        ].join(";");
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          executeDeveloperFullChatClear();
+        });
+        msgBox.parentElement.insertBefore(btn, msgBox);
+      } else {
+        btn.style.display = "inline-flex";
+      }
+    };
+
+    window.ccClearAllChatAsDeveloper = executeDeveloperFullChatClear;
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", syncDeveloperClearButton, { once: true });
+    } else {
+      syncDeveloperClearButton();
+    }
+    setInterval(syncDeveloperClearButton, 2000);
+  }
