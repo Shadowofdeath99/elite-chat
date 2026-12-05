@@ -257,7 +257,15 @@ if (typeof window.__ccRef !== "function") {
       throw new Error(`AI HTTP ${res.status}: ${errBody.slice(0, 140)}`);
     }
     const data = await res.json();
-    return data?.choices?.[0]?.message?.content?.trim() || null;
+    const msg = data?.choices?.[0]?.message || {};
+    const direct = (typeof msg.content === "string" ? msg.content : "").trim();
+    if (direct) return direct;
+    const reasonText = (typeof msg.reasoning_content === "string" ? msg.reasoning_content : (typeof msg.reasoning === "string" ? msg.reasoning : "")).trim();
+    if (!reasonText) return null;
+    const quoted = reasonText.match(/[""«]([^""»]{3,160})[""»]/);
+    if (quoted && quoted[1]) return quoted[1].trim();
+    const lines = reasonText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    return (lines[lines.length - 1] || reasonText).slice(0, 180);
   }
 
   function analyzeMessageIntent(rawText) {
