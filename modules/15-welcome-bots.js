@@ -1534,7 +1534,7 @@ window.testBotApiKey = async function(slotOrKey) {
       candidates.forEach((el) => {
         if (el.dataset.ccMentionDone === "1") return;
         if (el.closest("input, textarea, select, [contenteditable='true']")) return;
-        if (el.children.length > 0) return;
+        if (el.querySelector("button, input, textarea, select")) return;
 
         const t = (el.textContent || "").trim();
         if (!t || t.length > 30 || t.startsWith("@")) return;

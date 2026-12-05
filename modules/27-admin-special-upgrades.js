@@ -1605,23 +1605,24 @@ window.openFullAdminControlPanel = openFullAdminControlPanel;
     const checkIsStrictDeveloper = () => {
       try {
         if (typeof hasActiveDevBypass === "function" && hasActiveDevBypass()) return true;
-        if (typeof isDeveloperUser === "function") {
-          const candidates = [
-            window.currentUser,
-            window.ccCurrentUser,
-            window.activeUser,
-            window.AuthModule?.currentUser,
-            window.ChatCore?.currentUser
-          ];
-          for (const c of candidates) {
-            if (c && isDeveloperUser(c)) return true;
-          }
-          const savedUid = localStorage.getItem("cc_uid") || localStorage.getItem("uid") || "";
-          const savedRole = localStorage.getItem("cc_role") || localStorage.getItem("role") || "";
-          if (savedUid || savedRole) {
-            if (isDeveloperUser({ uid: savedUid, role: savedRole })) return true;
-          }
+        const candidates = [
+          window.currentUser,
+          window.ccCurrentUser,
+          window.activeUser,
+          window.AuthModule?.currentUser,
+          window.ChatCore?.currentUser,
+          window.ProfileSystemModule?.currentUser
+        ];
+        for (const c of candidates) {
+          if (!c) continue;
+          if (typeof isDeveloperUser === "function" && isDeveloperUser(c)) return true;
+          const r = String(c.role || c.rank || c.userRole || "").toLowerCase();
+          if (r === "developer" || r === "dev" || r === "founder" || c.isDeveloper === true) return true;
         }
+        const savedRole = String(localStorage.getItem("cc_role") || localStorage.getItem("role") || "").toLowerCase();
+        if (savedRole === "developer" || savedRole === "dev" || savedRole === "founder") return true;
+        const savedUid = localStorage.getItem("cc_uid") || localStorage.getItem("uid") || "";
+        if (savedUid && typeof isDeveloperUser === "function" && isDeveloperUser({ uid: savedUid })) return true;
       } catch (_) {}
       return false;
     };
