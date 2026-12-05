@@ -978,7 +978,10 @@ if (typeof window.__ccRef !== "function") {
           <div style="padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.22);margin-bottom:8px;background:rgba(15,23,42,0.35);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
               <div style="font-weight:800;font-size:12px;">⚡ المفتاح الاحتياطي #${rSlot} (${ccEscapeHtml(rCfg.id)})</div>
-              <div style="font-size:11px;">${holderText}</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:11px;">${holderText}</span>
+                <button type="button" class="cc-acp-btn cc-save-reserve-slot" data-slot="${rSlot}" style="background:#d97706;padding:4px 10px !important;font-size:11px;">💾 حفظ احتياطي #${rSlot}</button>
+              </div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
               <input type="text" class="cc-acp-input cc-slot-key" data-slot="${rSlot}" value="${String(rCfg.apiKey || "").replace(/"/g, "&quot;")}" placeholder="API Key احتياطي #${rSlot}...">
@@ -994,7 +997,7 @@ if (typeof window.__ccRef !== "function") {
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px;">
             <input type="text" id="acp-bot-welcome" class="cc-acp-input" placeholder="رسالة الترحيب: أهلاً بك يا {name}...">
             <input type="text" id="cc-bot-ai-ep" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.endpoint || "")}" placeholder="Endpoint عام احتياطي...">
-            <input type="text" id="cc-bot-ai-mod" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.model || "gpt-4o-mini")}" placeholder="الموديل العام...">
+            <input type="text" id="cc-bot-ai-mod" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.model || "openai/gpt-oss-120b")}" placeholder="الموديل العام...">
             <input type="text" id="cc-bot-ai-key" class="cc-acp-input" value="${ccEscapeHtml(aiCfg.apiKey || "")}" placeholder="مفتاح عام أخير (اختياري)...">
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:12px;">
@@ -1024,12 +1027,24 @@ if (typeof window.__ccRef !== "function") {
         window.BotApiKeyManager.setSlotConfig(slot, { apiKey, model, endpoint });
       };
 
+      const notifySaved = (msg) => {
+        if (typeof window.showToast === "function") window.showToast(msg);
+        else alert(msg);
+      };
+
       area.querySelectorAll(".cc-save-bot-slot").forEach((btn) => {
         btn.addEventListener("click", () => {
           const slot = Number(btn.getAttribute("data-slot"));
           syncSlot(slot);
-          if (typeof window.showToast === "function") window.showToast(`تم حفظ المفتاح #${slot} ✅`);
-          else alert(`تم حفظ المفتاح #${slot} ✅`);
+          notifySaved(`تم حفظ المفتاح #${slot} ✅`);
+        });
+      });
+
+      area.querySelectorAll(".cc-save-reserve-slot").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slot = Number(btn.getAttribute("data-slot"));
+          syncSlot(slot);
+          notifySaved(`تم حفظ المفتاح الاحتياطي #${slot} ✅`);
         });
       });
 
@@ -1042,15 +1057,14 @@ if (typeof window.__ccRef !== "function") {
           window.WelcomeBotsModule.roomReplyEnabled = !!document.getElementById("cc-bot-room-reply")?.checked;
           window.WelcomeBotsModule.aiConfig = {
             endpoint: (document.getElementById("cc-bot-ai-ep")?.value || "").trim(),
-            model: (document.getElementById("cc-bot-ai-mod")?.value || "gpt-4o-mini").trim(),
+            model: (document.getElementById("cc-bot-ai-mod")?.value || "openai/gpt-oss-120b").trim(),
             apiKey: (document.getElementById("cc-bot-ai-key")?.value || "").trim()
           };
         }
         if (typeof window.AcpArchiveModule?.saveBotsConfig === "function") {
           window.AcpArchiveModule.saveBotsConfig();
-        } else if (typeof window.showToast === "function") {
-          window.showToast("تم حفظ جميع الـ 15 مفتاح وإعدادات البوتات ✅");
         }
+        notifySaved("تم حفظ جميع الـ 15 مفتاح وإعدادات البوتات ✅");
       });
     }
 
