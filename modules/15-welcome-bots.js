@@ -348,9 +348,9 @@ function sanitizeEgyptianBotReply(rawText, fallbackText, speakerName) {
   function buildAnalyzedFallbackReply() {
     const basic = [
       "أهلاً يا باشا، إيه الأخبار؟",
-      "تمام الحمد لله، منور الروم.",
+      "أهلاً يا باشا، إيه الأخبار؟",
       "يا هلا بيك، عامل إيه؟",
-      "أيوة معاك، قوللي."
+      "حاضر، قوللي."
     ];
     return basic[Math.floor(Math.random() * basic.length)];
   }
@@ -1484,4 +1484,106 @@ window.testBotApiKey = async function(slotOrKey) {
       chatInput.focus();
       chatInput.dispatchEvent(new Event("input", { bubbles: true }));
     }, true);
+  }
+
+
+  if (!window.__ccMentionBadgeInjectorBound) {
+    window.__ccMentionBadgeInjectorBound = true;
+
+    const putMentionInInput = (rawName) => {
+      const clean = String(rawName || "")
+        .replace(/[🌸🤖💎🎯🎵🦋👑⚡✨@]/g, "")
+        .trim()
+        .split(/\s+/)[0];
+      if (!clean || clean.length < 2) return false;
+
+      const inputs = Array.from(document.querySelectorAll("textarea, input[type='text']"));
+      const chatInput = inputs.find((el) => {
+        if (el.offsetParent === null || el.disabled || el.readOnly) return false;
+        const ph = (el.placeholder || "").toLowerCase();
+        const idCls = ((el.id || "") + " " + (el.className || "")).toLowerCase();
+        return /message|msg|chat|رسالة|اكتب|تكلم/.test(ph + " " + idCls) || el.tagName === "TEXTAREA";
+      });
+      if (!chatInput) return false;
+
+      const tag = `@${clean} `;
+      const cur = chatInput.value || "";
+      if (!cur.includes(`@${clean}`)) {
+        chatInput.value = cur ? `${cur.trimEnd()} ${tag}` : tag;
+      }
+      chatInput.focus();
+      chatInput.dispatchEvent(new Event("input", { bubbles: true }));
+      return true;
+    };
+
+    const injectMentionButtons = () => {
+      const bots = (window.WelcomeBotsModule && Array.isArray(window.WelcomeBotsModule.memberBots))
+        ? window.WelcomeBotsModule.memberBots
+        : [];
+      if (!bots.length) return;
+
+      const nameSet = new Map();
+      bots.forEach((b) => {
+        const cleanFull = String(b.name || "").replace(/[🌸🤖💎🎯🎵🦋👑⚡✨]/g, "").trim();
+        const first = cleanFull.split(/\s+/)[0];
+        if (first && first.length >= 2) nameSet.set(first, first);
+        if (b.name) nameSet.set(b.name.trim(), first || b.name.trim());
+      });
+
+      const candidates = document.querySelectorAll("span, strong, b, div, a, button");
+      candidates.forEach((el) => {
+        if (el.dataset.ccMentionDone === "1") return;
+        if (el.closest("input, textarea, select, [contenteditable='true']")) return;
+        if (el.children.length > 0) return;
+
+        const t = (el.textContent || "").trim();
+        if (!t || t.length > 30 || t.startsWith("@")) return;
+
+        const cleanT = t.replace(/[🌸🤖💎🎯🎵🦋👑⚡✨]/g, "").trim();
+        const matchedFirst = nameSet.get(t) || nameSet.get(cleanT);
+        if (!matchedFirst) return;
+
+        // تجنب إضافة الزر داخل شريط الكتابة أو العناوين الكبيرة
+        if (el.closest("#cc-dev-clear-all-chat-btn")) return;
+
+        el.dataset.ccMentionDone = "1";
+        const badge = document.createElement("button");
+        badge.type = "button";
+        badge.textContent = "@";
+        badge.title = `منشن ${matchedFirst}`;
+        badge.dataset.mentionTarget = matchedFirst;
+        badge.style.cssText = [
+          "display:inline-flex",
+          "align-items:center",
+          "justify-content:center",
+          "margin-right:4px",
+          "padding:0 5px",
+          "height:18px",
+          "border-radius:6px",
+          "border:1px solid rgba(56,189,248,0.45)",
+          "background:rgba(2,132,199,0.18)",
+          "color:#38bdf8",
+          "font-size:11px",
+          "font-weight:800",
+          "line-height:1",
+          "cursor:pointer",
+          "vertical-align:middle"
+        ].join(";");
+
+        badge.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          putMentionInInput(matchedFirst);
+        }, true);
+
+        el.insertAdjacentElement("afterend", badge);
+      });
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", injectMentionButtons, { once: true });
+    } else {
+      injectMentionButtons();
+    }
+    setInterval(injectMentionButtons, 1800);
   }
