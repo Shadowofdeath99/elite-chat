@@ -172,13 +172,15 @@ if (typeof window.__ccRef !== "function") {
       };
     }
     if (key.startsWith("gsk_")) {
-      const cleanMod = (!mod || mod === "llama-3.3-70b-versatile" || mod === "llama-3.1-8b-instant" || mod === "gpt-4o-mini")
+      const deprecatedGroq = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "gpt-4o-mini"];
+      const validMod = (!mod || deprecatedGroq.includes(mod)) ? "openai/gpt-oss-120b" : mod;
+      const cleanMod = (!mod || mod === "openai/gpt-oss-120b" || mod === "openai/gpt-oss-120b" || mod === "gpt-4o-mini")
         ? "openai/gpt-oss-120b"
         : mod;
       return {
         provider: "openai_compat",
         endpoint: "https://api.groq.com/openai/v1/chat/completions",
-        model: cleanMod,
+        model: validMod,
         apiKey: key
       };
     }
