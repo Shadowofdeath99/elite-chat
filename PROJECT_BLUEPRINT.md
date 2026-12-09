@@ -1,7 +1,7 @@
 # 🏗️ المرجع الهندسي الشامل لمشروع: شات النخبة VIP (Elite Chat / CodyChat Clean)
 
-> **آخر تحديث وتنظيم:** 2026-12-09  
-> **وسم الاستقرار الحالي:** `v2.5-organized`  
+> **آخر تحديث وتنظيم:** 2026-12-09 (بعد الفحص ذي الـ 10 مراحل والدفعتين 1 و 2)
+> **وسم الاستقرار الحالي:** `v2.6-hardened`  
 > **مجلد الأرشيف والنسخ الاحتياطية على الجهاز:** `/home/mina/Desktop/elite-chat-archive`  
 > **رابط النشر المباشر (Vercel):** `https://elite-chat-kappa.vercel.app`  
 > **رابط المرجع المباشر للذكاء الاصطناعي:** `https://raw.githubusercontent.com/Shadowofdeath99/elite-chat/main/PROJECT_BLUEPRINT.md`
@@ -161,3 +161,5 @@
   - `27-admin-special-upgrades.js`: ترقيات وصلاحيات الإدارة المتقدمة.
   - `28-ai-blueprint-exporter.js`: أداة تصدير وتوثيق حالة المشروع.
 - **الفحص والأمان:** `tools/security_stability_auditor.py` وقواعد `database.rules.json`.
+
+- `modules/29-integrity-and-relations-patch.js`: إحياء الأزرار الميتة، تفعيل مستمعات التحديات (`duels`) والتحذيرات (`warnings`) والتنبيهات العامة (`global_alerts`) والقصص (`stories`)، وتوفير أداة `ccSafeLimitedRef`.
