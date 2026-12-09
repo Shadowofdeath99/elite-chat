@@ -513,21 +513,27 @@ function hideViewerModal(modal, imgTag) {
     }
 }
 
-window.ccHideEphemeralViewer = function () {
-    const modal = document.getElementById("ephemeral-viewer-modal");
-    const imgTag = document.getElementById("ephemeral-img-tag");
-    hideViewerModal(modal, imgTag);
-};
-
-function openNormalImage(src) {
-    window.openNormalImage = openNormalImage;
-    const cleanSrc = String(src || "").trim();
-    console.log("[EliteViewer] openNormalImage triggered:", cleanSrc.slice(0, 48));
-    if (!cleanSrc.startsWith("data:image/") && !cleanSrc.startsWith("http")) {
-        alert("تعذر العثور على بيانات الصورة.");
-        return;
+function closeEliteViewerModal() {
+    if (window.__ccEphemeralTimer) {
+        clearInterval(window.__ccEphemeralTimer);
+        window.__ccEphemeralTimer = null;
     }
+    const modal = document.getElementById("cc-normal-viewer-modal");
+    const imgEl = document.getElementById("cc-normal-viewer-img");
+    if (imgEl) imgEl.src = "";
+    if (modal) {
+        modal.dataset.mode = "";
+        modal.classList.add("hidden");
+        modal.style.setProperty("display", "none", "important");
+    }
+}
 
+window.ccHideEphemeralViewer = closeEliteViewerModal;
+
+function ensureEliteViewerModal(mode, titleText, footerHtml) {
+    mode = mode || "normal";
+    titleText = titleText || "شات النخبة • معرض الصور";
+    footerHtml = footerHtml || "<span style='color:#fbbf24;'>●</span><span>وضع العرض العادي — تبقى الصورة ظاهرة حتى إغلاقها</span>";
     let modal = document.getElementById("cc-normal-viewer-modal");
     if (!modal) {
         modal = document.createElement("div");
@@ -540,7 +546,7 @@ function openNormalImage(src) {
             "align-items:center",
             "justify-content:center",
             "padding:18px",
-            "background:radial-gradient(circle at center,rgba(15,23,42,0.88),rgba(2,6,23,0.96))",
+            "background:radial-gradient(circle at center,rgba(15,23,42,0.9),rgba(2,6,23,0.97))",
             "backdrop-filter:blur(6px)"
         ].join(";");
 
@@ -570,10 +576,11 @@ function openNormalImage(src) {
         ].join(";");
 
         const brandBadge = document.createElement("div");
+        brandBadge.id = "cc-elite-viewer-title-wrap";
         brandBadge.style.cssText = "display:flex;align-items:center;gap:8px;";
         brandBadge.innerHTML = [
             "<span style='display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:10px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.45);color:#fbbf24;font-size:13px;'>✦</span>",
-            "<span style='font-size:13px;font-weight:800;color:#fbbf24;letter-spacing:0.2px;'>شات النخبة • معرض الصور</span>"
+            "<span id='cc-elite-viewer-title' style='font-size:13px;font-weight:800;color:#fbbf24;letter-spacing:0.2px;'></span>"
         ].join("");
 
         const closeBtn = document.createElement("button");
@@ -591,11 +598,7 @@ function openNormalImage(src) {
             "cursor:pointer",
             "transition:all 0.2s ease"
         ].join(";");
-        closeBtn.onclick = () => {
-            modal.style.setProperty("display", "none", "important");
-            const imgEl = document.getElementById("cc-normal-viewer-img");
-            if (imgEl) imgEl.src = "";
-        };
+        closeBtn.onclick = closeEliteViewerModal;
 
         const imgWrapper = document.createElement("div");
         imgWrapper.style.cssText = [
@@ -609,7 +612,7 @@ function openNormalImage(src) {
 
         const imgEl = document.createElement("img");
         imgEl.id = "cc-normal-viewer-img";
-        imgEl.alt = "صورة عادية";
+        imgEl.alt = "معاينة الصورة";
         imgEl.style.cssText = [
             "display:block",
             "max-width:100%",
@@ -620,6 +623,7 @@ function openNormalImage(src) {
         ].join(";");
 
         const footerHint = document.createElement("div");
+        footerHint.id = "cc-elite-viewer-footer";
         footerHint.style.cssText = [
             "margin-top:12px",
             "font-size:11.5px",
@@ -629,7 +633,6 @@ function openNormalImage(src) {
             "justify-content:center",
             "gap:6px"
         ].join(";");
-        footerHint.innerHTML = "<span style='color:#fbbf24;'>●</span><span>وضع العرض العادي — تبقى الصورة ظاهرة حتى إغلاقها</span>";
 
         imgWrapper.appendChild(imgEl);
         topBar.appendChild(brandBadge);
@@ -641,14 +644,38 @@ function openNormalImage(src) {
         document.body.appendChild(modal);
 
         modal.addEventListener("click", (ev) => {
-            if (ev.target === modal) {
-                modal.style.setProperty("display", "none", "important");
-                const targetImg = document.getElementById("cc-normal-viewer-img");
-                if (targetImg) targetImg.src = "";
+            if (ev.target === modal && modal.dataset.mode !== "ephemeral") {
+                closeEliteViewerModal();
             }
         });
     }
 
+    modal.dataset.mode = mode;
+    const titleEl = document.getElementById("cc-elite-viewer-title");
+    if (titleEl) titleEl.textContent = titleText;
+    const footerEl = document.getElementById("cc-elite-viewer-footer");
+    if (footerEl) footerEl.innerHTML = footerHtml;
+    return modal;
+}
+
+function openNormalImage(src) {
+    window.openNormalImage = openNormalImage;
+    if (window.__ccEphemeralTimer) {
+        clearInterval(window.__ccEphemeralTimer);
+        window.__ccEphemeralTimer = null;
+    }
+    const cleanSrc = String(src || "").trim();
+    console.log("[EliteViewer] openNormalImage triggered:", cleanSrc.slice(0, 48));
+    if (!cleanSrc.startsWith("data:image/") && !cleanSrc.startsWith("http")) {
+        alert("تعذر العثور على بيانات الصورة.");
+        return;
+    }
+
+    const modal = ensureEliteViewerModal(
+        "normal",
+        "شات النخبة • معرض الصور",
+        "<span style='color:#fbbf24;'>●</span><span>وضع العرض العادي — تبقى الصورة ظاهرة حتى إغلاقها</span>"
+    );
     const imgEl = document.getElementById("cc-normal-viewer-img");
     if (imgEl) imgEl.src = cleanSrc;
     modal.classList.remove("hidden");
@@ -659,20 +686,17 @@ function openNormalImage(src) {
 }
 
 function openEphemeralImage(msgKey, btn) {
+    window.openEphemeralImage = openEphemeralImage;
     const storeSrc = (window.__ccEphemeralStore && window.__ccEphemeralStore[msgKey]) || "";
     const attrSrc = (btn && btn.getAttribute("data-img")) || "";
     const imgSrc = String(storeSrc || attrSrc || "").trim();
     const secAttr = Number(btn && btn.getAttribute("data-ephemeral-sec"));
     const durationSec = [3, 5, 10].includes(secAttr) ? secAttr : 5;
 
-    const modal = document.getElementById("ephemeral-viewer-modal");
-    const imgTag = document.getElementById("ephemeral-img-tag");
-    if (!modal || !imgTag) return;
-
     if (!imgSrc.startsWith("data:image/") && !imgSrc.startsWith("http")) {
         alert("هذه الرسالة لا تحتوي على بيانات صورة صالحة (ربما رسالة قديمة أو فارغة).");
         if (btn && btn.parentNode) {
-            btn.outerHTML = `<span class="text-[11px] text-rose-400 italic">تعذر تحميل الصورة المؤقتة</span>`;
+            btn.outerHTML = '<span class="text-[11px] text-rose-400 italic">تعذر تحميل الصورة المؤقتة</span>';
         }
         return;
     }
@@ -682,44 +706,47 @@ function openEphemeralImage(msgKey, btn) {
         window.__ccEphemeralTimer = null;
     }
 
-    let badge = document.getElementById("cc-ephemeral-countdown");
-    if (!badge) {
-        badge = document.createElement("div");
-        badge.id = "cc-ephemeral-countdown";
-        badge.style.cssText = "font-size:13px;font-weight:800;color:#fbbf24;margin-top:6px;";
-        imgTag.insertAdjacentElement("afterend", badge);
+    let remaining = durationSec;
+    const modal = ensureEliteViewerModal(
+        "ephemeral",
+        "شات النخبة • صورة ذاتية الاختفاء",
+        "<span style='color:#fb7185;'>●</span><span id='cc-ephemeral-countdown' style='color:#fbbf24;font-weight:800;'>تختفي تلقائياً خلال " + remaining + " ثوانٍ...</span>"
+    );
+    const imgEl = document.getElementById("cc-normal-viewer-img");
+    if (imgEl) {
+        imgEl.onerror = () => {
+            closeEliteViewerModal();
+            if (btn && btn.parentNode) {
+                btn.outerHTML = '<span class="text-[11px] text-rose-400 italic">فشل عرض الصورة المؤقتة</span>';
+            }
+        };
+        imgEl.src = imgSrc;
     }
 
-    let remaining = durationSec;
-    badge.textContent = `تختفي تلقائياً خلال ${remaining} ثوانٍ...`;
-
-    imgTag.onload = () => {};
-    imgTag.onerror = () => {
-        hideViewerModal(modal, imgTag);
-        if (btn && btn.parentNode) {
-            btn.outerHTML = `<span class="text-[11px] text-rose-400 italic">فشل عرض الصورة المؤقتة</span>`;
-        }
-    };
-
-    showViewerModal(modal, imgTag, imgSrc, "🖼️ صورة مؤقتة", "ephemeral");
+    modal.classList.remove("hidden");
+    modal.style.setProperty("display", "flex", "important");
+    modal.style.setProperty("z-index", "2147483647", "important");
+    modal.style.setProperty("opacity", "1", "important");
+    modal.style.setProperty("visibility", "visible", "important");
 
     const expireNow = () => {
-        hideViewerModal(modal, imgTag);
+        closeEliteViewerModal();
         if (window.__ccEphemeralStore && msgKey) {
             delete window.__ccEphemeralStore[msgKey];
         }
-        const targetBtn = (btn && btn.parentNode) ? btn : document.querySelector(`[data-ephemeral-key="${msgKey}"]`);
+        const targetBtn = (btn && btn.parentNode) ? btn : document.querySelector('[data-ephemeral-key="' + msgKey + '"]');
         if (targetBtn && targetBtn.parentNode) {
-            targetBtn.outerHTML = `<span class="text-[11px] text-slate-500 italic">تمت مشاهدة الصورة المؤقتة وانتهت صلاحيتها</span>`;
+            targetBtn.outerHTML = '<span class="text-[11px] text-slate-500 italic">تمت مشاهدة الصورة المؤقتة وانتهت صلاحيتها</span>';
         }
     };
 
     window.__ccEphemeralTimer = setInterval(() => {
         remaining -= 1;
+        const badge = document.getElementById("cc-ephemeral-countdown");
         if (remaining <= 0) {
             expireNow();
-        } else {
-            badge.textContent = `تختفي تلقائياً خلال ${remaining} ثوانٍ...`;
+        } else if (badge) {
+            badge.textContent = "تختفي تلقائياً خلال " + remaining + " ثوانٍ...";
         }
     }, 1000);
 }
