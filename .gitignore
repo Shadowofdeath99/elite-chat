@@ -1,1 +1,7 @@
 .vercel
+
+backups/
+audit_reports/
+*.tar.gz
+*.zip
+.DS_Store
