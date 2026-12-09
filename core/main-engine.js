@@ -444,11 +444,30 @@ function sendChatMessage(e) {
 }
 
 function openEphemeralImage(msgKey, btn) {
-    const imgSrc = btn.getAttribute("data-img");
+    const imgSrc = (btn && btn.getAttribute("data-img")) || "";
     const modal = document.getElementById("ephemeral-viewer-modal");
-    document.getElementById("ephemeral-img-tag").src = imgSrc;
+    const imgTag = document.getElementById("ephemeral-img-tag");
+    if (!modal || !imgTag) return;
+
+    if (!imgSrc || !imgSrc.startsWith("data:image/")) {
+        if (btn) {
+            btn.outerHTML = `<span class="text-[11px] text-amber-400 italic">تعذر تحميل بيانات الصورة المؤقتة</span>`;
+        }
+        return;
+    }
+
+    imgTag.onload = () => {
+        if (btn && btn.parentNode) {
+            btn.outerHTML = `<span class="text-[11px] text-slate-500 italic">تمت مشاهدة الصورة المؤقتة وانتهت صلاحيتها</span>`;
+        }
+    };
+    imgTag.onerror = () => {
+        if (btn && btn.parentNode) {
+            btn.outerHTML = `<span class="text-[11px] text-rose-400 italic">فشل عرض الصورة المؤقتة</span>`;
+        }
+    };
+    imgTag.src = imgSrc;
     modal.classList.remove("hidden");
-    btn.outerHTML = `<span class="text-[11px] text-slate-500 italic">تمت مشاهدة الصورة المؤقتة وانتهت صلاحيتها</span>`;
 }
 
 async function handleImageUploadInput(input) {
