@@ -357,7 +357,7 @@ function appendChatMessage(key, msg, prepend = false) {
     if (msg.mediaType === "normal_image") {
         const safeSrc = String(msg.imageData || "").startsWith("data:image/") ? msg.imageData : "";
         bodyHTML = safeSrc
-            ? `<div class="mt-1.5"><img src="${safeSrc}" alt="صورة" data-normal-image="1" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.openNormalImage==='function') window.openNormalImage(this.src);" style="max-height:260px;max-width:100%;border-radius:16px;border:1.5px solid rgba(212,175,55,0.45);box-shadow:0 8px 24px rgba(2,6,23,0.45),0 0 0 2px rgba(212,175,55,0.12);background:linear-gradient(145deg,#0f172a,#1e293b);padding:4px;cursor:pointer;object-fit:contain;" /></div>`
+            ? `<div class="mt-1.5"><img src="${safeSrc}" alt="صورة" data-normal-image="1" onclick="event.preventDefault(); event.stopPropagation(); if (typeof openNormalImage === 'function') { openNormalImage(this.src); } else if (typeof window.openNormalImage === 'function') { window.openNormalImage(this.src); }" style="max-height:260px;max-width:100%;border-radius:16px;border:1.5px solid rgba(212,175,55,0.45);box-shadow:0 8px 24px rgba(2,6,23,0.45),0 0 0 2px rgba(212,175,55,0.12);background:linear-gradient(145deg,#0f172a,#1e293b);padding:4px;cursor:pointer;object-fit:contain;" /></div>`
             : `<span class="text-[11px] text-rose-400 italic">تعذر عرض الصورة</span>`;
     } else if (msg.mediaType === "ephemeral_image") {
         const sec = [3, 5, 10].includes(Number(msg.selfDestructSec)) ? Number(msg.selfDestructSec) : 5;
@@ -480,7 +480,7 @@ function showViewerModal(modal, imgTag, src, labelText, mode) {
         setInterval(() => {
             const m = document.getElementById("ephemeral-viewer-modal");
             const t = document.getElementById("ephemeral-img-tag");
-            if (m && t && m.dataset.viewerMode === "normal" && t.src && !t.src.endsWith("/")) {
+            if (false && m && t && m.dataset.viewerMode === "normal") {
                 if (m.classList.contains("hidden") || getComputedStyle(m).display === "none") {
                     m.classList.remove("hidden");
                     m.style.setProperty("display", "flex", "important");
@@ -520,6 +520,7 @@ window.ccHideEphemeralViewer = function () {
 };
 
 function openNormalImage(src) {
+    window.openNormalImage = openNormalImage;
     const cleanSrc = String(src || "").trim();
     console.log("[EliteViewer] openNormalImage triggered:", cleanSrc.slice(0, 48));
     if (!cleanSrc.startsWith("data:image/") && !cleanSrc.startsWith("http")) {
