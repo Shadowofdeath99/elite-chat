@@ -589,6 +589,7 @@ window.openProfileModal = function(uid) {
 
 // مراقبة الضغط على أي عنصر داخل قائمة المتواجدين أو الرسائل يحمل معرف عضو
 document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest && e.target.closest("img[alt=\"صورة\"], [data-normal-image=\"1\"]")) return;
     const userCard = e.target.closest("#online-users-list [data-uid], #online-users-list > div, #messages-container [data-uid]");
     if (!userCard) return;
 

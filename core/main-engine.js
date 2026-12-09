@@ -357,7 +357,7 @@ function appendChatMessage(key, msg, prepend = false) {
     if (msg.mediaType === "normal_image") {
         const safeSrc = String(msg.imageData || "").startsWith("data:image/") ? msg.imageData : "";
         bodyHTML = safeSrc
-            ? `<div class="mt-1.5"><img src="${safeSrc}" alt="صورة" onclick="openNormalImage(this.src)" style="max-height:260px;max-width:100%;border-radius:16px;border:1.5px solid rgba(212,175,55,0.45);box-shadow:0 8px 24px rgba(2,6,23,0.45),0 0 0 2px rgba(212,175,55,0.12);background:linear-gradient(145deg,#0f172a,#1e293b);padding:4px;cursor:pointer;object-fit:contain;" /></div>`
+            ? `<div class="mt-1.5"><img src="${safeSrc}" alt="صورة" data-normal-image="1" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.openNormalImage==='function') window.openNormalImage(this.src);" style="max-height:260px;max-width:100%;border-radius:16px;border:1.5px solid rgba(212,175,55,0.45);box-shadow:0 8px 24px rgba(2,6,23,0.45),0 0 0 2px rgba(212,175,55,0.12);background:linear-gradient(145deg,#0f172a,#1e293b);padding:4px;cursor:pointer;object-fit:contain;" /></div>`
             : `<span class="text-[11px] text-rose-400 italic">تعذر عرض الصورة</span>`;
     } else if (msg.mediaType === "ephemeral_image") {
         const sec = [3, 5, 10].includes(Number(msg.selfDestructSec)) ? Number(msg.selfDestructSec) : 5;
@@ -1385,3 +1385,19 @@ window.likeWallPost = function(postId) {
         }
     };
 })();
+
+;(function __ccBindNormalChatImages() {
+    if (window.__ccNormalChatImgCaptureBound) return;
+    window.__ccNormalChatImgCaptureBound = true;
+    document.addEventListener("click", function (e) {
+      const img = e.target && e.target.closest ? e.target.closest("#messages-container img[alt=\"صورة\"], #messages-container [data-normal-image=\"1\"]") : null;
+      if (!img) return;
+      const src = img.currentSrc || img.src || img.getAttribute("src") || "";
+      if (!src) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof window.openNormalImage === "function") {
+        window.openNormalImage(src);
+      }
+    }, true);
+  })();
