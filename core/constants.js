@@ -56,14 +56,14 @@ window.EliteHelpers = window.EliteHelpers || {
         set(key, value) {
             state[key] = value;
             if (key === "currentUser") {
-                try { window.currentUser = value; } catch (_) {}
+                try { window.currentUser = value; } catch (_) { console.warn("[Constants:59] state/listener error"); }
             } else if (key === "currentRoom") {
-                try { window.currentRoom = value; } catch (_) {}
+                try { window.currentRoom = value; } catch (_) { console.warn("[Constants:61] state/listener error"); }
             }
             const setForKey = state.listeners.get(key);
             if (setForKey) {
                 setForKey.forEach((fn) => {
-                    try { fn(value); } catch (_) {}
+                    try { fn(value); } catch (_) { console.warn("[Constants:66] state/listener error"); }
                 });
             }
             return value;
@@ -118,7 +118,7 @@ window.EliteHelpers = window.EliteHelpers || {
             }
             const r = this.ref(path);
             if (r && typeof r.off === "function") {
-                try { r.off(eventType, handler); } catch (_) {}
+                try { r.off(eventType, handler); } catch (_) { console.warn("[Constants:121] state/listener error"); }
             }
         }
     };

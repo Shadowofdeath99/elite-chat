@@ -45,7 +45,7 @@ const VoiceMicsModule = {
             gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
             osc.start();
             osc.stop(ctx.currentTime + 0.18);
-        } catch (e) {}
+        } catch (e) { console.warn("[VoiceMics:48]", e?.message || e); }
     },
 
     toggleSoundEffects() {

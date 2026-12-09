@@ -1044,7 +1044,7 @@ window.likeWallPost = function(postId) {
                 if (entry && entry.ref && typeof entry.ref.off === "function") {
                     entry.ref.off(entry.eventType, entry.handler);
                 }
-            } catch (_) {}
+            } catch (_) { console.warn("[MainEngine:1047]", _?.message || _); }
             registry.delete(key);
         },
         clearPrefix(prefix) {

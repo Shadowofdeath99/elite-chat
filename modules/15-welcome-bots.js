@@ -88,7 +88,7 @@ window.BotApiKeyManager = window.BotApiKeyManager || {
           }));
         }
       }
-    } catch (_) {}
+    } catch (_) { console.warn("[Bots15:91] storage/bot error"); }
   },
   saveToStorage() {
     try {
@@ -100,7 +100,7 @@ window.BotApiKeyManager = window.BotApiKeyManager || {
         endpoint: k.endpoint || ""
       }));
       localStorage.setItem("cc_bots_15_keys_pool_v1", JSON.stringify(minimal));
-    } catch (_) {}
+    } catch (_) { console.warn("[Bots15:103] storage/bot error"); }
   },
   setSlotConfig(slot, cfg = {}) {
     const s = Number(slot);
@@ -485,7 +485,7 @@ const WelcomeBotsModule = {
           this.setBotFreeApiKey(b.uid, parsed);
         }
       });
-    } catch (_) {}
+    } catch (_) { console.warn("[Bots15:488] storage/bot error"); }
   },
 
   getKeyForBot(botObj) {

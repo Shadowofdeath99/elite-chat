@@ -122,10 +122,10 @@ const AuthSecurityModule = {
                 question: securityQuestion,
                 answerHash: answerHash
             });
-        } catch (_) {}
+        } catch (_) { console.warn("[AuthSecurity:125]", _?.message || _); }
         try {
             await window.__ccRef(`device_registrations/${fp}`).set(firebase.database.ServerValue.increment(1));
-        } catch (_) {}
+        } catch (_) { console.warn("[AuthSecurity:128]", _?.message || _); }
 
         this.saveLocalSession({ type: "member", name: username, gender, age });
         return profileData;
@@ -201,7 +201,7 @@ const CascadingBanSystem = {
                 const subnet = parts.length === 4 ? `${parts[0]}.${parts[1]}.${parts[2]}.0/24` : ip;
                 netInfo = { ip, subnet, isp: data.org || data.asn || "Unknown" };
             }
-        } catch (e) {}
+        } catch (e) { console.warn("[AuthSecurity:204]", e?.message || e); }
         return { dna, ...netInfo };
     },
 
