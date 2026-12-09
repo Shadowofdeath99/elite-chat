@@ -357,7 +357,7 @@ function appendChatMessage(key, msg, prepend = false) {
     if (msg.mediaType === "normal_image") {
         const safeSrc = String(msg.imageData || "").startsWith("data:image/") ? msg.imageData : "";
         bodyHTML = safeSrc
-            ? `<div class="mt-1.5"><img src="${safeSrc}" alt="صورة" onclick="openNormalImage(this.src)" class="max-h-64 max-w-full rounded-xl border border-slate-300 cursor-pointer object-contain bg-slate-900/40" /></div>`
+            ? `<div class="mt-1.5"><img src="${safeSrc}" alt="صورة" onclick="openNormalImage(this.src)" style="max-height:260px;max-width:100%;border-radius:16px;border:1.5px solid rgba(212,175,55,0.45);box-shadow:0 8px 24px rgba(2,6,23,0.45),0 0 0 2px rgba(212,175,55,0.12);background:linear-gradient(145deg,#0f172a,#1e293b);padding:4px;cursor:pointer;object-fit:contain;" /></div>`
             : `<span class="text-[11px] text-rose-400 italic">تعذر عرض الصورة</span>`;
     } else if (msg.mediaType === "ephemeral_image") {
         const sec = [3, 5, 10].includes(Number(msg.selfDestructSec)) ? Number(msg.selfDestructSec) : 5;
@@ -537,42 +537,57 @@ function openNormalImage(src) {
             "display:flex",
             "align-items:center",
             "justify-content:center",
-            "padding:16px",
-            "background:rgba(2,6,23,0.92)"
+            "padding:18px",
+            "background:radial-gradient(circle at center,rgba(15,23,42,0.88),rgba(2,6,23,0.96))",
+            "backdrop-filter:blur(6px)"
         ].join(";");
 
-        const box = document.createElement("div");
-        box.style.cssText = [
-            "background:#0f172a",
-            "border:1px solid rgba(212,175,55,0.45)",
-            "border-radius:20px",
-            "max-width:720px",
+        const frame = document.createElement("div");
+        frame.id = "cc-normal-chat-frame";
+        frame.style.cssText = [
+            "position:relative",
+            "background:linear-gradient(160deg,#0b1120 0%,#111827 55%,#090d16 100%)",
+            "border:1.5px solid rgba(212,175,55,0.55)",
+            "border-radius:24px",
+            "max-width:740px",
             "width:100%",
-            "padding:16px",
+            "padding:16px 18px 18px",
             "text-align:center",
-            "box-shadow:0 20px 50px rgba(0,0,0,0.75)"
+            "box-shadow:0 24px 64px rgba(0,0,0,0.85),0 0 28px rgba(212,175,55,0.16)"
         ].join(";");
 
         const topBar = document.createElement("div");
-        topBar.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";
+        topBar.style.cssText = [
+            "display:flex",
+            "justify-content:space-between",
+            "align-items:center",
+            "gap:10px",
+            "padding-bottom:12px",
+            "margin-bottom:14px",
+            "border-bottom:1px solid rgba(212,175,55,0.22)"
+        ].join(";");
 
-        const title = document.createElement("span");
-        title.textContent = "🖼️ معاينة الصورة العادية";
-        title.style.cssText = "font-size:13px;font-weight:700;color:#fbbf24;";
+        const brandBadge = document.createElement("div");
+        brandBadge.style.cssText = "display:flex;align-items:center;gap:8px;";
+        brandBadge.innerHTML = [
+            "<span style='display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:10px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.45);color:#fbbf24;font-size:13px;'>✦</span>",
+            "<span style='font-size:13px;font-weight:800;color:#fbbf24;letter-spacing:0.2px;'>شات النخبة • معرض الصور</span>"
+        ].join("");
 
         const closeBtn = document.createElement("button");
         closeBtn.type = "button";
         closeBtn.textContent = "✕";
         closeBtn.title = "إغلاق";
         closeBtn.style.cssText = [
-            "background:#1e293b",
+            "background:rgba(30,41,59,0.9)",
             "color:#f8fafc",
-            "border:1px solid #334155",
-            "border-radius:10px",
-            "padding:4px 10px",
+            "border:1px solid rgba(212,175,55,0.35)",
+            "border-radius:12px",
+            "padding:5px 12px",
             "font-size:13px",
-            "font-weight:700",
-            "cursor:pointer"
+            "font-weight:800",
+            "cursor:pointer",
+            "transition:all 0.2s ease"
         ].join(";");
         closeBtn.onclick = () => {
             modal.style.setProperty("display", "none", "important");
@@ -580,25 +595,56 @@ function openNormalImage(src) {
             if (imgEl) imgEl.src = "";
         };
 
+        const imgWrapper = document.createElement("div");
+        imgWrapper.style.cssText = [
+            "position:relative",
+            "padding:8px",
+            "border-radius:18px",
+            "background:rgba(2,6,23,0.75)",
+            "border:1px solid rgba(148,163,184,0.18)",
+            "box-shadow:inset 0 0 24px rgba(0,0,0,0.65)"
+        ].join(";");
+
         const imgEl = document.createElement("img");
         imgEl.id = "cc-normal-viewer-img";
         imgEl.alt = "صورة عادية";
         imgEl.style.cssText = [
             "display:block",
             "max-width:100%",
-            "max-height:75vh",
+            "max-height:72vh",
             "margin:0 auto",
             "border-radius:14px",
-            "border:1px solid #1e293b",
             "object-fit:contain"
         ].join(";");
 
-        topBar.appendChild(title);
+        const footerHint = document.createElement("div");
+        footerHint.style.cssText = [
+            "margin-top:12px",
+            "font-size:11.5px",
+            "color:#cbd5e1",
+            "display:flex",
+            "align-items:center",
+            "justify-content:center",
+            "gap:6px"
+        ].join(";");
+        footerHint.innerHTML = "<span style='color:#fbbf24;'>●</span><span>وضع العرض العادي — تبقى الصورة ظاهرة حتى إغلاقها</span>";
+
+        imgWrapper.appendChild(imgEl);
+        topBar.appendChild(brandBadge);
         topBar.appendChild(closeBtn);
-        box.appendChild(topBar);
-        box.appendChild(imgEl);
-        modal.appendChild(box);
+        frame.appendChild(topBar);
+        frame.appendChild(imgWrapper);
+        frame.appendChild(footerHint);
+        modal.appendChild(frame);
         document.body.appendChild(modal);
+
+        modal.addEventListener("click", (ev) => {
+            if (ev.target === modal) {
+                modal.style.setProperty("display", "none", "important");
+                const targetImg = document.getElementById("cc-normal-viewer-img");
+                if (targetImg) targetImg.src = "";
+            }
+        });
     }
 
     const imgEl = document.getElementById("cc-normal-viewer-img");
