@@ -452,7 +452,8 @@ function sendChatMessage(e) {
     input.value = "";
 }
 
-function showViewerModal(modal, imgTag, src, labelText) {
+function showViewerModal(modal, imgTag, src, labelText, mode) {
+    modal.dataset.viewerMode = mode || "normal";
     modal.classList.remove("hidden");
     modal.style.setProperty("display", "flex", "important");
     modal.style.setProperty("position", "fixed", "important");
@@ -473,12 +474,31 @@ function showViewerModal(modal, imgTag, src, labelText) {
 
     const headerTitle = modal.querySelector("span.text-amber-400");
     if (headerTitle && labelText) headerTitle.textContent = labelText;
+
+    if (!window.__ccNormalViewerGuardBound) {
+        window.__ccNormalViewerGuardBound = true;
+        setInterval(() => {
+            const m = document.getElementById("ephemeral-viewer-modal");
+            const t = document.getElementById("ephemeral-img-tag");
+            if (m && t && m.dataset.viewerMode === "normal" && t.src && !t.src.endsWith("/")) {
+                if (m.classList.contains("hidden") || getComputedStyle(m).display === "none") {
+                    m.classList.remove("hidden");
+                    m.style.setProperty("display", "flex", "important");
+                    m.style.setProperty("opacity", "1", "important");
+                    m.style.setProperty("visibility", "visible", "important");
+                }
+            }
+        }, 500);
+    }
 }
 
 function hideViewerModal(modal, imgTag) {
     if (window.__ccEphemeralTimer) {
         clearInterval(window.__ccEphemeralTimer);
         window.__ccEphemeralTimer = null;
+    }
+    if (modal) {
+        modal.dataset.viewerMode = "";
     }
     if (imgTag) {
         imgTag.onload = null;
@@ -514,13 +534,13 @@ function openNormalImage(src) {
         window.__ccEphemeralTimer = null;
     }
     const badge = document.getElementById("cc-ephemeral-countdown");
-    if (badge) badge.textContent = "معاينة صورة عادية";
+    if (badge) badge.textContent = "معاينة صورة عادية (ثابتة حتى الإغلاق)";
 
     imgTag.onload = () => {};
     imgTag.onerror = () => {
         alert("تعذر تحميل الصورة في نافذة العرض.");
     };
-    showViewerModal(modal, imgTag, cleanSrc, "🖼️ معاينة الصورة");
+    showViewerModal(modal, imgTag, cleanSrc, "🖼️ معاينة الصورة", "normal");
 }
 
 function openEphemeralImage(msgKey, btn) {
@@ -566,7 +586,7 @@ function openEphemeralImage(msgKey, btn) {
         }
     };
 
-    showViewerModal(modal, imgTag, imgSrc, "🖼️ صورة مؤقتة");
+    showViewerModal(modal, imgTag, imgSrc, "🖼️ صورة مؤقتة", "ephemeral");
 
     const expireNow = () => {
         hideViewerModal(modal, imgTag);
