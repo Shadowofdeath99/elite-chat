@@ -600,7 +600,7 @@ function renderOnlineUsersList() {
                     ${safeAvatar ? `<img src="${safeAvatar}" onerror="this.outerHTML='👩🏻'" class="w-full h-full object-cover">` : badgeHtml || `<span class="text-xs font-bold">👤</span>`}
                 </div>
                 <div class="truncate">
-                    <div class="text-xs font-bold text-slate-900 truncate">${badgeHtml} ${styledName}</div>
+                    <div class="text-xs font-bold text-slate-900 truncate">${badgeHtml} ${ccSafeEscapeHtml(styledName)}</div>
                     <div class="text-[10px] text-slate-600 truncate">${subLabel}</div>
                 </div>
             </div>
