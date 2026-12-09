@@ -164,3 +164,9 @@
         });
     }
 })();
+
+// أداة مساعدة لتحديد عدد السجلات المجلوبة وحماية الأداء
+window.ccSafeLimitedRef = function (dbPath, limit = 60) {
+    if (typeof __ccRef !== "function") return null;
+    return __ccRef(dbPath).limitToLast(limit);
+};
