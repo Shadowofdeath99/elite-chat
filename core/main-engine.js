@@ -354,8 +354,17 @@ function appendChatMessage(key, msg, prepend = false) {
     }
 
     let bodyHTML = "";
-    if (msg.mediaType === "ephemeral_image") {
-        bodyHTML = `<button onclick="openEphemeralImage('${key}', this)" data-img="${msg.imageData}" class="mt-1 bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-eye"></i> صورة مؤقتة (تُعرض لمرة واحدة)</button>`;
+    if (msg.mediaType === "normal_image") {
+        const safeSrc = String(msg.imageData || "").startsWith("data:image/") ? msg.imageData : "";
+        bodyHTML = safeSrc
+            ? `<div class="mt-1.5"><img src="${safeSrc}" alt="صورة" onclick="openNormalImage(this.src)" class="max-h-64 max-w-full rounded-xl border border-slate-300 cursor-pointer object-contain bg-slate-900/40" /></div>`
+            : `<span class="text-[11px] text-rose-400 italic">تعذر عرض الصورة</span>`;
+    } else if (msg.mediaType === "ephemeral_image") {
+        const sec = [3, 5, 10].includes(Number(msg.selfDestructSec)) ? Number(msg.selfDestructSec) : 5;
+        const hasImg = typeof msg.imageData === "string" && msg.imageData.startsWith("data:image/");
+        if (!window.__ccEphemeralStore) window.__ccEphemeralStore = {};
+        if (hasImg) window.__ccEphemeralStore[key] = msg.imageData;
+        bodyHTML = `<button type="button" data-ephemeral-key="${key}" data-ephemeral-sec="${sec}" onclick="openEphemeralImage('${key}', this)" class="mt-1 bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2"><i class="fa-solid fa-eye"></i> اضغط للمشاهدة (${sec} ثوانٍ)</button>`;
     } else if (msg.mediaType === "voice_note") {
         bodyHTML = `<div class="mt-1.5"><audio controls src="${msg.audioData}" class="h-8 max-w-[230px] rounded-lg"></audio></div>`;
     } else if (msg.mediaType === "sticker") {
@@ -443,31 +452,112 @@ function sendChatMessage(e) {
     input.value = "";
 }
 
+function openNormalImage(src) {
+    if (!src || !String(src).startsWith("data:image/")) return;
+    const modal = document.getElementById("ephemeral-viewer-modal");
+    const imgTag = document.getElementById("ephemeral-img-tag");
+    if (!modal || !imgTag) return;
+    if (window.__ccEphemeralTimer) {
+        clearInterval(window.__ccEphemeralTimer);
+        window.__ccEphemeralTimer = null;
+    }
+    const badge = document.getElementById("cc-ephemeral-countdown");
+    if (badge) badge.textContent = "معاينة صورة عادية";
+    imgTag.onload = null;
+    imgTag.onerror = null;
+    imgTag.src = src;
+    modal.classList.remove("hidden");
+}
+
 function openEphemeralImage(msgKey, btn) {
-    const imgSrc = (btn && btn.getAttribute("data-img")) || "";
+    const storeSrc = (window.__ccEphemeralStore && window.__ccEphemeralStore[msgKey]) || "";
+    const attrSrc = (btn && btn.getAttribute("data-img")) || "";
+    const imgSrc = storeSrc.startsWith("data:image/") ? storeSrc : attrSrc;
+    const secAttr = Number(btn && btn.getAttribute("data-ephemeral-sec"));
+    const durationSec = [3, 5, 10].includes(secAttr) ? secAttr : 5;
+
     const modal = document.getElementById("ephemeral-viewer-modal");
     const imgTag = document.getElementById("ephemeral-img-tag");
     if (!modal || !imgTag) return;
 
-    if (!imgSrc || !imgSrc.startsWith("data:image/")) {
-        if (btn) {
-            btn.outerHTML = `<span class="text-[11px] text-amber-400 italic">تعذر تحميل بيانات الصورة المؤقتة</span>`;
+    if (!imgSrc || !String(imgSrc).startsWith("data:image/")) {
+        if (btn && btn.parentNode) {
+            btn.outerHTML = `<span class="text-[11px] text-rose-400 italic">تعذر تحميل الصورة المؤقتة</span>`;
         }
         return;
     }
 
-    imgTag.onload = () => {
-        if (btn && btn.parentNode) {
-            btn.outerHTML = `<span class="text-[11px] text-slate-500 italic">تمت مشاهدة الصورة المؤقتة وانتهت صلاحيتها</span>`;
-        }
-    };
+    if (window.__ccEphemeralTimer) {
+        clearInterval(window.__ccEphemeralTimer);
+        window.__ccEphemeralTimer = null;
+    }
+
+    let badge = document.getElementById("cc-ephemeral-countdown");
+    if (!badge) {
+        badge = document.createElement("div");
+        badge.id = "cc-ephemeral-countdown";
+        badge.style.cssText = "font-size:12px;font-weight:700;color:#fbbf24;margin-top:4px;";
+        imgTag.insertAdjacentElement("afterend", badge);
+    }
+
+    let remaining = durationSec;
+    badge.textContent = `تختفي تلقائياً خلال ${remaining} ثوانٍ...`;
+
+    imgTag.onload = null;
     imgTag.onerror = () => {
+        if (window.__ccEphemeralTimer) {
+            clearInterval(window.__ccEphemeralTimer);
+            window.__ccEphemeralTimer = null;
+        }
         if (btn && btn.parentNode) {
             btn.outerHTML = `<span class="text-[11px] text-rose-400 italic">فشل عرض الصورة المؤقتة</span>`;
         }
     };
     imgTag.src = imgSrc;
     modal.classList.remove("hidden");
+
+    const expireNow = () => {
+        if (window.__ccEphemeralTimer) {
+            clearInterval(window.__ccEphemeralTimer);
+            window.__ccEphemeralTimer = null;
+        }
+        if (window.__ccEphemeralStore && msgKey) {
+            delete window.__ccEphemeralStore[msgKey];
+        }
+        modal.classList.add("hidden");
+        imgTag.src = "";
+        if (badge) badge.textContent = "";
+        const targetBtn = (btn && btn.parentNode) ? btn : document.querySelector(`[data-ephemeral-key="${msgKey}"]`);
+        if (targetBtn && targetBtn.parentNode) {
+            targetBtn.outerHTML = `<span class="text-[11px] text-slate-500 italic">تمت مشاهدة الصورة المؤقتة وانتهت صلاحيتها</span>`;
+        }
+    };
+
+    window.__ccEphemeralTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+            expireNow();
+        } else {
+            badge.textContent = `تختفي تلقائياً خلال ${remaining} ثوانٍ...`;
+        }
+    }, 1000);
+}
+
+async function handleImageUploadInput(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    MediaEphemeralModule.ensureComposerControls();
+    const b64 = await MediaEphemeralModule.compressImageToBase64(file);
+    if (!b64) {
+        if (input) input.value = "";
+        return;
+    }
+    if (MediaEphemeralModule.selectedMode === "ephemeral") {
+        MediaEphemeralModule.sendEphemeralImage(currentRoom, b64, MediaEphemeralModule.selectedDurationSec);
+    } else {
+        MediaEphemeralModule.sendNormalImage(currentRoom, b64);
+    }
+    if (input) input.value = "";
 }
 
 async function handleImageUploadInput(input) {
