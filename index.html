@@ -494,7 +494,7 @@
         <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-4 text-center space-y-3">
             <div class="flex justify-between items-center">
                 <span class="text-xs font-bold text-amber-400">🖼️ صورة مؤقتة</span>
-                <button type="button" onclick="document.getElementById('ephemeral-viewer-modal').classList.add('hidden'); document.getElementById('ephemeral-img-tag').src='';" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="if(typeof window.ccHideEphemeralViewer==='function') window.ccHideEphemeralViewer(); else { document.getElementById('ephemeral-viewer-modal').classList.add('hidden'); document.getElementById('ephemeral-img-tag').src=''; }" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <img id="ephemeral-img-tag" src="" alt="صورة مؤقتة" class="max-h-80 mx-auto rounded-2xl border border-slate-800">
         </div>
