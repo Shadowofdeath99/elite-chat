@@ -1,7 +1,7 @@
 ;(function __ccSmartMentionsAndBotEngine() {
-  if (window.SmartMentionsBotEngine && window.SmartMentionsBotEngine.version === "2.1.0") return;
+  if (window.SmartMentionsBotEngine && window.SmartMentionsBotEngine.version === "2.2.0") return;
 
-  const STORAGE_KEY = "__cc_smart_bots_config_v21";
+  const STORAGE_KEY = "__cc_smart_bots_config_v22";
 
   const DEFAULT_BOTS = {
     "نور 🌸": {
@@ -67,6 +67,7 @@
     "مريم 🌙": {
       uid: "bot_mariam",
       style: "حكيمة ومتزنة",
+      enabled: true,
       replies: [
         "أهلاً {user} 🌙 كلمة في محلها وهدوء يريح البال، إيه رأيك نكمل؟",
         "نورت الغرفة يا {user} 🌙 الاتزان في الكلام بيخلّي الحوار أعمق.",
@@ -178,12 +179,18 @@
     );
 
     return safe.replace(/(^|\s)(@[^\s@<]+)/g, (full, lead, token) => {
-      const targetName = plainName(token.slice(1)).toLowerCase();
-      const isSelf = Boolean(myClean && targetName && (myClean.toLowerCase() === targetName || myClean.toLowerCase().startsWith(targetName + " ")));
-      const bg = isSelf ? "rgba(245,158,11,0.28)" : "rgba(56,189,248,0.18)";
+      const cleanTarget = plainName(token.slice(1));
+      const targetLower = cleanTarget.toLowerCase();
+      const isSelf = Boolean(
+        myClean &&
+          targetLower &&
+          (myClean.toLowerCase() === targetLower || myClean.toLowerCase().startsWith(targetLower + " "))
+      );
+      const bg = isSelf ? "rgba(245,158,11,0.3)" : "rgba(56,189,248,0.18)";
       const color = isSelf ? "#fde68a" : "#7dd3fc";
-      const border = isSelf ? "rgba(245,158,11,0.55)" : "rgba(56,189,248,0.4)";
-      return `${lead}<span style="display:inline-block;padding:1px 7px;margin:0 1px;border-radius:999px;background:${bg};color:${color};border:1px solid ${border};font-weight:700;font-size:0.92em;">${token}</span>`;
+      const border = isSelf ? "rgba(245,158,11,0.65)" : "rgba(56,189,248,0.45)";
+      const safeAttr = escapeHtml(cleanTarget);
+      return `${lead}<span data-cc-mention-target="${safeAttr}" style="display:inline-block;padding:1px 7px;margin:0 1px;border-radius:999px;background:${bg};color:${color};border:1px solid ${border};font-weight:700;font-size:0.92em;cursor:pointer;">${token}</span>`;
     });
   }
 
@@ -272,14 +279,14 @@
       el.style.cssText = [
         "position:fixed",
         "z-index:9999",
-        "min-width:220px",
-        "max-width:320px",
-        "max-height:240px",
+        "min-width:230px",
+        "max-width:330px",
+        "max-height:250px",
         "overflow-y:auto",
         "background:#0f172a",
-        "border:1px solid rgba(245,158,11,0.45)",
+        "border:1px solid rgba(245,158,11,0.5)",
         "border-radius:12px",
-        "box-shadow:0 12px 30px rgba(0,0,0,0.55)",
+        "box-shadow:0 12px 30px rgba(0,0,0,0.6)",
         "padding:6px",
         "display:none",
         "direction:rtl",
@@ -291,8 +298,8 @@
 
     if (inputEl && inputEl.getBoundingClientRect) {
       const rect = inputEl.getBoundingClientRect();
-      const top = Math.max(8, rect.top - Math.min(240, state.dropdownEl.scrollHeight || 180) - 8);
-      const left = Math.max(8, Math.min(window.innerWidth - 260, rect.left));
+      const top = Math.max(8, rect.top - Math.min(250, state.dropdownEl.scrollHeight || 190) - 8);
+      const left = Math.max(8, Math.min(window.innerWidth - 270, rect.left));
       state.dropdownEl.style.top = top + "px";
       state.dropdownEl.style.left = left + "px";
     }
@@ -306,17 +313,21 @@
     state.selectedIndex = 0;
   }
 
-  function applyMention(candidate) {
+  function insertMentionIntoInput(targetName) {
+    const clean = plainName(targetName || "");
+    if (!clean) return;
     const input = state.activeInput || findChatInput();
-    if (!input || !candidate) return;
+    if (!input) return;
+
     const val = String(input.value || "");
     const cursor = typeof input.selectionStart === "number" ? input.selectionStart : val.length;
-    const start = state.mentionStart >= 0 ? state.mentionStart : val.lastIndexOf("@", cursor - 1);
-    if (start < 0) return;
+    const start = state.mentionStart >= 0 ? state.mentionStart : cursor;
 
     const before = val.slice(0, start);
     const after = val.slice(cursor);
-    const mentionToken = "@" + candidate.name + " ";
+    const needsLeadingSpace = before.length > 0 && !/\s$/.test(before);
+    const mentionToken = (needsLeadingSpace ? " " : "") + "@" + clean + " ";
+
     input.value = before + mentionToken + after;
     const nextPos = (before + mentionToken).length;
     input.focus();
@@ -368,7 +379,7 @@
       item.appendChild(badgeSpan);
       item.addEventListener("mousedown", (e) => {
         e.preventDefault();
-        applyMention(cand);
+        insertMentionIntoInput(cand.name);
       });
       dd.appendChild(item);
     });
@@ -430,7 +441,8 @@
     } else if (e.key === "Enter" || e.key === "Tab") {
       e.preventDefault();
       e.stopPropagation();
-      applyMention(state.candidates[state.selectedIndex]);
+      const chosen = state.candidates[state.selectedIndex];
+      if (chosen) insertMentionIntoInput(chosen.name);
     } else if (e.key === "Escape") {
       hideDropdown();
     }
@@ -485,6 +497,8 @@
     highlightMentionsInDom();
 
     const now = Date.now();
+    let staggerIndex = 0;
+
     for (const [botName, persona] of Object.entries(state.bots)) {
       if (persona.enabled === false) continue;
       const cleanBot = plainName(botName);
@@ -504,11 +518,14 @@
         ? persona.replies
         : ["أهلاً بك {user}!"];
       const chosen = pool[Math.floor(Math.random() * pool.length)].replace(/\{user\}/g, senderClean);
+      const delay = 750 + staggerIndex * 2200;
+      staggerIndex += 1;
 
       setTimeout(() => {
         writeBotReplyToRoom(roomId, botName, chosen);
-      }, 750);
-      break;
+      }, delay);
+
+      if (staggerIndex >= 2) break;
     }
   }
 
@@ -681,12 +698,7 @@
     testBtn.textContent = "اختبار منشن @نور";
     testBtn.style.cssText = "background:#2563eb;color:#fff;border:none;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12px;font-weight:700;";
     testBtn.onclick = () => {
-      const inp = findChatInput();
-      if (inp) {
-        inp.value = "@نور أهلاً بك";
-        inp.dispatchEvent(new Event("input", { bubbles: true }));
-        inp.focus();
-      }
+      insertMentionIntoInput("نور 🌸");
       state.panelEl.style.display = "none";
     };
 
@@ -712,11 +724,15 @@
   }
 
   function runSelfTest() {
-    const sample = "مرحباً @نور و @يارا و @لارا كيف الحال؟";
+    const sample = "مرحباً @نور و @ليلى كيف الحال؟";
     const formatted = formatMentionsHtml(sample);
     const cands = collectCandidates();
     return {
-      ok: formatted.includes("@نور") && formatted.includes("@يارا") && formatted.includes("@لارا") && Object.keys(state.bots).length === 10,
+      ok:
+        formatted.includes("@نور") &&
+        formatted.includes("@ليلى") &&
+        formatted.includes("data-cc-mention-target") &&
+        Object.keys(state.bots).length === 10,
       candidatesCount: cands.length,
       botsCount: Object.keys(state.bots).length,
       formattedPreview: formatted
@@ -729,6 +745,11 @@
     document.addEventListener("click", (e) => {
       if (state.dropdownEl && !state.dropdownEl.contains(e.target) && e.target !== state.activeInput) {
         hideDropdown();
+      }
+      const mentionEl = e.target && e.target.closest ? e.target.closest("[data-cc-mention-target]") : null;
+      if (mentionEl) {
+        const target = mentionEl.getAttribute("data-cc-mention-target");
+        if (target) insertMentionIntoInput(target);
       }
     });
 
@@ -759,11 +780,12 @@
   }
 
   window.SmartMentionsBotEngine = {
-    version: "2.1.0",
+    version: "2.2.0",
     collectCandidates,
     plainName,
     formatMentionsHtml,
     highlightMentionsInDom,
+    insertMentionIntoInput,
     openBotsAdminPanel,
     runSelfTest
   };
