@@ -157,6 +157,15 @@
             }
         });
     }
+        // د) مستمع حي لآخر مزاد نشط (auctions)
+        __ccRef("auctions").limitToLast(1).on("child_added", (snap) => {
+            const auc = snap.val();
+            if (!auc || !auc.title || (Date.now() - (auc.timestamp || 0)) > 120000) return;
+            if (typeof window.showToast === "function") {
+                window.showToast(`🔨 مزاد VIP جديد: ${safeEsc(auc.title)} (الافتتاح: ${Number(auc.startPrice) || 100} ذهب)`);
+            }
+        });
+
 
     if (window.auth && typeof window.auth.onAuthStateChanged === "function") {
         window.auth.onAuthStateChanged((user) => {
