@@ -119,7 +119,7 @@
     if (!container) return 0;
 
     const keys = Array.from(state.ignored).map((x) => normKey(x)).filter(Boolean);
-    const nodes = container.querySelectorAll(".msg-item, .message-item, .chat-message, > div");
+    const nodes = container.querySelectorAll(".msg-item, .message-item, .chat-message, :scope > div");
     let hiddenCount = 0;
 
     nodes.forEach((el) => {
