@@ -10,7 +10,8 @@
     },
     "admin_logs": {
       ".read": "auth != null",
-      ".write": "auth != null"
+      ".write": "auth != null",
+      ".indexOn": "timestamp"
     },
     "admin_reports": {
       ".read": "auth != null",

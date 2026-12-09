@@ -895,7 +895,7 @@ const WelcomeBotsModule = {
           timestamp: window.firebase?.database?.ServerValue?.TIMESTAMP || Date.now()
         });
       }
-    } catch (_) {}
+    } catch (_) { console.warn("[WelcomeBots:898] send message error:", _?.message || _); }
   },
 
   requestFriendship(botUid, userObj) {
@@ -932,7 +932,7 @@ const WelcomeBotsModule = {
             acceptedAt: Date.now()
           }).catch(() => {});
         }
-      } catch (_) {}
+      } catch (_) { console.warn("[WelcomeBots:935] accept friend error:", _?.message || _); }
       if (typeof window.showToast === "function") {
         window.showToast(`قبلت ${bot.name} طلب الصداقة! ابعتلها رسالة التعارف الأولى دلوقتي 🌸`);
       }
@@ -984,7 +984,7 @@ const WelcomeBotsModule = {
           const reply = data?.choices?.[0]?.message?.content?.trim();
           if (reply && !this.isRudeMessage(reply)) return reply;
         }
-      } catch (_) {}
+      } catch (_) { console.warn("[WelcomeBots:987] AI reply error:", _?.message || _); }
     }
 
     const politeReplies = [
@@ -1051,7 +1051,7 @@ const WelcomeBotsModule = {
     if (welcomeBot) {
       try {
         await this.postBotMessageToRoom(targetRoom, welcomeBot, greeting);
-      } catch (_) {}
+      } catch (_) { console.warn("[WelcomeBots:1054] greeting post error:", _?.message || _); }
     }
 
     const extraBots = this.pickActiveMemberBots(1, welcomeBot?.uid || "");
@@ -1073,7 +1073,7 @@ const WelcomeBotsModule = {
           }
           if (!line.includes(cleanFirst)) line = `@${cleanFirst} ${line}`;
           await this.postBotMessageToRoom(targetRoom, friendBot, line);
-        } catch (_) {}
+        } catch (_) { console.warn("[WelcomeBots:1076] friend bot post error:", _?.message || _); }
       }, 1800);
     }
   },

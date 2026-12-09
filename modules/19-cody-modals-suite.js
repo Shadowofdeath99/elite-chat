@@ -673,3 +673,5 @@ Object.assign(CodyModalsSuite, {
 });
 
 CodyModalsSuite.listenRoomGiftBroadcast();
+
+window.CodyModalsSuite = CodyModalsSuite;

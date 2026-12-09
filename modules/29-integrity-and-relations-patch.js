@@ -190,14 +190,10 @@
         });
         window.trackUserBehavior("session_active", { name: window.currentUser?.name || "" });
     }
-
-        bindAdminAndBehavior(user.uid);
-
-
-
+    if (window.currentUser?.uid) bindAdminAndBehavior(window.currentUser.uid);
     if (window.auth && typeof window.auth.onAuthStateChanged === "function") {
-        window.auth.onAuthStateChanged((user) => {
-            if (user) bindMissingRealtimeRelations(user.uid);
+        window.auth.onAuthStateChanged((authUser) => {
+            if ((typeof (window.currentUser || null) !== "undefined" ? (window.currentUser || null) : (window.currentUser || null))) { bindMissingRealtimeRelations(user.uid); bindAdminAndBehavior(user.uid); }
         });
     }
 })();
@@ -207,3 +203,25 @@ window.ccSafeLimitedRef = function (dbPath, limit = 60) {
     if (typeof __ccRef !== "function") return null;
     return __ccRef(dbPath).limitToLast(limit);
 };
+
+;(function __ccEnsureOpenRoomsBrowser() {
+  try {
+    window.CodyModalsSuite = window.CodyModalsSuite || {};
+    if (typeof window.CodyModalsSuite.openRoomsBrowser !== "function") {
+      window.CodyModalsSuite.openRoomsBrowser = function () {
+        try {
+          if (typeof window.switchMainTab === "function") window.switchMainTab("chat");
+          const el = document.getElementById("rooms-list") || document.querySelector("[data-rooms-browser]");
+          if (el && typeof el.scrollIntoView === "function") {
+            el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+          if (typeof window.showToast === "function") window.showToast("🏠 قائمة الغرف جاهزة");
+        } catch (err) {
+          console.warn("[openRoomsBrowser]", err?.message || err);
+        }
+      };
+    }
+  } catch (err) {
+    console.warn("[__ccEnsureOpenRoomsBrowser]", err?.message || err);
+  }
+})();
