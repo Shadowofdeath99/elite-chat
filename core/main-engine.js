@@ -521,6 +521,7 @@ window.ccHideEphemeralViewer = function () {
 
 function openNormalImage(src) {
     const cleanSrc = String(src || "").trim();
+    console.log("[EliteViewer] openNormalImage triggered:", cleanSrc.slice(0, 48));
     if (!cleanSrc.startsWith("data:image/") && !cleanSrc.startsWith("http")) {
         alert("تعذر العثور على بيانات الصورة.");
         return;
