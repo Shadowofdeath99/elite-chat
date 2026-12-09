@@ -1,3 +1,30 @@
+
+function __ccIsStrictDeveloperOnly() {
+  try {
+    if (typeof hasActiveDevBypass === "function" && hasActiveDevBypass()) return true;
+    const candidates = [
+      window.currentUser,
+      window.ccCurrentUser,
+      window.activeUser,
+      window.AuthModule?.currentUser,
+      window.ChatCore?.currentUser,
+      window.ProfileSystemModule?.currentUser
+    ];
+    const devRanks = new Set(["developer", "dev", "founder"]);
+    for (const c of candidates) {
+      if (!c) continue;
+      if (typeof isDeveloperUser === "function" && isDeveloperUser(c)) return true;
+      const r = String(c.role || c.rank || c.userRole || "").toLowerCase().trim();
+      if (devRanks.has(r) || c.isDeveloper === true) return true;
+    }
+    const savedRole = String(localStorage.getItem("cc_role") || localStorage.getItem("role") || "").toLowerCase().trim();
+    if (devRanks.has(savedRole)) return true;
+    const savedUid = String(localStorage.getItem("cc_uid") || localStorage.getItem("uid") || "").trim();
+    if (savedUid && typeof isDeveloperUser === "function" && isDeveloperUser({ uid: savedUid })) return true;
+  } catch (_) {}
+  return false;
+}
+
 ;(function __ccAuthProfilesRanksGuard() {
   if (window.AuthProfilesRanksGuard && window.AuthProfilesRanksGuard.version === "1.0.0") return;
 
@@ -68,7 +95,8 @@
     } catch (_) {}
 
     if (typeof window.__ccRef === "function") {
-      const ref = window.__ccRef("sessions/" + uid + "/active");
+      const authUid = window.auth?.currentUser?.uid || null;
+      const ref = (authUid && authUid === uid) ? window.__ccRef("sessions/" + uid + "/active") : null;
       if (ref && typeof ref.set === "function") {
         ref.set({
           sessionId,
@@ -103,12 +131,10 @@
     if (window.AcpArchiveModule && typeof window.AcpArchiveModule.clearRoomMessages === "function" && !window.AcpArchiveModule.__ccRankGuarded) {
       const origClear = window.AcpArchiveModule.clearRoomMessages.bind(window.AcpArchiveModule);
       window.AcpArchiveModule.clearRoomMessages = async function guardedClearRoomMessages(roomId, ...rest) {
-        if (!hasRequiredLevel(8)) {
-          if (typeof window.showToast === "function") {
-            window.showToast("⛔ هذه الصلاحية تتطلب رتبة مشرف فأعلى");
-          }
-          return;
-        }
+        if (!__ccIsStrictDeveloperOnly()) {
+    if (typeof window.showToast === "function") window.showToast("⛔ مسح محتوى الغرف مسموح للمطور فقط");
+    return;
+  }
         return origClear(roomId, ...rest);
       };
       window.AcpArchiveModule.__ccRankGuarded = true;

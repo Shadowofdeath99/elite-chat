@@ -990,16 +990,53 @@ function loadCustomRoomsFromDB() {
     });
 }
 
-window.deleteRoomMessage = function(roomId, msgKey) {
-  if (!roomId || !msgKey || typeof db === "undefined") return;
+window.deleteRoomMessage = async function(roomId, msgKey) {
+  if (!roomId || !msgKey || typeof db === "undefined" || typeof window.__ccRef !== "function") return;
   const actor = typeof currentUser !== "undefined" ? currentUser : null;
   if (!actor || !actor.uid) {
     alert("يجب تسجيل الدخول أولاً لحذف الرسائل.");
     return;
   }
-  const actorRank = typeof getRankObj === "function" ? getRankObj(actor.rank) : { level: 0 };
-  if ((actorRank.level || 0) < 5) {
-    alert("لا تملك صلاحية حذف رسائل الغرفة.");
+  const msgSnap = await window.__ccRef("rooms/" + roomId + "/messages/" + msgKey).once("value").catch(() => null);
+  const msg = msgSnap && typeof msgSnap.val === "function" ? msgSnap.val() : null;
+  if (!msg) return;
+
+  const senderUid = msg.uid || msg.senderId || msg.authorUid || "";
+  if (senderUid && senderUid === actor.uid) {
+    return window.__ccRef("rooms/" + roomId + "/messages/" + msgKey).remove();
+  }
+
+  const getLvl = (r, uid) => {
+    const rankStr = String(r || "").toLowerCase().trim();
+    if (["developer", "dev", "founder"].includes(rankStr)) return 100;
+    if (typeof isDeveloperUser === "function" && isDeveloperUser({ uid, rank: rankStr })) return 100;
+    if (typeof getRankObj === "function") {
+      const obj = getRankObj(rankStr);
+      if (obj && typeof obj.level === "number") return obj.level;
+    }
+    const fallback = {
+      guest: 0, member: 1, vip: 2, vip_plus: 3,
+      mod: 5, moderator: 5, smart_admin: 7, admin: 8,
+      super_admin: 9, co_owner: 10, honor_owner: 11, owner: 12
+    };
+    return fallback[rankStr] ?? 1;
+  };
+
+  let senderRank = msg.senderRank || msg.rank || "";
+  if (!senderRank && senderUid) {
+    const profSnap = await window.__ccRef("profiles/" + senderUid + "/rank").once("value").catch(() => null);
+    senderRank = profSnap && typeof profSnap.val === "function" ? (profSnap.val() || "member") : "member";
+  }
+
+  const actorLvl = getLvl(actor.rank, actor.uid);
+  const senderLvl = getLvl(senderRank, senderUid);
+
+  if (senderLvl >= 100 && actorLvl < 100) {
+    alert("لا يمكن حذف رسائل المطور.");
+    return;
+  }
+  if (actorLvl <= senderLvl) {
+    alert("يمكنك فقط حذف رسائلك أو رسائل الأقل منك رتبة.");
     return;
   }
   return window.__ccRef("rooms/" + roomId + "/messages/" + msgKey).remove();

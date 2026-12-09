@@ -1,22 +1,222 @@
 {
   "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null",
+    ".read": false,
+    ".write": false,
     "profiles": {
+      ".read": "auth != null",
+      ".indexOn": "xp",
       "$uid": {
         ".read": "auth != null",
-        ".write": "auth != null && auth.uid === $uid"
-      },
-      ".indexOn": "xp"
+        ".write": "auth != null && (auth.uid == $uid || (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod'))",
+        "rank": {
+          ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner')"
+        },
+        "rubies": {
+          ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || (auth.uid == $uid && newData.isNumber() && (!data.exists() || newData.val() <= data.val())))"
+        }
+      }
     },
-    "admin_logs": {
+    "sessions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "online_users": {
       ".read": "auth != null",
-      ".write": "auth != null",
-      ".indexOn": "timestamp"
+      "$uid": {
+        ".write": "auth != null && (auth.uid == $uid || (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod'))"
+      }
     },
-    "admin_reports": {
+    "rooms": {
+      ".read": "auth != null",
+      "$roomId": {
+        "messages": {
+          ".read": "auth != null",
+          ".write": "auth != null && !data.exists()",
+          "$msgId": {
+            ".read": "auth != null",
+            ".write": "auth != null && (!data.exists() || (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'developer') || data.child('uid').val() === auth.uid || data.child('senderId').val() === auth.uid || ((auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod') && !(data.child('rank').val() == 'founder' || data.child('rank').val() == 'developer' || data.child('senderRank').val() == 'founder' || data.child('senderRank').val() == 'developer' || data.child('uid').val() == 'gveONO4LahXiInaCgPio48GFenX2' || data.child('senderId').val() == 'gveONO4LahXiInaCgPio48GFenX2')))"
+          }
+        },
+        "mics": {
+          ".write": "auth != null"
+        },
+        "envelopes": {
+          ".write": "auth != null"
+        }
+      }
+    },
+    "rooms_meta": {
+      ".read": "auth != null",
+      "$roomId": {
+        ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')"
+      }
+    },
+    "private_chats": {
+      "$chatId": {
+        ".read": "auth != null && $chatId.contains(auth.uid)",
+        ".write": "auth != null && $chatId.contains(auth.uid)"
+      }
+    },
+    "pm_inbox": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null"
+      }
+    },
+    "pm_typing": {
+      "$chatId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "wall_posts": {
       ".read": "auth != null",
       ".write": "auth != null"
+    },
+    "wall_reactions": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "stories": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "friend_requests": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "friends": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid == $uid || (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'developer'))"
+      }
+    },
+    "ignored": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "security_questions": {
+      ".read": "auth != null",
+      "$emailKey": {
+        ".read": true,
+        ".write": "auth != null"
+      }
+    },
+    "device_registrations": {
+      ".read": "auth != null",
+      "$fp": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "admin_config": {
+      ".read": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')",
+      ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'developer')"
+    },
+    "admin_reports": {
+      ".read": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')",
+      ".write": "auth != null"
+    },
+    "admin_logs": {
+      ".read": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')",
+      ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')",
+      ".indexOn": "timestamp"
+    },
+    "global_alerts": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')"
+    },
+    "system": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'developer')"
+    },
+    "system_settings": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'developer')"
+    },
+    "project_dev_ledger": {
+      ".read": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'developer')",
+      ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'developer')"
+    },
+    "banned_users": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')"
+      }
+    },
+    "muted_users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')"
+      }
+    },
+    "kicked_users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')"
+      }
+    },
+    "warnings": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')"
+      }
+    },
+    "banned_devices": {
+      ".read": true,
+      "$fp": {
+        ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')"
+      }
+    },
+    "banned_clusters": {
+      ".read": true,
+      "$clusterId": {
+        ".write": "auth != null && (auth.uid == 'gveONO4LahXiInaCgPio48GFenX2' || root.child('profiles/' + auth.uid + '/rank').val() == 'founder' || root.child('profiles/' + auth.uid + '/rank').val() == 'owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'honor_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'co_owner' || root.child('profiles/' + auth.uid + '/rank').val() == 'super_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'smart_admin' || root.child('profiles/' + auth.uid + '/rank').val() == 'mod')"
+      }
+    },
+    "auctions": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "saraha": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "sarahah": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "guestbook": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "profile_visits": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "user_behavior": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "duels": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
     }
   }
 }

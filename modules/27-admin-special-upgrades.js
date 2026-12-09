@@ -1,3 +1,30 @@
+
+function __ccIsStrictDeveloperOnly() {
+  try {
+    if (typeof hasActiveDevBypass === "function" && hasActiveDevBypass()) return true;
+    const candidates = [
+      window.currentUser,
+      window.ccCurrentUser,
+      window.activeUser,
+      window.AuthModule?.currentUser,
+      window.ChatCore?.currentUser,
+      window.ProfileSystemModule?.currentUser
+    ];
+    const devRanks = new Set(["developer", "dev", "founder"]);
+    for (const c of candidates) {
+      if (!c) continue;
+      if (typeof isDeveloperUser === "function" && isDeveloperUser(c)) return true;
+      const r = String(c.role || c.rank || c.userRole || "").toLowerCase().trim();
+      if (devRanks.has(r) || c.isDeveloper === true) return true;
+    }
+    const savedRole = String(localStorage.getItem("cc_role") || localStorage.getItem("role") || "").toLowerCase().trim();
+    if (devRanks.has(savedRole)) return true;
+    const savedUid = String(localStorage.getItem("cc_uid") || localStorage.getItem("uid") || "").trim();
+    if (savedUid && typeof isDeveloperUser === "function" && isDeveloperUser({ uid: savedUid })) return true;
+  } catch (_) {}
+  return false;
+}
+
 if (typeof window.__ccRef !== "function") {
   window.__ccRef = (path) => {
     if (window.CCDB && typeof window.CCDB.ref === "function") {
@@ -1638,7 +1665,7 @@ window.openFullAdminControlPanel = openFullAdminControlPanel;
     };
 
     const executeDeveloperFullChatClear = async () => {
-      if (!checkIsStrictDeveloper()) return;
+      if (!__ccIsStrictDeveloperOnly()) { if (typeof window.showToast === "function") window.showToast("⛔ مسح محتوى الغرف مسموح للمطور فقط"); return; }
       const ok = confirm("⚠️ تحذير للمطور: هل أنت متأكد من مسح محتوى الشات بالكامل؟");
       if (!ok) return;
 
@@ -1720,6 +1747,10 @@ window.openFullAdminControlPanel = openFullAdminControlPanel;
   window.__ccRedClearBesideAdminBound = true;
 
   const clearRoomMessagesNow = async () => {
+    if (!__ccIsStrictDeveloperOnly()) {
+      if (typeof window.showToast === "function") window.showToast("⛔ مسح محتوى الغرف مسموح للمطور فقط");
+      return;
+    }
     const roomId = window.currentRoom || window.currentRoomId || "general";
     if (!confirm("هل أنت متأكد من مسح كل رسائل الشات في الغرفة الحالية؟")) return;
 
