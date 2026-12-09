@@ -6,7 +6,8 @@
       "$uid": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid"
-      }
+      },
+      ".indexOn": "xp"
     },
     "admin_logs": {
       ".read": "auth != null",
