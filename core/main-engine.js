@@ -525,22 +525,89 @@ function openNormalImage(src) {
         alert("تعذر العثور على بيانات الصورة.");
         return;
     }
-    const modal = document.getElementById("ephemeral-viewer-modal");
-    const imgTag = document.getElementById("ephemeral-img-tag");
-    if (!modal || !imgTag) return;
 
-    if (window.__ccEphemeralTimer) {
-        clearInterval(window.__ccEphemeralTimer);
-        window.__ccEphemeralTimer = null;
+    let modal = document.getElementById("cc-normal-viewer-modal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "cc-normal-viewer-modal";
+        modal.style.cssText = [
+            "position:fixed",
+            "inset:0",
+            "z-index:2147483647",
+            "display:flex",
+            "align-items:center",
+            "justify-content:center",
+            "padding:16px",
+            "background:rgba(2,6,23,0.92)"
+        ].join(";");
+
+        const box = document.createElement("div");
+        box.style.cssText = [
+            "background:#0f172a",
+            "border:1px solid rgba(212,175,55,0.45)",
+            "border-radius:20px",
+            "max-width:720px",
+            "width:100%",
+            "padding:16px",
+            "text-align:center",
+            "box-shadow:0 20px 50px rgba(0,0,0,0.75)"
+        ].join(";");
+
+        const topBar = document.createElement("div");
+        topBar.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";
+
+        const title = document.createElement("span");
+        title.textContent = "🖼️ معاينة الصورة العادية";
+        title.style.cssText = "font-size:13px;font-weight:700;color:#fbbf24;";
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.textContent = "✕";
+        closeBtn.title = "إغلاق";
+        closeBtn.style.cssText = [
+            "background:#1e293b",
+            "color:#f8fafc",
+            "border:1px solid #334155",
+            "border-radius:10px",
+            "padding:4px 10px",
+            "font-size:13px",
+            "font-weight:700",
+            "cursor:pointer"
+        ].join(";");
+        closeBtn.onclick = () => {
+            modal.style.setProperty("display", "none", "important");
+            const imgEl = document.getElementById("cc-normal-viewer-img");
+            if (imgEl) imgEl.src = "";
+        };
+
+        const imgEl = document.createElement("img");
+        imgEl.id = "cc-normal-viewer-img";
+        imgEl.alt = "صورة عادية";
+        imgEl.style.cssText = [
+            "display:block",
+            "max-width:100%",
+            "max-height:75vh",
+            "margin:0 auto",
+            "border-radius:14px",
+            "border:1px solid #1e293b",
+            "object-fit:contain"
+        ].join(";");
+
+        topBar.appendChild(title);
+        topBar.appendChild(closeBtn);
+        box.appendChild(topBar);
+        box.appendChild(imgEl);
+        modal.appendChild(box);
+        document.body.appendChild(modal);
     }
-    const badge = document.getElementById("cc-ephemeral-countdown");
-    if (badge) badge.textContent = "معاينة صورة عادية (ثابتة حتى الإغلاق)";
 
-    imgTag.onload = () => {};
-    imgTag.onerror = () => {
-        alert("تعذر تحميل الصورة في نافذة العرض.");
-    };
-    showViewerModal(modal, imgTag, cleanSrc, "🖼️ معاينة الصورة", "normal");
+    const imgEl = document.getElementById("cc-normal-viewer-img");
+    if (imgEl) imgEl.src = cleanSrc;
+    modal.classList.remove("hidden");
+    modal.style.setProperty("display", "flex", "important");
+    modal.style.setProperty("z-index", "2147483647", "important");
+    modal.style.setProperty("opacity", "1", "important");
+    modal.style.setProperty("visibility", "visible", "important");
 }
 
 function openEphemeralImage(msgKey, btn) {
