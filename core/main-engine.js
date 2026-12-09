@@ -1398,6 +1398,7 @@ window.likeWallPost = function(postId) {
       if (!src) return;
       e.preventDefault();
       e.stopPropagation();
+      console.log("[EliteViewer] click on normal image", { srcPrefix: src.slice(0, 40) });
       if (typeof window.openNormalImage === "function") {
         window.openNormalImage(src);
       }
