@@ -536,7 +536,7 @@ const WelcomeBotsModule = {
     if (window.CCDB && typeof window.CCDB.on === "function") {
       window.CCDB.on("welcome_bots:config", "system/bots_config", "value", handleCfg);
     } else if (typeof db !== "undefined" && db) {
-      window.__ccRef("system/bots_config").on("value", handleCfg);
+      window.__ccRef("system/bots_config").limitToLast(50).on("value", handleCfg);
     }
     this.startRoomWatcher();
     this.startPeerChatterLoop();

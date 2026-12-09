@@ -87,13 +87,13 @@ if (typeof window.__ccRef !== "function") {
     watcherInitialized = true;
 
     let initialSys = true;
-    window.__ccRef("system_settings").on("value", (snap) => {
+    window.__ccRef("system_settings").limitToLast(50).on("value", (snap) => {
       if (initialSys) { initialSys = false; return; }
       recordLedgerEvent("تعديل إعدادات النظام أو وضع الصيانة", JSON.stringify(snap.val() || {}));
     });
 
     let initialRooms = true;
-    window.__ccRef("rooms_meta").on("child_added", (snap) => {
+    window.__ccRef("rooms_meta").limitToLast(50).on("child_added", (snap) => {
       if (initialRooms) return;
       const r = snap.val() || {};
       recordLedgerEvent(`إضافة غرفة جديدة: ${r.name || snap.key}`, r.desc || "");

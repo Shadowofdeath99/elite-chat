@@ -180,7 +180,7 @@
 
     function bindAdminAndBehavior(uid) {
         if (!uid || typeof __ccRef !== "function") return;
-        __ccRef("admin_config").on("value", (snap) => {
+        __ccRef("admin_config").limitToLast(50).on("value", (snap) => {
             const cfg = snap.val();
             if (!cfg || typeof cfg !== "object") return;
             window.ELITE_ADMIN_CONFIG = cfg;

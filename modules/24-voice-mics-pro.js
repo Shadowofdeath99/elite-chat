@@ -288,7 +288,7 @@ if (typeof window.__ccRef !== "function") {
       enhanceMicsBar();
     });
 
-    window.__ccRef(`rooms/${roomId}/mic_requests`).on("value", (snap) => {
+    window.__ccRef(`rooms/${roomId}/mic_requests`).limitToLast(50).on("value", (snap) => {
       requestsMap = snap.val() || {};
       const count = Object.keys(requestsMap).length;
       const badge = document.getElementById("cc-vpro-requests-badge");

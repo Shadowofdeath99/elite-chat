@@ -469,7 +469,7 @@ if (typeof window.__ccRef !== "function") {
     const db = firebase.database();
 
     // مراقبة إعدادات التحديث/الريستارت والرسائل العامة من system_settings
-    window.__ccRef("system_settings").on("value", (snap) => {
+    window.__ccRef("system_settings").limitToLast(50).on("value", (snap) => {
       const s = snap.val() || {};
       const msg = s.systemBannerText || s.updateNotice || s.announcementText || "";
       const countdownSec = Number(s.restartCountdownSec || s.updateCountdownSec || 0);

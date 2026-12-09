@@ -316,7 +316,7 @@ function switchRoom(roomId, roomName) {
 
 function listenRoomMessages(roomId) {
     const box = document.getElementById("messages-container");
-    box.innerHTML = `<div class="text-center py-1"><button onclick="RoomsChatModule.loadOlderMessages('${roomId}')" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-full text-[11px] border border-slate-700">⬆️ تحميل رسائل أقدم</button></div>`;
+    box.innerHTML = `<div class="text-center py-1"><button onclick="RoomsChatModule.loadOlderMessages('${ccSafeEscapeHtml(roomId)}')" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-full text-[11px] border border-slate-700">⬆️ تحميل رسائل أقدم</button></div>`;
     RoomsChatModule.oldestLoadedTimestamp = null;
     window.__ccRef(`rooms/${roomId}/messages`).off();
     window.__ccRef(`rooms/${roomId}/messages`).limitToLast(50).on("child_added", (snap) => {
@@ -528,7 +528,7 @@ async function claimEnvelope(roomId, envKey) {
 
 // المتواجدون + البوتات الـ 10
 function listenOnlineUsers() {
-    window.__ccRef("online_users").on("value", (snap) => {
+    window.__ccRef("online_users").limitToLast(50).on("value", (snap) => {
         const realUsers = Object.values(snap.val() || {});
         const botUsers = WelcomeBotsModule.bots.map(b => ({
             uid: b.uid, name: b.name, rank: "smart_admin", avatarUrl: b.avatar,
@@ -638,7 +638,7 @@ async function openProfileModal(targetUid) {
 
     // أزرار تقييم النجوم للزوار
     const starBox = document.getElementById("prof-star-buttons");
-    starBox.innerHTML = isMe ? "" : [1, 2, 3, 4, 5].map(s => `<button onclick="ProfileSystemModule.rateUserProfile('${u.uid}', ${s})" class="text-amber-400 hover:scale-125">★</button>`).join("");
+    starBox.innerHTML = isMe ? "" : [1, 2, 3, 4, 5].map(s => `<button onclick="ProfileSystemModule.rateUserProfile('${ccSafeEscapeHtml(u.uid)}', ${ccSafeEscapeHtml(s)})" class="text-amber-400 hover:scale-125">★</button>`).join("");
 
     // مشغل موسيقى البروفايل MP3
     const mp3Box = document.getElementById("prof-mp3-box");
@@ -882,7 +882,7 @@ async function openAcpArchiveModal() {
 }
 
 function listenGlobalBroadcast() {
-    window.__ccRef("system/broadcast").on("value", (snap) => {
+    window.__ccRef("system/broadcast").limitToLast(50).on("value", (snap) => {
         const b = snap.val();
         if (b && b.timestamp && Date.now() - b.timestamp < 15000) {
             alert(`📢 تنبيه إداري من (${b.sender}):\n${b.text}`);
@@ -979,7 +979,7 @@ function toggleAppTheme() {
 }
 
 function loadCustomRoomsFromDB() {
-    window.__ccRef("system/custom_rooms").on("value", (snap) => {
+    window.__ccRef("system/custom_rooms").limitToLast(50).on("value", (snap) => {
         snap.forEach(c => {
             const r = c.val();
             if (!RoomsChatModule.defaultRooms.some(x => x.id === r.id)) {

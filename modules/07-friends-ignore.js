@@ -14,7 +14,7 @@ const FriendsIgnoreModule = {
 
     initFriendsListeners() {
         if (!currentUser) return;
-        window.__ccRef(`friend_requests/${currentUser.uid}`).on("value", (snap) => {
+        window.__ccRef(`friend_requests/${currentUser.uid}`).limitToLast(50).on("value", (snap) => {
             this.pendingRequests = snap.val() || {};
             const count = Object.keys(this.pendingRequests).length;
             const badge = document.getElementById("friends-req-badge");

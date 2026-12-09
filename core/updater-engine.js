@@ -13,7 +13,7 @@ const UpdaterEngine = {
 
     init() {
         if (typeof db === 'undefined') return;
-        window.__ccRef('system/release').on('value', (snap) => {
+        window.__ccRef('system/release').limitToLast(50).on('value', (snap) => {
             const data = snap.val();
             if (data && data.version && data.version !== this.currentVersion) {
                 this.showUpdateModal(data.version, data.changelog || []);

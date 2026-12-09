@@ -657,7 +657,7 @@ Object.assign(CodyModalsSuite, {
             if (this._boundGiftRoom === roomId) return;
             this._boundGiftRoom = roomId;
 
-            window.__ccRef(`rooms/${roomId}/gift_broadcast`).on("value", (snap) => {
+            window.__ccRef(`rooms/${roomId}/gift_broadcast`).limitToLast(50).on("value", (snap) => {
                 const g = snap.val();
                 if (!g || !g.id || g.id === lastId) return;
                 // تجاهل الهدايا القديمة التي مر عليها أكثر من 8 ثوانٍ عند دخول الغرفة

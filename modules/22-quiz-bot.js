@@ -123,7 +123,7 @@ if (typeof window.__ccRef !== "function") {
     }
     attachedRoom = roomId;
 
-    window.__ccRef(`rooms/${roomId}/active_quiz`).on("value", (snap) => {
+    window.__ccRef(`rooms/${roomId}/active_quiz`).limitToLast(50).on("value", (snap) => {
       activeQuiz = snap.val() || null;
     });
 

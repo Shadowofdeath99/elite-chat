@@ -224,7 +224,7 @@ if (typeof window.__ccRef !== "function") {
     if (window.CCDB && typeof window.CCDB.on === "function") {
       window.CCDB.on(`vip_entrance_${entranceRoomId}`, `rooms/${entranceRoomId}/vip_entrance`, "value", handleEntrance);
     } else {
-      window.__ccRef(`rooms/${entranceRoomId}/vip_entrance`).on("value", handleEntrance);
+      window.__ccRef(`rooms/${entranceRoomId}/vip_entrance`).limitToLast(50).on("value", handleEntrance);
     }
   }
 

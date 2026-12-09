@@ -52,7 +52,7 @@ const PrivateChatModule = {
 
     initInboxListener() {
         if (!currentUser) return;
-        window.__ccRef(`pm_inbox/${currentUser.uid}`).on("value", (snap) => {
+        window.__ccRef(`pm_inbox/${currentUser.uid}`).limitToLast(50).on("value", (snap) => {
             this.conversations = snap.val() || {};
             let total = 0;
             Object.values(this.conversations).forEach(c => {

@@ -118,8 +118,8 @@ const RoomsChatModule = {
         if (!drawer.dataset.loaded) {
             const eGrid = document.getElementById("emojis-grid-box");
             const sGrid = document.getElementById("stickers-grid-box");
-            eGrid.innerHTML = this.emojisList.map(em => `<button type="button" onclick="insertEmojiToInput('${em}')" class="text-xl hover:scale-125 transition p-1">${em}</button>`).join("");
-            sGrid.innerHTML = this.stickersList.map(st => `<button type="button" onclick="sendStickerMessage('${st.emoji}', '${st.label}')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl p-2 text-center"><div class="text-2xl">${st.emoji}</div><div class="text-[10px] text-slate-300 mt-1">${st.label}</div></button>`).join("");
+            eGrid.innerHTML = this.emojisList.map(em => `<button type="button" onclick="insertEmojiToInput('${ccSafeEscapeHtml(em)}')" class="text-xl hover:scale-125 transition p-1">${ccSafeEscapeHtml(em)}</button>`).join("");
+            sGrid.innerHTML = this.stickersList.map(st => `<button type="button" onclick="sendStickerMessage('${ccSafeEscapeHtml(st.emoji)}', '${ccSafeEscapeHtml(st.label)}')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl p-2 text-center"><div class="text-2xl">${ccSafeEscapeHtml(st.emoji)}</div><div class="text-[10px] text-slate-300 mt-1">${ccSafeEscapeHtml(st.label)}</div></button>`).join("");
             drawer.dataset.loaded = "1";
         }
     },

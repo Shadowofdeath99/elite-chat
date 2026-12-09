@@ -1297,7 +1297,7 @@ if (typeof window.__ccRef !== "function") {
     const isAdminRank = ["founder", "honor_owner", "owner", "co_owner", "super_admin", "admin", "smart_admin", "mod"].includes(me.rank);
 
     // مراقبة وضع الصيانة الشامل — السماح للمطور دون قفل مبكر أثناء مزامنة البروفايل
-    window.__ccRef("system_settings").on("value", (snap) => {
+    window.__ccRef("system_settings").limitToLast(50).on("value", (snap) => {
       const s = snap.val() || {};
       if (!s.maintenanceMode) return;
       const currentProfile = window.currentUserProfile || window.currentUser || null;
@@ -1313,7 +1313,7 @@ if (typeof window.__ccRef !== "function") {
     });
 
     // مراقبة الباند
-    window.__ccRef(`banned_users/${me.uid}`).on("value", (snap) => {
+    window.__ccRef(`banned_users/${me.uid}`).limitToLast(50).on("value", (snap) => {
       const ban = snap.val();
       if (!ban) return;
       if (ban.expiresAt && Number(ban.expiresAt) > 0 && Date.now() >= Number(ban.expiresAt)) {
@@ -1334,7 +1334,7 @@ if (typeof window.__ccRef !== "function") {
     });
 
     // مراقبة الطرد
-    window.__ccRef(`kicked_users/${me.uid}`).on("value", (snap) => {
+    window.__ccRef(`kicked_users/${me.uid}`).limitToLast(50).on("value", (snap) => {
       const kick = snap.val();
       if (!kick) return;
       if (Date.now() - Number(kick.timestamp || 0) < 12000) {
@@ -1345,7 +1345,7 @@ if (typeof window.__ccRef !== "function") {
     });
 
     // مراقبة الكتم
-    window.__ccRef(`muted_users/${me.uid}`).on("value", (snap) => {
+    window.__ccRef(`muted_users/${me.uid}`).limitToLast(50).on("value", (snap) => {
       const mute = snap.val();
       const inp = document.getElementById("chat-msg-input");
       if (!mute) {
@@ -1393,7 +1393,7 @@ if (typeof window.__ccRef !== "function") {
     const db = getDb();
     if (!db) return;
     titlesLoaded = true;
-    window.__ccRef("profiles").on("value", (snap) => {
+    window.__ccRef("profiles").limitToLast(50).on("value", (snap) => {
       const all = snap.val() || {};
       Object.entries(all).forEach(([uid, u]) => {
         if (u && u.specialTitle) cachedSpecialTitles[uid] = u.specialTitle;
