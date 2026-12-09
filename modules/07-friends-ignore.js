@@ -75,7 +75,7 @@ const FriendsIgnoreModule = {
         const reqs = Object.values(this.pendingRequests);
         reqBox.innerHTML = reqs.length ? reqs.map(r => `
             <div class="flex items-center justify-between p-2.5 bg-slate-950 border border-blue-500/30 rounded-xl text-xs">
-                <span class="font-bold text-white">${escapeHTML(r.fromName)}</span>
+                <span class="font-bold text-white">${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(r.fromName) : (r.fromName || "")))}</span>
                 <div class="flex gap-1.5">
                     <button onclick="FriendsIgnoreModule.acceptFriendRequest('${r.fromUid}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-bold">قبول ✔</button>
                     <button onclick="FriendsIgnoreModule.rejectFriendRequest('${r.fromUid}')" class="bg-rose-600/20 text-rose-400 px-2.5 py-1 rounded-lg font-bold">رفض ✖</button>
@@ -94,10 +94,10 @@ const FriendsIgnoreModule = {
                 <div class="flex items-center justify-between p-2 bg-slate-950 border border-slate-800 rounded-xl text-xs">
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
-                        <span onclick="document.getElementById('friends-modal').classList.add('hidden'); openProfileModal('${fUid}')" class="font-bold cursor-pointer hover:underline">${escapeHTML(fProf.name)}</span>
+                        <span onclick="document.getElementById('friends-modal').classList.add('hidden'); openProfileModal('${fUid}')" class="font-bold cursor-pointer hover:underline">${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(fProf.name) : (fProf.name || "")))}</span>
                     </div>
                     <div class="flex gap-1.5">
-                        <button onclick="document.getElementById('friends-modal').classList.add('hidden'); PrivateChatModule.openConversationFromInbox('${fUid}', '${escapeHTML(fProf.name)}')" class="bg-purple-600/20 text-purple-300 px-2 py-1 rounded-lg">خاص</button>
+                        <button onclick="document.getElementById('friends-modal').classList.add('hidden'); PrivateChatModule.openConversationFromInbox('${fUid}', '${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(fProf.name) : (fProf.name || "")))}')" class="bg-purple-600/20 text-purple-300 px-2 py-1 rounded-lg">خاص</button>
                         <button onclick="FriendsIgnoreModule.removeFriend('${fUid}')" class="text-rose-400 px-1.5" title="إزالة صديق"><i class="fa-solid fa-user-minus"></i></button>
                     </div>
                 </div>`;

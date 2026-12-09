@@ -182,7 +182,7 @@ const AcpArchiveModule = {
             box.innerHTML += `
                 <div class="flex items-center justify-between p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs">
                     <div>
-                        <div class="font-bold text-white">${rObj.getBadgeHTML()} ${escapeHTML(u.name)}</div>
+                        <div class="font-bold text-white">${rObj.getBadgeHTML()} ${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(u.name) : (u.name || "")))}</div>
                         <div class="text-[10px] text-slate-400">ذهب: ${u.coins || 0} | روبي: ${u.rubies || 0}</div>
                     </div>
                     <div class="flex gap-1.5">
@@ -200,7 +200,7 @@ const AcpArchiveModule = {
         box.innerHTML = RoomsChatModule.defaultRooms.map(r => `
             <div class="flex items-center justify-between p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs">
                 <div>
-                    <div class="font-bold text-white">${escapeHTML(r.name)}</div>
+                    <div class="font-bold text-white">${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(r.name) : (r.name || "")))}</div>
                     <div class="text-[10px] text-slate-400">التصنيف: ${r.category} | أقل مستوى رتبة: ${r.minLevel}</div>
                 </div>
                 <button onclick="AcpArchiveModule.clearRoomMessages('${r.id}')" class="bg-amber-600/20 text-amber-400 px-2.5 py-1 rounded-lg font-bold">مسح الرسائل</button>

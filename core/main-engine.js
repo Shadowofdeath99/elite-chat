@@ -269,7 +269,7 @@ function updateHeaderUserUI() {
 }
 
 function renderStyledUserName(u) {
-    const safe = escapeHTML(u.name);
+    const safe = escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(u.name) : (u.name || "")));
     const rankObj = getRankObj(u.rank);
     const color = u.customColor || rankObj.defaultColor;
     const glow = u.customGlow ? `text-shadow: 0 0 10px ${color};` : "";
@@ -350,7 +350,7 @@ function appendChatMessage(key, msg, prepend = false) {
             (msg.uid === (currentUser && currentUser.uid) ? (localStorage.getItem("cc_reply_border_color") || "") : "") ||
             "#38bdf8"
         );
-        quoteHTML = `<div class="cc-reply-box mt-1.5 mb-1.5 px-3 py-1.5 rounded-xl text-[11.5px] leading-relaxed shadow-sm" style="background-color:#ffffff; color:#0f172a; border:1.5px solid ${escapeHTML(String(userBorderColor))}; border-right-width:4px;">↩️ <b style="color:#0f172a;">${escapeHTML(msg.replyTo.name)}:</b> <span style="color:#1e293b;">${escapeHTML(msg.replyTo.text)}</span></div>`;
+        quoteHTML = `<div class="cc-reply-box mt-1.5 mb-1.5 px-3 py-1.5 rounded-xl text-[11.5px] leading-relaxed shadow-sm" style="background-color:#ffffff; color:#0f172a; border:1.5px solid ${escapeHTML(String(userBorderColor))}; border-right-width:4px;">↩️ <b style="color:#0f172a;">${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(msg.replyTo.name) : (msg.replyTo.name || "")))}:</b> <span style="color:#1e293b;">${escapeHTML(msg.replyTo.text)}</span></div>`;
     }
 
     let bodyHTML = "";
@@ -395,10 +395,10 @@ function appendChatMessage(key, msg, prepend = false) {
                     ${msg.isWhisper ? `<span class="text-[10px] bg-purple-600 text-white px-1.5 rounded">همس خاص لـ ${escapeHTML(msg.whisperToName)}</span>` : ""}
                 </div>
                 <div class="flex items-center gap-2 text-slate-500 text-xs">
-                    <button onclick="RoomsChatModule.setReplyTo('${escapeHTML(msg.name)}', '${escapeHTML(msg.text || "وسائط")}')" title="رد مقتبس"><i class="fa-solid fa-reply hover:text-blue-400"></i></button>
-                    <button onclick="RoomsChatModule.setWhisperTo('${msg.uid}', '${escapeHTML(msg.name)}')" title="همس خاص في الغرفة"><i class="fa-solid fa-user-secret hover:text-purple-400"></i></button>
-                    <button onclick="mentionUser('${escapeHTML(msg.name)}')" title="منشن"><i class="fa-solid fa-at"></i></button>
-                    <button onclick="WhisperReportsModule.submitReport('${msg.uid}', '${escapeHTML(msg.name)}', 'تبليغ سريع', '${escapeHTML(msg.text || "")}').then(()=>alert('تم إرسال البلاغ للإدارة'))" title="تبليغ"><i class="fa-solid fa-flag hover:text-amber-400"></i></button>
+                    <button onclick="RoomsChatModule.setReplyTo('${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(msg.name) : (msg.name || "")))}', '${escapeHTML(msg.text || "وسائط")}')" title="رد مقتبس"><i class="fa-solid fa-reply hover:text-blue-400"></i></button>
+                    <button onclick="RoomsChatModule.setWhisperTo('${msg.uid}', '${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(msg.name) : (msg.name || "")))}')" title="همس خاص في الغرفة"><i class="fa-solid fa-user-secret hover:text-purple-400"></i></button>
+                    <button onclick="mentionUser('${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(msg.name) : (msg.name || "")))}')" title="منشن"><i class="fa-solid fa-at"></i></button>
+                    <button onclick="WhisperReportsModule.submitReport('${msg.uid}', '${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(msg.name) : (msg.name || "")))}', 'تبليغ سريع', '${escapeHTML(msg.text || "")}').then(()=>alert('تم إرسال البلاغ للإدارة'))" title="تبليغ"><i class="fa-solid fa-flag hover:text-amber-400"></i></button>
                     ${canDel ? `<button onclick="deleteRoomMessage('${currentRoom}', '${key}')" title="حذف"><i class="fa-solid fa-trash hover:text-rose-500"></i></button>` : ""}
                 </div>
             </div>
@@ -478,7 +478,7 @@ function listenRoomMics(roomId) {
                 bar.innerHTML += `
                     <div class="flex items-center gap-1.5 ${occupant.muted ? 'bg-amber-500/15 border-amber-500/40' : 'bg-emerald-500/15 border-emerald-500/40'} border px-2.5 py-1 rounded-full text-xs">
                         <span class="w-2 h-2 rounded-full ${occupant.muted ? 'bg-amber-400' : 'bg-emerald-400 animate-ping'}"></span>
-                        <span onclick="openProfileModal('${occupant.uid}')" class="font-bold text-emerald-300 truncate max-w-[75px] cursor-pointer">${escapeHTML(occupant.name)}</span>
+                        <span onclick="openProfileModal('${occupant.uid}')" class="font-bold text-emerald-300 truncate max-w-[75px] cursor-pointer">${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(occupant.name) : (occupant.name || "")))}</span>
                         ${isMe ? `<button onclick="VoiceMicsModule.toggleSelfMicMute('${roomId}', ${i})" title="كتم/فتح المايك" class="text-amber-300 text-[10px]"><i class="fa-solid ${occupant.muted ? 'fa-microphone-slash' : 'fa-microphone'}"></i></button>
                                   <button onclick="VoiceMicsModule.leaveMic('${roomId}', ${i})" title="نزول من المايك" class="text-rose-400 text-[10px]"><i class="fa-solid fa-phone-slash"></i></button>` : ""}
                         ${!isMe && isStaff ? `<button onclick="VoiceMicsModule.adminForceMuteMic('${roomId}', ${i}, ${!!occupant.muted})" title="كتم إداري" class="text-amber-400 text-[10px]"><i class="fa-solid fa-volume-xmark"></i></button>
@@ -600,7 +600,7 @@ function renderOnlineUsersList() {
                     ${safeAvatar ? `<img src="${safeAvatar}" onerror="this.outerHTML='👩🏻'" class="w-full h-full object-cover">` : badgeHtml || `<span class="text-xs font-bold">👤</span>`}
                 </div>
                 <div class="truncate">
-                    <div class="text-xs font-bold text-slate-900 truncate">${badgeHtml} ${ccSafeEscapeHtml(styledName)}</div>
+                    <div class="text-xs font-bold text-slate-900 truncate">${badgeHtml} ${ccSafeEscapeHtml((window.ccPlainDisplayName ? window.ccPlainDisplayName(styledName) : (styledName || "")))}</div>
                     <div class="text-[10px] text-slate-600 truncate">${subLabel}</div>
                 </div>
             </div>
@@ -702,7 +702,7 @@ async function openProfileModal(targetUid) {
     if (giftsBox) {
         const gList = u.received_gifts ? Object.values(u.received_gifts) : [];
         giftsBox.innerHTML = gList.length
-            ? gList.map(g => `<span title="من ${escapeHTML(g.fromName)}" class="bg-slate-800 border border-slate-700 px-2 py-1 rounded-lg text-xs">${g.icon} ${escapeHTML(g.name)}</span>`).join("")
+            ? gList.map(g => `<span title="من ${escapeHTML(g.fromName)}" class="bg-slate-800 border border-slate-700 px-2 py-1 rounded-lg text-xs">${g.icon} ${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(g.name) : (g.name || "")))}</span>`).join("")
             : `<span class="text-[11px] text-slate-500">لا توجد هدايا مستلمة بعد.</span>`;
     }
     const sendGiftsBar = document.getElementById("prof-send-gifts-bar");
@@ -710,7 +710,7 @@ async function openProfileModal(targetUid) {
         sendGiftsBar.classList.toggle("hidden", isMe);
         if (!isMe) {
             sendGiftsBar.innerHTML = ShopInventoryModule.giftsCatalog.map(g =>
-                `<button onclick="ShopInventoryModule.sendGiftToUser('${u.uid}', '${escapeHTML(u.name)}', '${g.id}').then(()=>alert('تم إرسال الهدية!')).catch(e=>alert(e.message))" class="bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300 px-2 py-1 rounded-lg text-[11px] font-bold">${g.icon} ${g.price}</button>`
+                `<button onclick="ShopInventoryModule.sendGiftToUser('${u.uid}', '${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(u.name) : (u.name || "")))}', '${g.id}').then(()=>alert('تم إرسال الهدية!')).catch(e=>alert(e.message))" class="bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300 px-2 py-1 rounded-lg text-[11px] font-bold">${g.icon} ${g.price}</button>`
             ).join("");
         }
     }
@@ -822,7 +822,7 @@ function listenStoriesBar() {
             const s = c.val();
             if (s.expiresAt > Date.now()) {
                 StoriesWallModule.allStoriesCache[c.key] = s;
-                bar.innerHTML += `<button onclick="StoriesWallModule.openStoryViewer('${c.key}')" class="shrink-0 bg-gradient-to-r from-pink-600/30 to-purple-600/30 border border-pink-500/40 px-3 py-1 rounded-full text-[11px] text-white">⭕ ${escapeHTML(s.name)}</button>`;
+                bar.innerHTML += `<button onclick="StoriesWallModule.openStoryViewer('${c.key}')" class="shrink-0 bg-gradient-to-r from-pink-600/30 to-purple-600/30 border border-pink-500/40 px-3 py-1 rounded-full text-[11px] text-white">⭕ ${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(s.name) : (s.name || "")))}</button>`;
             }
         });
     });
@@ -841,10 +841,10 @@ function listenWallPosts() {
         snap.forEach(c => {
             const p = c.val();
             const comments = p.comments ? Object.values(p.comments) : [];
-            const commentsHTML = comments.map(cm => `<div class="bg-slate-950 px-2.5 py-1 rounded-lg text-[11px] text-slate-300"><b>${escapeHTML(cm.name)}:</b> ${escapeHTML(cm.text)}</div>`).join("");
+            const commentsHTML = comments.map(cm => `<div class="bg-slate-950 px-2.5 py-1 rounded-lg text-[11px] text-slate-300"><b>${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(cm.name) : (cm.name || "")))}:</b> ${escapeHTML(cm.text)}</div>`).join("");
             box.innerHTML = `
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-                    <div class="font-bold text-xs text-blue-400">${escapeHTML(p.name)}</div>
+                    <div class="font-bold text-xs text-blue-400">${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(p.name) : (p.name || "")))}</div>
                     <p class="text-sm text-slate-200">${escapeHTML(p.content)}</p>
                     <div class="flex items-center gap-4 text-xs">
                         <button onclick="likeWallPost('${c.key}')" class="text-rose-400 font-bold"><i class="fa-solid fa-heart"></i> ${p.likes || 0}</button>

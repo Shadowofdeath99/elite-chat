@@ -225,3 +225,19 @@ window.ccSafeLimitedRef = function (dbPath, limit = 60) {
     console.warn("[__ccEnsureOpenRoomsBrowser]", err?.message || err);
   }
 })();
+
+;(function __ccPlainNameHelper() {
+  function extractPlainName(raw) {
+    if (raw == null) return "";
+    const str = String(raw);
+    if (!str.includes("<")) return str.trim();
+    try {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = str;
+      return (tmp.textContent || tmp.innerText || "").replace(/s+/g, " ").trim();
+    } catch (_) {
+      return str.replace(/<[^>]*>/g, " ").replace(/s+/g, " ").trim();
+    }
+  }
+  window.ccPlainDisplayName = extractPlainName;
+})();
