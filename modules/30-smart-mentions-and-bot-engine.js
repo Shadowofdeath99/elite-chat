@@ -1,7 +1,7 @@
 ;(function __ccSmartMentionsAndBotEngine() {
-  if (window.SmartMentionsBotEngine && window.SmartMentionsBotEngine.version === "2.2.0") return;
+  if (window.SmartMentionsBotEngine && window.SmartMentionsBotEngine.version === "2.3.0") return;
 
-  const STORAGE_KEY = "__cc_smart_bots_config_v22";
+  const STORAGE_KEY = "__cc_smart_bots_config_v23";
 
   const DEFAULT_BOTS = {
     "نور 🌸": {
@@ -387,6 +387,49 @@
     dd.style.display = "block";
   }
 
+  function openQuickMentionMenu() {
+    const input = findChatInput();
+    if (!input) return;
+    state.activeInput = input;
+    const val = String(input.value || "");
+    const cursor = typeof input.selectionStart === "number" ? input.selectionStart : val.length;
+    state.mentionStart = cursor;
+    state.candidates = collectCandidates().slice(0, 10);
+    state.selectedIndex = 0;
+    input.focus();
+    renderDropdown(input);
+  }
+
+  function injectQuickMentionButton() {
+    if (document.getElementById("cc-quick-mention-btn")) return;
+    const input = findChatInput();
+    if (!input || !input.parentElement) return;
+
+    const btn = document.createElement("button");
+    btn.id = "cc-quick-mention-btn";
+    btn.type = "button";
+    btn.title = "منشن سريع @";
+    btn.textContent = "@";
+    btn.style.cssText = [
+      "margin:0 4px",
+      "width:32px",
+      "height:32px",
+      "border-radius:999px",
+      "border:1px solid rgba(245,158,11,0.55)",
+      "background:rgba(245,158,11,0.16)",
+      "color:#fbbf24",
+      "font-weight:800",
+      "font-size:14px",
+      "cursor:pointer",
+      "flex-shrink:0"
+    ].join(";");
+    btn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      openQuickMentionMenu();
+    });
+    input.parentElement.insertBefore(btn, input);
+  }
+
   function handleInputChange(e) {
     const input = e.target;
     if (!input || !("value" in input)) return;
@@ -756,6 +799,7 @@
     const observer = new MutationObserver(() => {
       highlightMentionsInDom();
       injectAdminTriggerIfPossible();
+      injectQuickMentionButton();
     });
     if (document.body) {
       observer.observe(document.body, { childList: true, subtree: true });
@@ -765,6 +809,7 @@
       hookSendMessage();
       highlightMentionsInDom();
       injectAdminTriggerIfPossible();
+      injectQuickMentionButton();
       const activeRoomId =
         window.currentRoomId ||
         (window.RoomsChatModule && window.RoomsChatModule.currentRoomId) ||
@@ -780,12 +825,13 @@
   }
 
   window.SmartMentionsBotEngine = {
-    version: "2.2.0",
+    version: "2.3.0",
     collectCandidates,
     plainName,
     formatMentionsHtml,
     highlightMentionsInDom,
     insertMentionIntoInput,
+    openQuickMentionMenu,
     openBotsAdminPanel,
     runSelfTest
   };
