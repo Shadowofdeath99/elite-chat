@@ -630,7 +630,7 @@ async function openProfileModal(targetUid) {
     document.getElementById("prof-cover-banner").className = `h-24 bg-gradient-to-r ${u.coverClass || "from-blue-600 via-indigo-600 to-purple-600"} relative p-3 flex justify-end items-start`;
     document.getElementById("prof-avatar-box").innerHTML = u.avatarUrl ? `<img src="${escapeHTML(u.avatarUrl)}" class="w-full h-full object-cover">` : rObj.getBadgeHTML();
 
-    document.getElementById("prof-modal-name").innerHTML = `${rObj.getBadgeHTML()} ${renderStyledUserName(u)}`;
+    document.getElementById("prof-modal-name").innerHTML = `${rObj.getBadgeHTML()} ${ccSafeEscapeHtml(renderStyledUserName(u))}`;
     document.getElementById("prof-modal-rank").innerText = `${rObj.label} • المستوى ${lvlInfo.level}`;
     document.getElementById("prof-modal-bio").innerText = u.bio || "لا توجد نبذة.";
     document.getElementById("prof-modal-rating").innerText = `${rating.avg} ⭐ (${rating.count})`;

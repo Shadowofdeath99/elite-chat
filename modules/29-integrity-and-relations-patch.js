@@ -166,6 +166,34 @@
             }
         });
 
+    // 4. إكمال علاقتي admin_config و user_behavior
+    window.trackUserBehavior = function (actionName, meta = {}) {
+        const uid = window.currentUser?.uid;
+        if (!uid || typeof __ccRef !== "function" || !actionName) return;
+        __ccRef(`user_behavior/${uid}`).push({
+            action: safeEsc(String(actionName)),
+            roomId: window.currentRoom || "general",
+            meta: typeof meta === "object" && meta !== null ? meta : {},
+            timestamp: Date.now()
+        }).catch(() => {});
+    };
+
+    function bindAdminAndBehavior(uid) {
+        if (!uid || typeof __ccRef !== "function") return;
+        __ccRef("admin_config").on("value", (snap) => {
+            const cfg = snap.val();
+            if (!cfg || typeof cfg !== "object") return;
+            window.ELITE_ADMIN_CONFIG = cfg;
+            if (cfg.maintenanceMode && typeof window.showToast === "function") {
+                window.showToast("⚠️ وضع الصيانة الإدارية مفعّل حالياً");
+            }
+        });
+        window.trackUserBehavior("session_active", { name: window.currentUser?.name || "" });
+    }
+
+        bindAdminAndBehavior(user.uid);
+
+
 
     if (window.auth && typeof window.auth.onAuthStateChanged === "function") {
         window.auth.onAuthStateChanged((user) => {
