@@ -43,8 +43,8 @@ const CodyModalsSuite = {
         overlay.style.cssText = "display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);z-index:2000;align-items:center;justify-content:center;padding:14px;";
         overlay.onclick = (e) => { if (e.target === overlay) this.close(); };
         overlay.innerHTML = `
-            <div style="background:var(--cc-panel-bg,#fff);color:var(--cc-text,#1e293b);width:100%;max-width:640px;max-height:88vh;border-radius:18px;border:1px solid var(--cc-border,#dce3ec);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.25);">
-                <div style="padding:14px 18px;background:var(--cc-header-bg,#546e86);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+            <div style="background:var(--cc-panel-bg,#fff);color:var(--cc-text,var(--text-main));width:100%;max-width:640px;max-height:88vh;border-radius:18px;border:1px solid var(--cc-border,var(--border-subtle));display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.25);">
+                <div style="padding:14px 18px;background:var(--cc-header-bg,var(--accent));color:#fff;display:flex;align-items:center;justify-content:space-between;">
                     <div id="cc-modal-title" style="font-weight:800;font-size:15px;">نافذة</div>
                     <button onclick="CodyModalsSuite.close()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:800;">✕</button>
                 </div>
@@ -74,9 +74,9 @@ const CodyModalsSuite = {
         const u = typeof currentUser !== "undefined" && currentUser ? currentUser : { name: "عضو", rank: "member", coins: 0, rubies: 0 };
         drop = document.createElement("div");
         drop.id = "cc-profile-dropdown";
-        drop.style.cssText = "position:fixed;bottom:54px;left:12px;width:265px;background:var(--cc-panel-bg,#fff);color:var(--cc-text,#1e293b);border:1px solid var(--cc-border,#dce3ec);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,0.2);z-index:1900;padding:12px;display:grid;gap:6px;";
+        drop.style.cssText = "position:fixed;bottom:54px;left:12px;width:265px;background:var(--cc-panel-bg,#fff);color:var(--cc-text,var(--text-main));border:1px solid var(--cc-border,var(--border-subtle));border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,0.2);z-index:1900;padding:12px;display:grid;gap:6px;";
         drop.innerHTML = `
-            <div style="display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--cc-border,#dce3ec);">
+            <div style="display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--cc-border,var(--border-subtle));">
                 <img src="${u.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;">
                 <div>
                     <div style="font-weight:800;font-size:14px;">${ccSafeEscapeHtml(u.name)}</div>
@@ -124,20 +124,20 @@ const CodyModalsSuite = {
         if (activeTab === "about") {
             tabContent = `
                 <div style="display:grid;gap:10px;font-size:13px;">
-                    <div style="padding:12px;border-radius:12px;background:var(--cc-body-bg,#f8fafc);border:1px solid var(--cc-border,#dce3ec);">
+                    <div style="padding:12px;border-radius:12px;background:var(--cc-body-bg,var(--bg-surface-solid));border:1px solid var(--cc-border,var(--border-subtle));">
                         <b>💬 الحالة / النبذة:</b> ${u.bio || "مرحباً بكم في ملفي الشخصي!"}
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
-                        <div style="padding:10px;border-radius:12px;border:1px solid var(--cc-border,#dce3ec);"><b>🪙 الذهب</b><div style="color:#f59e0b;font-weight:800;">${u.coins || 0}</div></div>
-                        <div style="padding:10px;border-radius:12px;border:1px solid var(--cc-border,#dce3ec);"><b>💎 الروبي</b><div style="color:#3b99d8;font-weight:800;">${u.rubies || 0}</div></div>
-                        <div style="padding:10px;border-radius:12px;border:1px solid var(--cc-border,#dce3ec);"><b>⭐ الخبرة</b><div style="color:#22c55e;font-weight:800;">${u.xp || 0} XP</div></div>
+                        <div style="padding:10px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));"><b>🪙 الذهب</b><div style="color:#f59e0b;font-weight:800;">${u.coins || 0}</div></div>
+                        <div style="padding:10px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));"><b>💎 الروبي</b><div style="color:#3b99d8;font-weight:800;">${u.rubies || 0}</div></div>
+                        <div style="padding:10px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));"><b>⭐ الخبرة</b><div style="color:#22c55e;font-weight:800;">${u.xp || 0} XP</div></div>
                     </div>
-                    <div style="padding:10px 12px;border-radius:12px;border:1px solid var(--cc-border,#dce3ec);">
+                    <div style="padding:10px 12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));">
                         <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;">
                             <span>💾 مساحة التخزين السحابية للرتبة</span>
                             <b>${usedStorage} MB / ${maxStorage} MB</b>
                         </div>
-                        <div style="height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+                        <div style="height:7px;background:var(--border-subtle);border-radius:99px;overflow:hidden;">
                             <div style="width:${Math.min(100, (usedStorage / maxStorage) * 100)}%;height:100%;background:#3b99d8;"></div>
                         </div>
                     </div>
@@ -149,7 +149,7 @@ const CodyModalsSuite = {
                 <div style="text-align:center;padding:14px;display:grid;gap:10px;">
                     <div style="font-size:32px;font-weight:900;color:#3b99d8;">${score}%</div>
                     <div style="font-weight:800;font-size:14px;">🧬 مؤشر التوافق السلوكي والتزامن الزمني</div>
-                    <div style="display:grid;gap:6px;text-align:right;font-size:12px;background:var(--cc-body-bg,#f8fafc);padding:12px;border-radius:12px;">
+                    <div style="display:grid;gap:6px;text-align:right;font-size:12px;background:var(--cc-body-bg,var(--bg-surface-solid));padding:12px;border-radius:12px;">
                         <div>⏱️ <b>التزامن الزمني في الغرف:</b> تواجد مشترك مرتفع في أوقات المساء</div>
                         <div>✍️ <b>كثافة الكتابة والتفاعل:</b> متقاربة (${Math.min(99, score + 3)}%)</div>
                         <div>🎯 <b>اهتمامات الألعاب والمسابقات:</b> متوافقة</div>
@@ -175,7 +175,7 @@ const CodyModalsSuite = {
                     ${isMe ? `
                         <div style="margin-top:8px;font-weight:800;font-size:13px;">📥 رسائل الصراحة الواردة لك (${msgs.length}):</div>
                         <div style="display:grid;gap:6px;max-height:180px;overflow-y:auto;">
-                            ${msgs.length ? msgs.map(m => `<div style="padding:10px;border-radius:10px;background:var(--cc-body-bg,#f1f5f9);font-size:12px;">🕵️ مجهول: ${m.text}</div>`).join("") : `<div style="font-size:12px;color:#94a3b8;">لا توجد رسائل صراحة بعد.</div>`}
+                            ${msgs.length ? msgs.map(m => `<div style="padding:10px;border-radius:10px;background:var(--cc-body-bg,var(--bg-elevated));font-size:12px;">🕵️ مجهول: ${m.text}</div>`).join("") : `<div style="font-size:12px;color:#94a3b8;">لا توجد رسائل صراحة بعد.</div>`}
                         </div>
                     ` : ""}
                 </div>
@@ -200,7 +200,7 @@ const CodyModalsSuite = {
                         { icon: "💎", name: "ألماسة VIP", price: 150 },
                         { icon: "👑", name: "تاج الملك", price: 500 }
                     ].map(g => `
-                        <div onclick="CodyModalsSuite.sendQuickGift('${targetUid}','${ccSafeEscapeHtml(u.name)}','${g.icon} ${g.name}',${g.price})" style="padding:12px;border:1px solid var(--cc-border,#dce3ec);border-radius:12px;cursor:pointer;">
+                        <div onclick="CodyModalsSuite.sendQuickGift('${targetUid}','${ccSafeEscapeHtml(u.name)}','${g.icon} ${g.name}',${g.price})" style="padding:12px;border:1px solid var(--cc-border,var(--border-subtle));border-radius:12px;cursor:pointer;">
                             <div style="font-size:26px;">${g.icon}</div>
                             <div style="font-weight:700;font-size:12px;margin-top:4px;">${g.name}</div>
                             <div style="font-size:11px;color:#f59e0b;font-weight:800;">${g.price} 🪙</div>
@@ -220,7 +220,7 @@ const CodyModalsSuite = {
 
         this.open(`👤 البروفايل الشخصي`, `
             <div style="display:grid;gap:12px;">
-                <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:linear-gradient(135deg,${grad[0]}22,${grad[2]}22);border:1px solid var(--cc-border,#dce3ec);">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:linear-gradient(135deg,${grad[0]}22,${grad[2]}22);border:1px solid var(--cc-border,var(--border-subtle));">
                     <img src="${u.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name)}" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid ${grad[1]};">
                     <div>
                         <div style="${nameStyle}">${ccSafeEscapeHtml(u.name)}</div>
@@ -230,7 +230,7 @@ const CodyModalsSuite = {
 
                 <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;">
                     ${tabs.map(t => `
-                        <button onclick="CodyModalsSuite.openExtendedProfile('${targetUid}','${t.id}')" style="white-space:nowrap;padding:6px 11px;border-radius:9px;border:none;font-size:11px;font-weight:700;cursor:pointer;background:${activeTab === t.id ? '#3b99d8' : 'var(--cc-body-bg,#eef2f6)'};color:${activeTab === t.id ? '#fff' : 'inherit'};">${t.label}</button>
+                        <button onclick="CodyModalsSuite.openExtendedProfile('${targetUid}','${t.id}')" style="white-space:nowrap;padding:6px 11px;border-radius:9px;border:none;font-size:11px;font-weight:700;cursor:pointer;background:${activeTab === t.id ? '#3b99d8' : 'var(--cc-body-bg,var(--bg-elevated))'};color:${activeTab === t.id ? '#fff' : 'inherit'};">${t.label}</button>
                     `).join("")}
                 </div>
 
@@ -316,7 +316,7 @@ Object.assign(CodyModalsSuite, {
                     ${allRooms.map(r => {
                         const isPinned = pinned.includes(r.id);
                         return `
-                            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--cc-border,#dce3ec);border-radius:12px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--cc-border,var(--border-subtle));border-radius:12px;">
                                 <div onclick="CodyModalsSuite.joinRoom('${r.id}','${r.name}')" style="cursor:pointer;flex:1;">
                                     <div style="font-weight:800;font-size:13px;">${r.name}</div>
                                     <div style="font-size:11px;color:#64748b;">${r.desc || "غرفة دردشة نشطة"}</div>
@@ -371,7 +371,7 @@ Object.assign(CodyModalsSuite, {
                     </div>
                 </div>
                 <button onclick="CodyModalsSuite.claimDailyReward()" style="padding:11px;border-radius:12px;border:none;background:#22c55e;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">🎁 استلام المكافأة اليومية (+150 ذهب)</button>
-                <div style="padding:12px;border:1px solid var(--cc-border,#dce3ec);border-radius:12px;display:grid;gap:8px;">
+                <div style="padding:12px;border:1px solid var(--cc-border,var(--border-subtle));border-radius:12px;display:grid;gap:8px;">
                     <div style="font-weight:800;font-size:13px;">💎 تصريف الروبي إلى ذهب (1 روبي = 100 ذهب)</div>
                     <div style="display:flex;gap:8px;">
                         <input id="cc-exchange-rubies" type="number" min="1" value="1" style="flex:1;padding:8px;border-radius:8px;border:1px solid #cbd5e1;text-align:center;">
@@ -418,7 +418,7 @@ Object.assign(CodyModalsSuite, {
         this.open("🏪 متجر النخبة والعضويات", `
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
                 ${items.map(it => `
-                    <div style="padding:14px;border:1px solid var(--cc-border,#dce3ec);border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+                    <div style="padding:14px;border:1px solid var(--cc-border,var(--border-subtle));border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
                         <div>
                             <div style="font-size:28px;">${it.icon}</div>
                             <div style="font-weight:800;font-size:13px;margin-top:4px;">${it.name}</div>
@@ -477,9 +477,9 @@ Object.assign(CodyModalsSuite, {
         this.open("🎮 مركز الألعاب والمسابقات", `
             <div style="display:grid;gap:12px;text-align:center;">
                 <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
-                    <button onclick="CodyModalsSuite.openGamesCenter('wheel')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:700;cursor:pointer;background:${tab === 'wheel' ? '#3b99d8' : '#eef2f6'};color:${tab === 'wheel' ? '#fff' : '#1e293b'};">🎡 عجلة الحظ</button>
-                    <button onclick="CodyModalsSuite.openGamesCenter('dice')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:700;cursor:pointer;background:${tab === 'dice' ? '#3b99d8' : '#eef2f6'};color:${tab === 'dice' ? '#fff' : '#1e293b'};">🎲 النرد السريع</button>
-                    <button onclick="CodyModalsSuite.openGamesCenter('riddle')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:700;cursor:pointer;background:${tab === 'riddle' ? '#3b99d8' : '#eef2f6'};color:${tab === 'riddle' ? '#fff' : '#1e293b'};">🧠 لغز (+50 ذهب)</button>
+                    <button onclick="CodyModalsSuite.openGamesCenter('wheel')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:700;cursor:pointer;background:${tab === 'wheel' ? '#3b99d8' : 'var(--bg-elevated)'};color:${tab === 'wheel' ? '#fff' : 'var(--text-main)'};">🎡 عجلة الحظ</button>
+                    <button onclick="CodyModalsSuite.openGamesCenter('dice')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:700;cursor:pointer;background:${tab === 'dice' ? '#3b99d8' : 'var(--bg-elevated)'};color:${tab === 'dice' ? '#fff' : 'var(--text-main)'};">🎲 النرد السريع</button>
+                    <button onclick="CodyModalsSuite.openGamesCenter('riddle')" style="padding:7px 12px;border-radius:9px;border:none;font-weight:700;cursor:pointer;background:${tab === 'riddle' ? '#3b99d8' : 'var(--bg-elevated)'};color:${tab === 'riddle' ? '#fff' : 'var(--text-main)'};">🧠 لغز (+50 ذهب)</button>
                 </div>
                 ${tab === "wheel" ? `
                     <div style="padding:14px;">
@@ -547,11 +547,11 @@ Object.assign(CodyModalsSuite, {
         const u = currentUser || {};
         this.open("⚙️ الإعدادات والخصوصية", `
             <div style="display:grid;gap:10px;font-size:13px;">
-                <label style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--cc-border,#dce3ec);border-radius:10px;">
+                <label style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--cc-border,var(--border-subtle));border-radius:10px;">
                     <span>🙈 إخفاء رصيد الذهب من لوحة الشرف</span>
                     <input type="checkbox" ${u.hideCoins ? "checked" : ""} onchange="window.__ccRef('profiles/'+currentUser.uid).update({hideCoins:this.checked})">
                 </label>
-                <label style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--cc-border,#dce3ec);border-radius:10px;">
+                <label style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--cc-border,var(--border-subtle));border-radius:10px;">
                     <span>🔒 إغلاق الرسائل الخاصة من غير الأصدقاء</span>
                     <input type="checkbox" ${u.pmFriendsOnly ? "checked" : ""} onchange="window.__ccRef('profiles/'+currentUser.uid).update({pmFriendsOnly:this.checked})">
                 </label>

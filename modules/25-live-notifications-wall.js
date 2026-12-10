@@ -323,13 +323,13 @@ if (typeof window.__ccRef !== "function") {
       drawer = document.createElement("div");
       drawer.id = "cc-notifications-drawer";
       drawer.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #1e293b;background:#111827;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border-subtle);background:var(--bg-surface-solid);">
           <div style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px;color:#38bdf8;">
             <span>🔔 سجل الإشعارات</span>
             <span id="cc-notif-unread-pill" style="background:#e11d48;color:#fff;font-size:10px;padding:1px 7px;border-radius:999px;display:none;">0</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <button type="button" id="cc-notif-mark-all" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">تحديد الكل كمقروء</button>
+            <button type="button" id="cc-notif-mark-all" style="background:var(--bg-elevated);color:var(--text-main);border:1px solid var(--border-subtle);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">تحديد الكل كمقروء</button>
             <button type="button" id="cc-notif-close" style="background:none;border:none;color:#94a3b8;font-size:17px;cursor:pointer;">&times;</button>
           </div>
         </div>
@@ -370,7 +370,7 @@ if (typeof window.__ccRef !== "function") {
     }
 
     listEl.innerHTML = notificationsFeed.slice(0, 40).map((item) => `
-      <div data-notif-id="${escapeText(item.id)}" style="padding:10px 12px;border-radius:12px;background:${item.read ? "#0b1220" : "#172554"};border:1px solid ${item.read ? "#1e293b" : "#3b82f6"};font-size:12px;cursor:pointer;">
+      <div data-notif-id="${escapeText(item.id)}" style="padding:10px 12px;border-radius:12px;background:${item.read ? "var(--bg-surface-solid)" : "var(--bg-elevated)"};border:1px solid var(--border-subtle);font-size:12px;cursor:pointer;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
           <strong style="color:#fbbf24;">${escapeText(item.title)}</strong>
           <span style="font-size:10px;color:#94a3b8;">${item.read ? "مقروء" : "جديد"}</span>
