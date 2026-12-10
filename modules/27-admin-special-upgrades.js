@@ -633,6 +633,7 @@ if (typeof window.__ccRef !== "function") {
           <aside class="cc-acp-sidebar">
             <button type="button" class="cc-acp-nav-item active" data-tab="members"><span>👥 إدارة الأعضاء</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="system"><span>⚙️ إعدادات النظام والصيانة</span><span>›</span></button>
+            <button type="button" class="cc-acp-nav-item" data-tab="permissions"><span>🛡️ الصلاحيات والرتب</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="banned"><span>⛔ المحظورون والمكتومون</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="reports"><span>🚨 البلاغات الواردة</span><span>›</span></button>
             <button type="button" class="cc-acp-nav-item" data-tab="rooms"><span>🏠 هندسة الغرف</span><span>›</span></button>
@@ -761,6 +762,23 @@ if (typeof window.__ccRef !== "function") {
         document.getElementById("cc-acp-search-member")?.addEventListener("input", drawList);
         document.getElementById("cc-acp-filter-rank")?.addEventListener("change", drawList);
       });
+    }
+
+    // 1.5 مصفوفة الصلاحيات والرتب
+    if (tabName === "permissions") {
+      area.innerHTML = `
+        <div class="cc-acp-card">
+          <strong style="display:block;margin-bottom:8px;">🛡️ مصفوفة صلاحيات الرتب والرقابة</strong>
+          <div style="font-size:12px;opacity:0.85;margin-bottom:10px;">مرجع واضح للصلاحيات الإدارية والرقابية المفعلة في نظام الشات:</div>
+          <div style="display:grid;gap:8px;font-size:12px;">
+            <div class="cc-acp-row" style="display:block !important;"><strong>👑 المؤسس / المطور (Founder):</strong> صلاحيات كاملة على النظام، الغرف، الرتب، الحظر المتسلسل، السجلات، والنسخ الاحتياطي.</div>
+            <div class="cc-acp-row" style="display:block !important;"><strong>🛡️ الإدارة (Admin):</strong> إدارة الأعضاء، العقوبات (حظر/كتم/طرد)، مراقبة البلاغات، وإدارة الغرف والرسائل.</div>
+            <div class="cc-acp-row" style="display:block !important;"><strong>⚖️ المشرف (Moderator):</strong> كتم/طرد المخالفين، متابعة البلاغات، وتهدئة الغرف.</div>
+            <div class="cc-acp-row" style="display:block !important;"><strong>💎 VIP / عضو مميز:</strong> مزايا تجميلية موسّعة، أولوية في التفاعل، ومساحة/تخصيصات إضافية.</div>
+          </div>
+        </div>
+      `;
+      return;
     }
 
     // 2. إعدادات النظام والصيانة وقوانين الغرفة
@@ -1174,6 +1192,9 @@ if (typeof window.__ccRef !== "function") {
             <button type="button" id="cc-acp-json-backup" class="cc-acp-btn" style="background:#2563eb;">💾 نسخ احتياطي للأعضاء JSON</button>
           </div>
         </div>
+        <div style="margin-bottom:10px;">
+          <input type="text" id="cc-acp-logs-filter" class="cc-acp-input" placeholder="🔎 فلترة السجلات بالعملية أو اسم المنفّذ...">
+        </div>
         <div id="cc-acp-logs-list">جاري تحميل السجلات...</div>
       `;
       document.getElementById("cc-acp-csv-btn")?.addEventListener("click", () => window.ExportLogsModule?.exportAdminArchiveToCSV());
@@ -1194,12 +1215,18 @@ if (typeof window.__ccRef !== "function") {
         const logs = Object.values(snap.val() || {}).reverse();
         const el = document.getElementById("cc-acp-logs-list");
         if (!el) return;
-        el.innerHTML = logs.length ? logs.map(l => `
+        const renderLogs = () => {
+          const q = (document.getElementById("cc-acp-logs-filter")?.value || "").trim().toLowerCase();
+          const filtered = q ? logs.filter(l => String(l.action || "").toLowerCase().includes(q) || String(l.by || "").toLowerCase().includes(q)) : logs;
+          el.innerHTML = filtered.length ? filtered.map(l => `
           <div class="cc-acp-row" style="display:block !important;">
             <strong style="font-size:12px;">${ccEscapeHtml(l.action)}</strong>
             <div style="font-size:10px;opacity:0.75;margin-top:2px;">بواسطة: ${ccEscapeHtml(l.by || "الإدارة")} • ${l.timestamp ? new Date(l.timestamp).toLocaleString("ar-EG") : ""}</div>
           </div>
-        `).join("") : `<div style="opacity:0.7;text-align:center;padding:16px;">لا توجد سجلات مسجلة بعد.</div>`;
+        `).join("") : `<div style="opacity:0.7;text-align:center;padding:16px;">لا توجد سجلات مطابقة.</div>`;
+        };
+        renderLogs();
+        document.getElementById("cc-acp-logs-filter")?.addEventListener("input", renderLogs);
       });
     }
   }

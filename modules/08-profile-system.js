@@ -80,6 +80,7 @@ const ProfileSystemModule = {
 
         let tabBody = "";
         if (this.activeTab === "overview") tabBody = this.renderOverviewTab(prof, rankInfo, usedMB, limitLabel, quotaPct, isOwner);
+        else if (this.activeTab === "info") tabBody = this.renderDetailsTab(prof, rankInfo, usedMB, limitLabel);
         else if (this.activeTab === "voice") tabBody = this.renderVoiceTab(prof, isOwner);
         else if (this.activeTab === "trophy") tabBody = await this.renderTrophyTab(prof, isOwner, usedMB, limitLabel);
         else if (this.activeTab === "compatibility") tabBody = await this.renderCompatibilityTab(prof);
@@ -145,8 +146,19 @@ const ProfileSystemModule = {
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;font-size:13px;">
                     <div style="background:var(--bg-elevated);padding:10px;border-radius:10px;">🌍 الدولة: <b>${prof.country || "غير محدد"}</b></div>
+                    <div style="background:var(--bg-elevated);padding:10px;border-radius:10px;">🏙️ المدينة: <b>${prof.city || "غير محدد"}</b></div>
                     <div style="background:var(--bg-elevated);padding:10px;border-radius:10px;">🎭 المزاج: <b>${prof.mood || "رايق ✨"}</b></div>
                     <div style="background:var(--bg-elevated);padding:10px;border-radius:10px;">💾 التخزين: <b>${usedMB} / ${limitLabel}</b></div>
+                </div>
+                <div style="background:var(--bg-elevated);padding:12px;border-radius:12px;">
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">🏅 الشارات والإنجازات</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <span style="background:var(--bg-surface-solid);border:1px solid var(--border-subtle);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;">⭐ ${rankInfo.label || "عضو"}</span>
+                        <span style="background:var(--bg-surface-solid);border:1px solid var(--border-subtle);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;">🪙 رصيد: ${prof.coins || 0}</span>
+                        <span style="background:var(--bg-surface-solid);border:1px solid var(--border-subtle);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;">✨ خبرة: ${prof.xp || 0} XP</span>
+                        ${prof.voiceIntroData ? '<span style="background:var(--bg-surface-solid);border:1px solid var(--border-subtle);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;">🎙️ بصمة صوتية</span>' : ""}
+                        ${prof.profileMusicUrl ? '<span style="background:var(--bg-surface-solid);border:1px solid var(--border-subtle);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;">🎵 موسيقى شخصية</span>' : ""}
+                    </div>
                 </div>
                 ${!isOwner ? `
                     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
@@ -155,6 +167,25 @@ const ProfileSystemModule = {
                         <button onclick="ProfileSystemModule.switchTab('saraha')" style="flex:1;padding:10px;border-radius:10px;border:none;background:#8b5cf6;color:#fff;font-weight:700;cursor:pointer;">🎭 صارحه سراً</button>
                     </div>
                 ` : ""}
+            </div>
+        `;
+    },
+
+    renderDetailsTab(prof, rankInfo, usedMB, limitLabel) {
+        return `
+            <div style="display:grid;gap:12px;">
+                <div style="background:var(--bg-elevated);padding:14px;border-radius:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;font-size:13px;">
+                    <div style="background:var(--bg-surface-solid);padding:10px;border-radius:10px;border:1px solid var(--border-subtle);">👤 النوع: <b>${prof.gender || "غير محدد"}</b></div>
+                    <div style="background:var(--bg-surface-solid);padding:10px;border-radius:10px;border:1px solid var(--border-subtle);">🎂 العمر: <b>${prof.age || "غير محدد"}</b></div>
+                    <div style="background:var(--bg-surface-solid);padding:10px;border-radius:10px;border:1px solid var(--border-subtle);">💍 الحالة الاجتماعية: <b>${prof.relationship || "غير محدد"}</b></div>
+                    <div style="background:var(--bg-surface-solid);padding:10px;border-radius:10px;border:1px solid var(--border-subtle);">🌍 الدولة / المدينة: <b>${prof.country || "-"} / ${prof.city || "-"}</b></div>
+                    <div style="background:var(--bg-surface-solid);padding:10px;border-radius:10px;border:1px solid var(--border-subtle);">🛡️ الرتبة: <b>${rankInfo.label || "عضو"}</b></div>
+                    <div style="background:var(--bg-surface-solid);padding:10px;border-radius:10px;border:1px solid var(--border-subtle);">📦 المساحة المستخدمة: <b>${usedMB} / ${limitLabel}</b></div>
+                </div>
+                <div style="background:var(--bg-elevated);padding:12px;border-radius:12px;">
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">✨ الاهتمامات والروابط</div>
+                    <div style="font-size:13px;">${prof.interests || "لم يضف العضو اهتمامات أو روابط بعد."}</div>
+                </div>
             </div>
         `;
     },
@@ -334,6 +365,25 @@ const ProfileSystemModule = {
                         <h4 style="margin:0;color:#fbbf24;">🎨 استوديو الفخامة الحر (تدرج ثلاثي + خلفيات متحركة)</h4>
                         <input id="edit-prof-name" value="${prof.name || ''}" placeholder="الاسم المستعار" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
                         <input id="edit-prof-bio" value="${prof.bio || ''}" placeholder="النبذة الشخصية" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+                            <input id="edit-prof-country" value="${prof.country || ''}" placeholder="الدولة" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+                            <input id="edit-prof-city" value="${prof.city || ''}" placeholder="المدينة" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+                            <input id="edit-prof-mood" value="${prof.mood || ''}" placeholder="المزاج الحالي" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+                            <select id="edit-prof-gender" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+                                <option value="" ${!prof.gender ? "selected" : ""}>النوع (غير محدد)</option>
+                                <option value="ذكر" ${prof.gender === "ذكر" ? "selected" : ""}>ذكر</option>
+                                <option value="أنثى" ${prof.gender === "أنثى" ? "selected" : ""}>أنثى</option>
+                            </select>
+                            <input id="edit-prof-age" value="${prof.age || ''}" placeholder="العمر" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+                            <input id="edit-prof-rel" value="${prof.relationship || ''}" placeholder="الحالة الاجتماعية" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+                        </div>
+                        <input id="edit-prof-interests" value="${prof.interests || ''}" placeholder="الاهتمامات أو الروابط (مثال: برمجة، موسيقى، سفر)" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+                        <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+                            <input type="checkbox" id="edit-prof-hide-visits" ${prof.hideVisitors ? "checked" : ""}>
+                            <span>إخفاء اسمي من سجل زوار البروفيل</span>
+                        </label>
 
                         <div style="font-size:12px;color:#cbd5e1;">تدرج الاسم الثلاثي (3 ألوان):</div>
                         <div style="display:flex;gap:8px;">
@@ -389,6 +439,14 @@ const ProfileSystemModule = {
         const updates = {
             name: document.getElementById("edit-prof-name")?.value.trim() || currentUser.name,
             bio: document.getElementById("edit-prof-bio")?.value.trim() || "",
+            country: document.getElementById("edit-prof-country")?.value.trim() || "",
+            city: document.getElementById("edit-prof-city")?.value.trim() || "",
+            mood: document.getElementById("edit-prof-mood")?.value.trim() || "رايق ✨",
+            gender: document.getElementById("edit-prof-gender")?.value || "",
+            age: document.getElementById("edit-prof-age")?.value.trim() || "",
+            relationship: document.getElementById("edit-prof-rel")?.value.trim() || "",
+            interests: document.getElementById("edit-prof-interests")?.value.trim() || "",
+            hideVisitors: Boolean(document.getElementById("edit-prof-hide-visits")?.checked),
             nameGrad1: document.getElementById("name-g1")?.value || "",
             nameGrad2: document.getElementById("name-g2")?.value || "",
             nameGrad3: document.getElementById("name-g3")?.value || "",

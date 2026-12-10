@@ -83,11 +83,10 @@ const CodyModalsSuite = {
                     <div style="font-size:11px;color:#64748b;">🪙 ${u.coins || 0} ذهب • 💎 ${u.rubies || 0} روبي</div>
                 </div>
             </div>
-            <button onclick="CodyModalsSuite.closeDrop();CodyModalsSuite.openExtendedProfile(currentUser.uid,'about')" style="text-align:right;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:inherit;font-weight:700;font-size:13px;cursor:pointer;">👤 ملفي الشخصي الكامل (7 تابات)</button>
-            <button onclick="CodyModalsSuite.closeDrop();CodyModalsSuite.openExtendedProfile(currentUser.uid,'appearance')" style="text-align:right;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:inherit;font-weight:700;font-size:13px;cursor:pointer;">🎨 مظهري والتدرج الثلاثي</button>
-            <button onclick="CodyModalsSuite.closeDrop();CodyModalsSuite.openExtendedProfile(currentUser.uid,'sarahah')" style="text-align:right;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:inherit;font-weight:700;font-size:13px;cursor:pointer;">💌 صندوق الصراحة السري</button>
-            <button onclick="CodyModalsSuite.closeDrop();CodyModalsSuite.openBankModal()" style="text-align:right;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:inherit;font-weight:700;font-size:13px;cursor:pointer;">🏦 المحفظة والمكافأة اليومية</button>
-            <button onclick="CodyModalsSuite.closeDrop();CodyModalsSuite.openSettingsPanel()" style="text-align:right;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:inherit;font-weight:700;font-size:13px;cursor:pointer;">⚙️ الإعدادات والخصوصية</button>
+            <button onclick="CodyModalsSuite.closeDrop();CodyModalsSuite.openMegaMenu('account')" style="text-align:right;padding:9px 11px;border:none;border-radius:10px;background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;font-size:13px;cursor:pointer;">🧭 القائمة الشاملة الكاملة (4 تابات)</button>
+            <button onclick="CodyModalsSuite.closeDrop();CodyModalsSuite.openMegaMenu('social')" style="text-align:right;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:inherit;font-weight:700;font-size:13px;cursor:pointer;">💬 التواصل والصراحة والحائط</button>
+            <button onclick="CodyModalsSuite.closeDrop();CodyModalsSuite.openMegaMenu('economy')" style="text-align:right;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:inherit;font-weight:700;font-size:13px;cursor:pointer;">🏦 المحفظة والمتجر والألعاب</button>
+            <button onclick="CodyModalsSuite.closeDrop();CodyModalsSuite.openMegaMenu('rooms_admin')" style="text-align:right;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:inherit;font-weight:700;font-size:13px;cursor:pointer;">🏠 الغرف والإعدادات والإدارة</button>
         `;
         document.body.appendChild(drop);
     },
@@ -541,6 +540,122 @@ Object.assign(CodyModalsSuite, {
             alert("🎉 إجابة صحيحة (الحفرة)! +50 ذهب");
             this.close();
         } else alert("❌ حاول مرة أخرى!");
+    },
+
+    openMegaMenu(activeTab = "account") {
+        const u = typeof currentUser !== "undefined" && currentUser ? currentUser : {};
+        const uid = u.uid || "";
+        const fUid = String((typeof APP_CONFIG !== "undefined" && APP_CONFIG.FOUNDER_UID) || "gveONO4LahXiInaCgPio48GFenX2");
+        const isStaff = ["founder", "admin", "moderator", "owner", "supervisor"].includes(String(u.rank || "").toLowerCase()) || Boolean(u.isDeveloper) || (uid !== "" && uid === fUid);
+        const tabs = [
+            { id: "account", label: "👤 الحساب والتخصيص" },
+            { id: "social", label: "💬 التفاعل والتواصل" },
+            { id: "economy", label: "🪙 الاقتصاد والترفيه" },
+            { id: "rooms_admin", label: "🛡️ الغرف والإدارة" }
+        ];
+        let bodyHtml = "";
+        if (activeTab === "account") {
+            bodyHtml = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;">
+                    <button onclick="CodyModalsSuite.close();ProfileSystemModule?.openProfile?.('${uid}')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🪪 البروفيل الكامل والتفاصيل</button>
+                    <button onclick="CodyModalsSuite.close();CodyModalsSuite.openExtendedProfile('${uid}','appearance')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🎨 المظهر والتدرج الثلاثي</button>
+                    <button onclick="CodyModalsSuite.close();ProfileSystemModule?.switchTab?.('voice');ProfileSystemModule?.openProfile?.('${uid}')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🎙️ البصمة الصوتية والموسيقى</button>
+                    <button onclick="CodyModalsSuite.close();ProfileSystemModule?.switchTab?.('guestbook');ProfileSystemModule?.openProfile?.('${uid}')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">📖 سجل الزوار والذكريات</button>
+                </div>
+            `;
+        } else if (activeTab === "social") {
+            bodyHtml = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;">
+                    <button onclick="CodyModalsSuite.close();PrivateChatModule?.openPrivate?.('${uid}')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">💬 الرسائل الخاصة</button>
+                    <button onclick="CodyModalsSuite.close();CodyModalsSuite.openExtendedProfile('${uid}','sarahah')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">💌 صندوق الصراحة السري</button>
+                    <button onclick="CodyModalsSuite.close();UIOrganizerModule?.showCenterSection?.('wall')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">📰 الحائط والمنشورات</button>
+                    <button onclick="CodyModalsSuite.close();document.getElementById('cc-notif-toggle-btn')?.click()" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🔔 مركز الإشعارات الحية</button>
+                </div>
+            `;
+        } else if (activeTab === "economy") {
+            bodyHtml = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;">
+                    <button onclick="CodyModalsSuite.openBankModal()" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🏦 المحفظة والذهب والروبي</button>
+                    <button onclick="CodyModalsSuite.close();UIOrganizerModule?.showCenterSection?.('shop')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🛍️ المتجر والهدايا</button>
+                    <button onclick="CodyModalsSuite.openGamesCenter('wheel')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🎡 مركز الألعاب والحظ</button>
+                    <button onclick="CodyModalsSuite.close();ProfileSystemModule?.switchTab?.('compatibility');ProfileSystemModule?.openProfile?.('${uid}')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">⚔️ التحديات والتوافق</button>
+                </div>
+            `;
+        } else {
+            bodyHtml = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;">
+                    <button onclick="CodyModalsSuite.close();UIOrganizerModule?.showCenterSection?.('chat')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🏠 العودة إلى ساحة الغرف</button>
+                    <button onclick="CodyModalsSuite.openSettingsPanel()" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">⚙️ الإعدادات والخصوصية</button>
+                    ${isStaff ? '<button onclick="CodyModalsSuite.close();if(typeof window.openFullAdminControlPanel===\'function\')window.openFullAdminControlPanel();" style="padding:12px;border-radius:12px;border:none;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;text-align:right;">🛡️ لوحة التحكم الكاملة (ACP)</button>' : '<div style="padding:12px;border-radius:12px;border:1px dashed var(--cc-border,var(--border-subtle));font-size:12px;color:var(--text-muted);">أدوات الإدارة متاحة للرتب الإدارية.</div>'}
+                </div>
+            `;
+        }
+        this.open("🧭 القائمة الشاملة لنظام الشات", `
+            <div style="display:grid;gap:14px;">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--cc-border,var(--border-subtle));padding-bottom:10px;">
+                    ${tabs.map(t => '<button onclick="CodyModalsSuite.openMegaMenu(\'' + t.id + '\')" style="padding:7px 12px;border-radius:10px;border:none;font-size:12px;font-weight:800;cursor:pointer;background:' + (activeTab === t.id ? '#3b99d8' : 'var(--cc-body-bg,var(--bg-elevated))') + ';color:' + (activeTab === t.id ? '#fff' : 'inherit') + ';">' + t.label + '</button>').join("")}
+                </div>
+                <div>${bodyHtml}</div>
+            </div>
+        `);
+    },
+
+    openMegaMenu(activeTab = "account") {
+        const u = typeof currentUser !== "undefined" && currentUser ? currentUser : {};
+        const uid = u.uid || "";
+        const fUid = String((typeof APP_CONFIG !== "undefined" && APP_CONFIG.FOUNDER_UID) || "gveONO4LahXiInaCgPio48GFenX2");
+        const isStaff = ["founder", "admin", "moderator", "owner", "supervisor"].includes(String(u.rank || "").toLowerCase()) || Boolean(u.isDeveloper) || (uid !== "" && uid === fUid);
+        const tabs = [
+            { id: "account", label: "👤 الحساب والتخصيص" },
+            { id: "social", label: "💬 التفاعل والتواصل" },
+            { id: "economy", label: "🪙 الاقتصاد والترفيه" },
+            { id: "rooms_admin", label: "🛡️ الغرف والإدارة" }
+        ];
+        let bodyHtml = "";
+        if (activeTab === "account") {
+            bodyHtml = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;">
+                    <button onclick="CodyModalsSuite.close();ProfileSystemModule?.openProfile?.('${uid}')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🪪 البروفيل الكامل والتفاصيل</button>
+                    <button onclick="CodyModalsSuite.close();CodyModalsSuite.openExtendedProfile('${uid}','appearance')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🎨 المظهر والتدرج الثلاثي</button>
+                    <button onclick="CodyModalsSuite.close();ProfileSystemModule?.switchTab?.('voice');ProfileSystemModule?.openProfile?.('${uid}')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🎙️ البصمة الصوتية والموسيقى</button>
+                    <button onclick="CodyModalsSuite.close();ProfileSystemModule?.switchTab?.('guestbook');ProfileSystemModule?.openProfile?.('${uid}')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">📖 سجل الزوار والذكريات</button>
+                </div>
+            `;
+        } else if (activeTab === "social") {
+            bodyHtml = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;">
+                    <button onclick="CodyModalsSuite.close();PrivateChatModule?.openPrivate?.('${uid}')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">💬 الرسائل الخاصة</button>
+                    <button onclick="CodyModalsSuite.close();CodyModalsSuite.openExtendedProfile('${uid}','sarahah')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">💌 صندوق الصراحة السري</button>
+                    <button onclick="CodyModalsSuite.close();UIOrganizerModule?.showCenterSection?.('wall')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">📰 الحائط والمنشورات</button>
+                    <button onclick="CodyModalsSuite.close();document.getElementById('cc-notif-toggle-btn')?.click()" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🔔 مركز الإشعارات الحية</button>
+                </div>
+            `;
+        } else if (activeTab === "economy") {
+            bodyHtml = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;">
+                    <button onclick="CodyModalsSuite.openBankModal()" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🏦 المحفظة والذهب والروبي</button>
+                    <button onclick="CodyModalsSuite.close();UIOrganizerModule?.showCenterSection?.('shop')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🛍️ المتجر والهدايا</button>
+                    <button onclick="CodyModalsSuite.openGamesCenter('wheel')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🎡 مركز الألعاب والحظ</button>
+                    <button onclick="CodyModalsSuite.close();ProfileSystemModule?.switchTab?.('compatibility');ProfileSystemModule?.openProfile?.('${uid}')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">⚔️ التحديات والتوافق</button>
+                </div>
+            `;
+        } else {
+            bodyHtml = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;">
+                    <button onclick="CodyModalsSuite.close();UIOrganizerModule?.showCenterSection?.('chat')" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">🏠 العودة إلى ساحة الغرف</button>
+                    <button onclick="CodyModalsSuite.openSettingsPanel()" style="padding:12px;border-radius:12px;border:1px solid var(--cc-border,var(--border-subtle));background:var(--cc-body-bg,var(--bg-elevated));color:inherit;font-weight:800;cursor:pointer;text-align:right;">⚙️ الإعدادات والخصوصية</button>
+                    ${isStaff ? '<button onclick="CodyModalsSuite.close();if(typeof window.openFullAdminControlPanel===\'function\')window.openFullAdminControlPanel();" style="padding:12px;border-radius:12px;border:none;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;text-align:right;">🛡️ لوحة التحكم الكاملة (ACP)</button>' : '<div style="padding:12px;border-radius:12px;border:1px dashed var(--cc-border,var(--border-subtle));font-size:12px;color:var(--text-muted);">أدوات الإدارة متاحة للرتب الإدارية.</div>'}
+                </div>
+            `;
+        }
+        this.open("🧭 القائمة الشاملة لنظام الشات", `
+            <div style="display:grid;gap:14px;">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--cc-border,var(--border-subtle));padding-bottom:10px;">
+                    ${tabs.map(t => '<button onclick="CodyModalsSuite.openMegaMenu(\'' + t.id + '\')" style="padding:7px 12px;border-radius:10px;border:none;font-size:12px;font-weight:800;cursor:pointer;background:' + (activeTab === t.id ? '#3b99d8' : 'var(--cc-body-bg,var(--bg-elevated))') + ';color:' + (activeTab === t.id ? '#fff' : 'inherit') + ';">' + t.label + '</button>').join("")}
+                </div>
+                <div>${bodyHtml}</div>
+            </div>
+        `);
     },
 
     openSettingsPanel() {
