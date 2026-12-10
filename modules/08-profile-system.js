@@ -87,10 +87,10 @@ const ProfileSystemModule = {
         else if (this.activeTab === "guestbook") tabBody = await this.renderGuestbookTab(prof, isOwner);
         else if (this.activeTab === "studio") tabBody = this.renderStudioAndAdminTab(prof, isOwner, isStaff);
 
-        container.style.cssText = `${fullBgStyle} border-radius:18px; border:1px solid rgba(251,191,36,0.35); color:#f8fafc; overflow:hidden; max-height:90vh; display:flex; flex-direction:column;`;
+        container.style.cssText = `${fullBgStyle} border-radius:18px; border:1px solid rgba(251,191,36,0.35); color:var(--text-main); overflow:hidden; max-height:90vh; display:flex; flex-direction:column;`;
         container.innerHTML = `
             <!-- الغلاف العلوي -->
-            <div style="position:relative; height:120px; background:${prof.coverImageUrl ? `url('${prof.coverImageUrl}') center/cover` : 'linear-gradient(90deg,#1e293b,#334155)'}; flex-shrink:0;">
+            <div style="position:relative; height:120px; background:${prof.coverImageUrl ? `url('${prof.coverImageUrl}') center/cover` : 'var(--bg-elevated)'}; flex-shrink:0;">
                 <button onclick="document.getElementById('profile-modal').style.display='none'" style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.65);color:#fff;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:16px;">✕</button>
                 <div style="position:absolute;bottom:-36px;right:20px;display:flex;align-items:flex-end;gap:12px;">
                     <img src="${prof.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(prof.name)}" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #fbbf24;background:var(--bg-elevated);">
@@ -177,7 +177,7 @@ const ProfileSystemModule = {
                     ${prof.profileMusicUrl ? `<audio controls src="${prof.profileMusicUrl}" style="width:100%;"></audio>` : `<p style="font-size:13px;color:var(--text-muted);">لا توجد موسيقى مضافة.</p>`}
                     ${isOwner ? `
                         <div style="display:flex;gap:8px;margin-top:8px;">
-                            <input id="prof-music-input" value="${prof.profileMusicUrl || ''}" placeholder="ضع رابط MP3 مباشر..." style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-surface-solid);color:#fff;">
+                            <input id="prof-music-input" value="${prof.profileMusicUrl || ''}" placeholder="ضع رابط MP3 مباشر..." style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
                             <button onclick="ProfileSystemModule.saveMusicUrl()" style="padding:8px 14px;border-radius:8px;border:none;background:#fbbf24;color:#000;font-weight:700;cursor:pointer;">حفظ</button>
                         </div>
                     ` : ""}
@@ -235,8 +235,8 @@ const ProfileSystemModule = {
                         <h4 style="margin:0 0 8px;color:#fbbf24;">⚔️ تحدي الرهان الحر بالذهب (بلا قيود)</h4>
                         <p style="font-size:12px;color:#cbd5e1;margin:0 0 10px;">حدد أي مبلغ من رصيدك الذهبي (رصيدك: ${currentUser.coins || 0} 🪙) وتحدَّ ${prof.name} مباشرة!</p>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <input id="duel-bet-amount" type="number" min="1" placeholder="أدخل مبلغ الذهب..." style="flex:1;min-width:120px;padding:9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-surface-solid);color:#fff;">
-                            <select id="duel-game-type" style="padding:9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-surface-solid);color:#fff;">
+                            <input id="duel-bet-amount" type="number" min="1" placeholder="أدخل مبلغ الذهب..." style="flex:1;min-width:120px;padding:9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+                            <select id="duel-game-type" style="padding:9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
                                 <option value="dice">🎲 نرد الحظ</option>
                                 <option value="rps">✊✋✌️ حجر ورقة مقص</option>
                             </select>
@@ -266,7 +266,7 @@ const ProfileSystemModule = {
 
                 ${!isOwner ? (prof.sarahaLocked ? `<div style="padding:12px;background:rgba(239,68,68,0.15);border-radius:10px;font-size:13px;">🔒 صاحب البروفايل أغلق استقبال رسائل الصراحة حالياً.</div>` : `
                     <div style="display:grid;gap:8px;background:var(--bg-elevated);padding:12px;border-radius:12px;">
-                        <textarea id="saraha-msg-input" rows="2" placeholder="اكتب رسالة صراحة مجهولة الهوية لـ ${prof.name}..." style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-surface-solid);color:#fff;resize:none;"></textarea>
+                        <textarea id="saraha-msg-input" rows="2" placeholder="اكتب رسالة صراحة مجهولة الهوية لـ ${prof.name}..." style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);resize:none;"></textarea>
                         <button onclick="ProfileSystemModule.submitSaraha('${prof.uid}')" style="padding:9px;border-radius:8px;border:none;background:#8b5cf6;color:#fff;font-weight:700;cursor:pointer;">إرسال بسرية تامة 🎭</button>
                     </div>
                 `) : ""}
@@ -279,7 +279,7 @@ const ProfileSystemModule = {
                             ${m.reply ? `<div style="margin-top:6px;padding:6px 10px;background:rgba(139,92,246,0.18);border-radius:8px;font-size:12px;">↩️ <b>الرد:</b> ${m.reply}</div>` : ""}
                             ${isOwner ? `
                                 <div style="display:flex;gap:6px;margin-top:6px;">
-                                    <input id="reply-${id}" placeholder="اكتب رداً علنياً..." style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-surface-solid);color:#fff;font-size:12px;">
+                                    <input id="reply-${id}" placeholder="اكتب رداً علنياً..." style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:12px;">
                                     <button onclick="ProfileSystemModule.replySaraha('${id}')" style="padding:5px 10px;border-radius:6px;border:none;background:#10b981;color:#000;font-size:11px;font-weight:700;cursor:pointer;">نشر الرد</button>
                                 </div>
                             ` : ""}
@@ -309,7 +309,7 @@ const ProfileSystemModule = {
 
                 ${!isOwner ? `
                     <div style="display:flex;gap:8px;">
-                        <input id="guestbook-input" placeholder="اترك توقيعاً أو ذكرى جميلة..." style="flex:1;padding:9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-surface-solid);color:#fff;">
+                        <input id="guestbook-input" placeholder="اترك توقيعاً أو ذكرى جميلة..." style="flex:1;padding:9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
                         <button onclick="ProfileSystemModule.postGuestbook('${prof.uid}')" style="padding:9px 14px;border-radius:8px;border:none;background:#fbbf24;color:#000;font-weight:700;cursor:pointer;">توقيع ✍️</button>
                     </div>
                 ` : ""}
@@ -332,8 +332,8 @@ const ProfileSystemModule = {
                 ${isOwner ? `
                     <div style="background:var(--bg-elevated);padding:12px;border-radius:12px;display:grid;gap:10px;">
                         <h4 style="margin:0;color:#fbbf24;">🎨 استوديو الفخامة الحر (تدرج ثلاثي + خلفيات متحركة)</h4>
-                        <input id="edit-prof-name" value="${prof.name || ''}" placeholder="الاسم المستعار" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-surface-solid);color:#fff;">
-                        <input id="edit-prof-bio" value="${prof.bio || ''}" placeholder="النبذة الشخصية" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-surface-solid);color:#fff;">
+                        <input id="edit-prof-name" value="${prof.name || ''}" placeholder="الاسم المستعار" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+                        <input id="edit-prof-bio" value="${prof.bio || ''}" placeholder="النبذة الشخصية" style="padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
 
                         <div style="font-size:12px;color:#cbd5e1;">تدرج الاسم الثلاثي (3 ألوان):</div>
                         <div style="display:flex;gap:8px;">

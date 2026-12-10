@@ -175,7 +175,7 @@ const CodyModalsSuite = {
                     ${isMe ? `
                         <div style="margin-top:8px;font-weight:800;font-size:13px;">📥 رسائل الصراحة الواردة لك (${msgs.length}):</div>
                         <div style="display:grid;gap:6px;max-height:180px;overflow-y:auto;">
-                            ${msgs.length ? msgs.map(m => `<div style="padding:10px;border-radius:10px;background:var(--cc-body-bg,var(--bg-elevated));font-size:12px;">🕵️ مجهول: ${m.text}</div>`).join("") : `<div style="font-size:12px;color:#94a3b8;">لا توجد رسائل صراحة بعد.</div>`}
+                            ${msgs.length ? msgs.map(m => `<div style="padding:10px;border-radius:10px;background:var(--cc-body-bg,var(--bg-elevated));font-size:12px;">🕵️ مجهول: ${m.text}</div>`).join("") : `<div style="font-size:12px;color:var(--text-muted);">لا توجد رسائل صراحة بعد.</div>`}
                         </div>
                     ` : ""}
                 </div>

@@ -43,7 +43,7 @@ if (typeof window.__ccRef !== "function") {
         z-index: 10095;
         width: min(94vw, 680px);
         background: rgba(15, 23, 42, 0.96);
-        color: #f8fafc;
+        color:var(--text-main);
         border: 1px solid rgba(56, 189, 248, 0.55);
         border-radius: 16px;
         padding: 10px 14px;
@@ -94,7 +94,7 @@ if (typeof window.__ccRef !== "function") {
         font-size: 12.5px;
         font-weight: 700;
         line-height: 1.45;
-        color: #f8fafc;
+        color:var(--text-main);
         overflow: hidden;
         text-overflow: ellipsis;
       }
@@ -143,7 +143,7 @@ if (typeof window.__ccRef !== "function") {
       }
       .cc-live-toast {
         background: rgba(15, 23, 42, 0.94);
-        color: #f8fafc;
+        color:var(--text-main);
         border: 1px solid rgba(59, 153, 216, 0.45);
         border-right: 4px solid #f58220;
         border-radius: 14px;
@@ -164,8 +164,8 @@ if (typeof window.__ccRef !== "function") {
         width: min(92vw, 370px);
         max-height: 72vh;
         z-index: 10090;
-        background: #0f172a;
-        color: #f8fafc;
+        background:var(--bg-surface-solid);
+        color:var(--text-main);
         border: 1px solid rgba(148, 163, 184, 0.25);
         border-radius: 18px;
         box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
@@ -330,7 +330,7 @@ if (typeof window.__ccRef !== "function") {
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <button type="button" id="cc-notif-mark-all" style="background:var(--bg-elevated);color:var(--text-main);border:1px solid var(--border-subtle);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">تحديد الكل كمقروء</button>
-            <button type="button" id="cc-notif-close" style="background:none;border:none;color:#94a3b8;font-size:17px;cursor:pointer;">&times;</button>
+            <button type="button" id="cc-notif-close" style="background:none;border:none;color:var(--text-muted);font-size:17px;cursor:pointer;">&times;</button>
           </div>
         </div>
         <div id="cc-notifications-list" style="padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;max-height:56vh;"></div>
@@ -373,9 +373,9 @@ if (typeof window.__ccRef !== "function") {
       <div data-notif-id="${escapeText(item.id)}" style="padding:10px 12px;border-radius:12px;background:${item.read ? "var(--bg-surface-solid)" : "var(--bg-elevated)"};border:1px solid var(--border-subtle);font-size:12px;cursor:pointer;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
           <strong style="color:#fbbf24;">${escapeText(item.title)}</strong>
-          <span style="font-size:10px;color:#94a3b8;">${item.read ? "مقروء" : "جديد"}</span>
+          <span style="font-size:10px;color:var(--text-muted);">${item.read ? "مقروء" : "جديد"}</span>
         </div>
-        <div style="color:#e2e8f0;line-height:1.45;">${escapeText(item.body)}</div>
+        <div style="color:var(--text-main);line-height:1.45;">${escapeText(item.body)}</div>
       </div>
     `).join("");
 
@@ -434,7 +434,7 @@ if (typeof window.__ccRef !== "function") {
     toast.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <strong style="color:#fbbf24;font-size:13px;">${escapeText(title)}</strong>
-        <button type="button" class="cc-toast-x" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">&times;</button>
+        <button type="button" class="cc-toast-x" style="background:none;border:none;color:var(--text-muted);font-size:16px;cursor:pointer;">&times;</button>
       </div>
       <div style="font-size:12px;line-height:1.5;opacity:0.92;margin-bottom:8px;">${escapeText(bodyText)}</div>
       ${actionLabel ? `<button type="button" class="cc-toast-act" style="background:#3b99d8;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;">${escapeText(actionLabel)}</button>` : ""}
