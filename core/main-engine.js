@@ -350,7 +350,7 @@ function appendChatMessage(key, msg, prepend = false) {
             (msg.uid === (currentUser && currentUser.uid) ? (localStorage.getItem("cc_reply_border_color") || "") : "") ||
             "#38bdf8"
         );
-        quoteHTML = `<div class="cc-reply-box mt-1.5 mb-1.5 px-3 py-1.5 rounded-xl text-[11.5px] leading-relaxed shadow-sm" style="background-color:#ffffff; color:#0f172a; border:1.5px solid ${escapeHTML(String(userBorderColor))}; border-right-width:4px;">↩️ <b style="color:#0f172a;">${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(msg.replyTo.name) : (msg.replyTo.name || "")))}:</b> <span style="color:#1e293b;">${escapeHTML(msg.replyTo.text)}</span></div>`;
+        quoteHTML = `<div class="cc-reply-box mt-1.5 mb-1.5 px-3 py-1.5 rounded-xl text-[11.5px] leading-relaxed shadow-sm" style="background-color:var(--bg-elevated, var(--bg-surface-solid)); color:var(--text-main); border:1.5px solid ${escapeHTML(String(userBorderColor))}; border-right-width:4px;">↩️ <b style="color:var(--text-main);">${escapeHTML((window.ccPlainDisplayName ? window.ccPlainDisplayName(msg.replyTo.name) : (msg.replyTo.name || "")))}:</b> <span style="color:var(--text-secondary);">${escapeHTML(msg.replyTo.text)}</span></div>`;
     }
 
     let bodyHTML = "";
@@ -389,7 +389,7 @@ function appendChatMessage(key, msg, prepend = false) {
     const div = document.createElement("div");
     div.id = `msg-${key}`;
     div.className = "cc-chat-bubble-card flex items-start gap-2.5 p-2.5 rounded-2xl shadow-sm";
-    div.style.backgroundColor = "#ffffff";
+    div.style.backgroundColor = "var(--bg-surface-solid)"; div.style.color = "var(--text-main)";
     div.style.color = "#0f172a";
     div.style.border = `1.5px solid ${String(userCardBorder)}`;
     div.innerHTML = `
