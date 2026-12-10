@@ -518,121 +518,125 @@ function closeEliteViewerModal() {
         clearInterval(window.__ccEphemeralTimer);
         window.__ccEphemeralTimer = null;
     }
-    const modal = document.getElementById("cc-normal-viewer-modal");
-    const imgEl = document.getElementById("cc-normal-viewer-img");
-    if (imgEl) imgEl.src = "";
+    const modal = document.getElementById('cc-normal-viewer-modal');
+    const imgEl = document.getElementById('cc-normal-viewer-img');
+    if (imgEl) {
+        imgEl.onload = null;
+        imgEl.onerror = null;
+        imgEl.src = '';
+    }
     if (modal) {
-        modal.dataset.mode = "";
-        modal.classList.add("hidden");
-        modal.style.setProperty("display", "none", "important");
+        modal.dataset.mode = '';
+        modal.classList.add('hidden');
+        modal.style.setProperty('display', 'none', 'important');
     }
 }
 
 window.ccHideEphemeralViewer = closeEliteViewerModal;
 
 function ensureEliteViewerModal(mode, titleText, footerHtml) {
-    mode = mode || "normal";
-    titleText = titleText || "شات النخبة • معرض الصور";
-    footerHtml = footerHtml || "<span style='color:#fbbf24;'>●</span><span>وضع العرض العادي — تبقى الصورة ظاهرة حتى إغلاقها</span>";
-    let modal = document.getElementById("cc-normal-viewer-modal");
+    mode = mode || 'normal';
+    titleText = titleText || 'شات النخبة • معرض الصور';
+    footerHtml = footerHtml || '<span style="color:#fbbf24;">●</span><span>وضع العرض العادي — تبقى الصورة ظاهرة ولا تُمسح نهائياً</span>';
+    let modal = document.getElementById('cc-normal-viewer-modal');
     if (!modal) {
-        modal = document.createElement("div");
-        modal.id = "cc-normal-viewer-modal";
+        modal = document.createElement('div');
+        modal.id = 'cc-normal-viewer-modal';
         modal.style.cssText = [
-            "position:fixed",
-            "inset:0",
-            "z-index:2147483647",
-            "display:flex",
-            "align-items:center",
-            "justify-content:center",
-            "padding:18px",
-            "background:radial-gradient(circle at center,rgba(15,23,42,0.9),rgba(2,6,23,0.97))",
-            "backdrop-filter:blur(6px)"
-        ].join(";");
+            'position:fixed',
+            'inset:0',
+            'z-index:2147483647',
+            'display:flex',
+            'align-items:center',
+            'justify-content:center',
+            'padding:18px',
+            'background:radial-gradient(circle at center,rgba(15,23,42,0.9),rgba(2,6,23,0.97))',
+            'backdrop-filter:blur(6px)'
+        ].join(';');
 
-        const frame = document.createElement("div");
-        frame.id = "cc-normal-chat-frame";
+        const frame = document.createElement('div');
+        frame.id = 'cc-normal-chat-frame';
         frame.style.cssText = [
-            "position:relative",
-            "background:linear-gradient(160deg,#0b1120 0%,#111827 55%,#090d16 100%)",
-            "border:1.5px solid rgba(212,175,55,0.55)",
-            "border-radius:24px",
-            "max-width:740px",
-            "width:100%",
-            "padding:16px 18px 18px",
-            "text-align:center",
-            "box-shadow:0 24px 64px rgba(0,0,0,0.85),0 0 28px rgba(212,175,55,0.16)"
-        ].join(";");
+            'position:relative',
+            'background:linear-gradient(160deg,#0b1120 0%,#111827 55%,#090d16 100%)',
+            'border:1.5px solid rgba(212,175,55,0.55)',
+            'border-radius:24px',
+            'max-width:740px',
+            'width:100%',
+            'padding:16px 18px 18px',
+            'text-align:center',
+            'box-shadow:0 24px 64px rgba(0,0,0,0.85),0 0 28px rgba(212,175,55,0.16)'
+        ].join(';');
 
-        const topBar = document.createElement("div");
+        const topBar = document.createElement('div');
         topBar.style.cssText = [
-            "display:flex",
-            "justify-content:space-between",
-            "align-items:center",
-            "gap:10px",
-            "padding-bottom:12px",
-            "margin-bottom:14px",
-            "border-bottom:1px solid rgba(212,175,55,0.22)"
-        ].join(";");
+            'display:flex',
+            'justify-content:space-between',
+            'align-items:center',
+            'gap:10px',
+            'padding-bottom:12px',
+            'margin-bottom:14px',
+            'border-bottom:1px solid rgba(212,175,55,0.22)'
+        ].join(';');
 
-        const brandBadge = document.createElement("div");
-        brandBadge.id = "cc-elite-viewer-title-wrap";
-        brandBadge.style.cssText = "display:flex;align-items:center;gap:8px;";
+        const brandBadge = document.createElement('div');
+        brandBadge.id = 'cc-elite-viewer-title-wrap';
+        brandBadge.style.cssText = 'display:flex;align-items:center;gap:8px;';
         brandBadge.innerHTML = [
-            "<span style='display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:10px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.45);color:#fbbf24;font-size:13px;'>✦</span>",
-            "<span id='cc-elite-viewer-title' style='font-size:13px;font-weight:800;color:#fbbf24;letter-spacing:0.2px;'></span>"
-        ].join("");
+            '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:10px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.45);color:#fbbf24;font-size:13px;">✦</span>',
+            '<span id="cc-elite-viewer-title" style="font-size:13px;font-weight:800;color:#fbbf24;letter-spacing:0.2px;"></span>'
+        ].join('');
 
-        const closeBtn = document.createElement("button");
-        closeBtn.type = "button";
-        closeBtn.textContent = "✕";
-        closeBtn.title = "إغلاق";
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.textContent = '✕';
+        closeBtn.title = 'إغلاق';
         closeBtn.style.cssText = [
-            "background:rgba(30,41,59,0.9)",
-            "color:#f8fafc",
-            "border:1px solid rgba(212,175,55,0.35)",
-            "border-radius:12px",
-            "padding:5px 12px",
-            "font-size:13px",
-            "font-weight:800",
-            "cursor:pointer",
-            "transition:all 0.2s ease"
-        ].join(";");
+            'background:rgba(30,41,59,0.9)',
+            'color:#f8fafc',
+            'border:1px solid rgba(212,175,55,0.35)',
+            'border-radius:12px',
+            'padding:5px 12px',
+            'font-size:13px',
+            'font-weight:800',
+            'cursor:pointer',
+            'transition:all 0.2s ease'
+        ].join(';');
         closeBtn.onclick = closeEliteViewerModal;
 
-        const imgWrapper = document.createElement("div");
+        const imgWrapper = document.createElement('div');
         imgWrapper.style.cssText = [
-            "position:relative",
-            "padding:8px",
-            "border-radius:18px",
-            "background:rgba(2,6,23,0.75)",
-            "border:1px solid rgba(148,163,184,0.18)",
-            "box-shadow:inset 0 0 24px rgba(0,0,0,0.65)"
-        ].join(";");
+            'position:relative',
+            'padding:8px',
+            'border-radius:18px',
+            'background:rgba(2,6,23,0.75)',
+            'border:1px solid rgba(148,163,184,0.18)',
+            'box-shadow:inset 0 0 24px rgba(0,0,0,0.65)'
+        ].join(';');
 
-        const imgEl = document.createElement("img");
-        imgEl.id = "cc-normal-viewer-img";
-        imgEl.alt = "معاينة الصورة";
+        const imgEl = document.createElement('img');
+        imgEl.id = 'cc-normal-viewer-img';
+        imgEl.alt = 'معاينة الصورة';
         imgEl.style.cssText = [
-            "display:block",
-            "max-width:100%",
-            "max-height:72vh",
-            "margin:0 auto",
-            "border-radius:14px",
-            "object-fit:contain"
-        ].join(";");
+            'display:block',
+            'max-width:100%',
+            'max-height:72vh',
+            'margin:0 auto',
+            'border-radius:14px',
+            'object-fit:contain'
+        ].join(';');
 
-        const footerHint = document.createElement("div");
-        footerHint.id = "cc-elite-viewer-footer";
+        const footerHint = document.createElement('div');
+        footerHint.id = 'cc-elite-viewer-footer';
         footerHint.style.cssText = [
-            "margin-top:12px",
-            "font-size:11.5px",
-            "color:#cbd5e1",
-            "display:flex",
-            "align-items:center",
-            "justify-content:center",
-            "gap:6px"
-        ].join(";");
+            'margin-top:12px',
+            'font-size:11.5px',
+            'color:#cbd5e1',
+            'display:flex',
+            'align-items:center',
+            'justify-content:center',
+            'gap:6px'
+        ].join(';');
 
         imgWrapper.appendChild(imgEl);
         topBar.appendChild(brandBadge);
@@ -643,58 +647,59 @@ function ensureEliteViewerModal(mode, titleText, footerHtml) {
         modal.appendChild(frame);
         document.body.appendChild(modal);
 
-        modal.addEventListener("click", (ev) => {
-            if (ev.target === modal && modal.dataset.mode !== "ephemeral") {
+        modal.addEventListener('click', (ev) => {
+            if (ev.target === modal && modal.dataset.mode !== 'ephemeral') {
                 closeEliteViewerModal();
             }
         });
     }
 
     modal.dataset.mode = mode;
-    const titleEl = document.getElementById("cc-elite-viewer-title");
+    const titleEl = document.getElementById('cc-elite-viewer-title');
     if (titleEl) titleEl.textContent = titleText;
-    const footerEl = document.getElementById("cc-elite-viewer-footer");
+    const footerEl = document.getElementById('cc-elite-viewer-footer');
     if (footerEl) footerEl.innerHTML = footerHtml;
     return modal;
 }
 
+// الصور العادية: ثابتة تماماً، لا ترتبط بأي مؤقت ولا تُمسح نهائياً
 function openNormalImage(src) {
     window.openNormalImage = openNormalImage;
-    if (window.__ccEphemeralTimer) {
-        clearInterval(window.__ccEphemeralTimer);
-        window.__ccEphemeralTimer = null;
-    }
-    const cleanSrc = String(src || "").trim();
-    console.log("[EliteViewer] openNormalImage triggered:", cleanSrc.slice(0, 48));
-    if (!cleanSrc.startsWith("data:image/") && !cleanSrc.startsWith("http")) {
-        alert("تعذر العثور على بيانات الصورة.");
+    const cleanSrc = String(src || '').trim();
+    if (!cleanSrc.startsWith('data:image/') && !cleanSrc.startsWith('http')) {
+        alert('تعذر العثور على بيانات الصورة.');
         return;
     }
 
     const modal = ensureEliteViewerModal(
-        "normal",
-        "شات النخبة • معرض الصور",
-        "<span style='color:#fbbf24;'>●</span><span>وضع العرض العادي — تبقى الصورة ظاهرة حتى إغلاقها</span>"
+        'normal',
+        'شات النخبة • معرض الصور',
+        '<span style="color:#fbbf24;">●</span><span>وضع العرض العادي — تبقى الصورة ظاهرة ولا تُمسح نهائياً</span>'
     );
-    const imgEl = document.getElementById("cc-normal-viewer-img");
-    if (imgEl) imgEl.src = cleanSrc;
-    modal.classList.remove("hidden");
-    modal.style.setProperty("display", "flex", "important");
-    modal.style.setProperty("z-index", "2147483647", "important");
-    modal.style.setProperty("opacity", "1", "important");
-    modal.style.setProperty("visibility", "visible", "important");
+    const imgEl = document.getElementById('cc-normal-viewer-img');
+    if (imgEl) {
+        imgEl.onload = null;
+        imgEl.onerror = null;
+        imgEl.src = cleanSrc;
+    }
+    modal.classList.remove('hidden');
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.style.setProperty('z-index', '2147483647', 'important');
+    modal.style.setProperty('opacity', '1', 'important');
+    modal.style.setProperty('visibility', 'visible', 'important');
 }
 
+// الصور ذاتية الاختفاء: مؤقتة بعداد تنازلي وحذف تلقائي بعد انتهاء المدة
 function openEphemeralImage(msgKey, btn) {
     window.openEphemeralImage = openEphemeralImage;
-    const storeSrc = (window.__ccEphemeralStore && window.__ccEphemeralStore[msgKey]) || "";
-    const attrSrc = (btn && btn.getAttribute("data-img")) || "";
-    const imgSrc = String(storeSrc || attrSrc || "").trim();
-    const secAttr = Number(btn && btn.getAttribute("data-ephemeral-sec"));
+    const storeSrc = (window.__ccEphemeralStore && window.__ccEphemeralStore[msgKey]) || '';
+    const attrSrc = (btn && btn.getAttribute('data-img')) || '';
+    const imgSrc = String(storeSrc || attrSrc || '').trim();
+    const secAttr = Number(btn && btn.getAttribute('data-ephemeral-sec'));
     const durationSec = [3, 5, 10].includes(secAttr) ? secAttr : 5;
 
-    if (!imgSrc.startsWith("data:image/") && !imgSrc.startsWith("http")) {
-        alert("هذه الرسالة لا تحتوي على بيانات صورة صالحة (ربما رسالة قديمة أو فارغة).");
+    if (!imgSrc.startsWith('data:image/') && !imgSrc.startsWith('http')) {
+        alert('هذه الرسالة لا تحتوي على بيانات صورة صالحة (ربما رسالة قديمة أو فارغة).');
         if (btn && btn.parentNode) {
             btn.outerHTML = '<span class="text-[11px] text-rose-400 italic">تعذر تحميل الصورة المؤقتة</span>';
         }
@@ -708,11 +713,11 @@ function openEphemeralImage(msgKey, btn) {
 
     let remaining = durationSec;
     const modal = ensureEliteViewerModal(
-        "ephemeral",
-        "شات النخبة • صورة ذاتية الاختفاء",
-        "<span style='color:#fb7185;'>●</span><span id='cc-ephemeral-countdown' style='color:#fbbf24;font-weight:800;'>تختفي تلقائياً خلال " + remaining + " ثوانٍ...</span>"
+        'ephemeral',
+        'شات النخبة • صورة ذاتية الاختفاء',
+        '<span style="color:#fb7185;">●</span><span id="cc-ephemeral-countdown" style="color:#fbbf24;font-weight:800;">تختفي تلقائياً خلال ' + remaining + ' ثوانٍ...</span>'
     );
-    const imgEl = document.getElementById("cc-normal-viewer-img");
+    const imgEl = document.getElementById('cc-normal-viewer-img');
     if (imgEl) {
         imgEl.onerror = () => {
             closeEliteViewerModal();
@@ -723,11 +728,11 @@ function openEphemeralImage(msgKey, btn) {
         imgEl.src = imgSrc;
     }
 
-    modal.classList.remove("hidden");
-    modal.style.setProperty("display", "flex", "important");
-    modal.style.setProperty("z-index", "2147483647", "important");
-    modal.style.setProperty("opacity", "1", "important");
-    modal.style.setProperty("visibility", "visible", "important");
+    modal.classList.remove('hidden');
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.style.setProperty('z-index', '2147483647', 'important');
+    modal.style.setProperty('opacity', '1', 'important');
+    modal.style.setProperty('visibility', 'visible', 'important');
 
     const expireNow = () => {
         closeEliteViewerModal();
@@ -742,11 +747,11 @@ function openEphemeralImage(msgKey, btn) {
 
     window.__ccEphemeralTimer = setInterval(() => {
         remaining -= 1;
-        const badge = document.getElementById("cc-ephemeral-countdown");
+        const badge = document.getElementById('cc-ephemeral-countdown');
         if (remaining <= 0) {
             expireNow();
         } else if (badge) {
-            badge.textContent = "تختفي تلقائياً خلال " + remaining + " ثوانٍ...";
+            badge.textContent = 'تختفي تلقائياً خلال ' + remaining + ' ثوانٍ...';
         }
     }, 1000);
 }
