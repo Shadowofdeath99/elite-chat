@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شات النخبة VIP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style id="cc-landing-page-fix">
+  #login-screen {
+    z-index: 70 !important;
+    background: radial-gradient(circle at top, #1e293b 0%, #090d16 75%) !important;
+  }
+  #login-screen.hidden {
+    display: none !important;
+  }
+</style>
+<script id="cc-landing-page-guard">
+  document.addEventListener("DOMContentLoaded", function () {
+    const ls = document.getElementById("login-screen");
+    if (ls && !window.currentUser && !ls.dataset.ccInitialized) {
+      ls.dataset.ccInitialized = "1";
+      ls.classList.remove("hidden");
+    }
+  }, { once: true });
+</script>
+
+    <link rel="stylesheet" href="assets/css/clean-luxury-layout.css">
+  <link rel="stylesheet" href="assets/tailwind-local.css" />
+
+        <link rel="stylesheet" href="assets/css/modern-themes.css">
+</head>
+<body class="bg-white text-slate-900 antialiased">
+    <!-- شاشة الدخول (تُخفى تلقائياً بعد المصادقة) -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4 overflow-y-auto"></div>
+
+    <div id="app-shell">
+        <header id="top-header" class="bg-slate-900 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="current-room-title" class="font-black text-sm truncate text-amber-400">الغرفة العامة الرئيسية</span>
+                <span id="active-room-title" class="hidden"></span>
+                <span id="active-room-title" class="hidden"></span>
+                <span id="current-room-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">مباشر</span>
+                <span class="hidden sm:inline-flex items-center gap-2 text-[11px] text-amber-300 font-bold mr-2">
+                    <span>🪙 <b id="header-coins">0</b></span>
+                    <span>💎 <b id="header-rubies">0</b></span>
+                </span>
+            </div>
+
+            <nav class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto">
+                <button type="button" onclick="switchMainTab('chat')" id="tab-btn-chat" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">الدردشة</button>
+                <button type="button" onclick="switchMainTab('wall')" id="tab-btn-wall" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800">الحائط</button>
+                <button type="button" onclick="switchMainTab('shop')" id="tab-btn-shop" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800">المتجر</button>
+                <button type="button" onclick="switchMainTab('games')" id="tab-btn-games" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800">الألعاب</button>
+            </nav>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="toggle-rooms-top-btn" onclick="toggleAsidePanel('rooms')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">الغرف</button>
+                <button type="button" id="toggle-users-top-btn" onclick="toggleAsidePanel('users')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">الأعضاء</button>
+                <button type="button" id="cc-top-rich-dropdown-btn" onclick="toggleTopRichDropdown()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-400">الأثرياء</button>
+                <button type="button" id="acp-nav-btn" onclick="if (typeof window.openFullAdminControlPanel === 'function') window.openFullAdminControlPanel(); else if (typeof openFullAdminControlPanel === 'function') openFullAdminControlPanel();" class="hidden px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-bold text-white">الإدارة</button>
+            </div>
+        </header>
+
+        <div id="cc-top-rich-dropdown-menu" class="hidden fixed top-12 left-3 w-72 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-50 p-2 space-y-1 text-xs">
+            <div id="cc-top-rich-dropdown-list" class="max-h-72 overflow-y-auto space-y-1"></div>
+        </div>
+
+        <div id="mpc-aside-expand-bar" class="mpc-expand-bar">
+            <span class="text-xs text-slate-400">القوائم المطوية:</span>
+            <button type="button" id="reopen-rooms-aside-btn" class="mpc-expand-btn hidden" onclick="toggleAsidePanel('rooms', false)">فتح قائمة الغرف</button>
+            <button type="button" id="reopen-users-aside-btn" class="mpc-expand-btn hidden" onclick="toggleAsidePanel('users', false)">فتح قائمة الأعضاء</button>
+        </div>
+
+        <div id="chat-workspace">
+            <!-- قائمة الغرف -->
+            <aside id="rooms-aside" class="bg-slate-900 border-l border-slate-800">
+                <div onclick="if(typeof openProfileModal==='function' && typeof currentUser!=='undefined' && currentUser) openProfileModal(currentUser.uid)" class="p-3 bg-slate-800/70 border-b border-slate-800 cursor-pointer hover:bg-slate-800 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div id="my-header-name" class="text-sm font-black truncate">عضو</div>
+                        <div id="my-header-rank" class="text-[11px] text-slate-400 mt-0.5 truncate">رتبة</div>
+                    </div>
+                    <button type="button" id="toggle-rooms-aside-btn" onclick="event.stopPropagation(); toggleAsidePanel('rooms')" title="طي / فتح قائمة الغرف" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[11px] font-bold text-white shrink-0">طي</button>
+                </div>
+                <div class="p-2 text-[11px] font-bold text-slate-400">غرف الدردشة والدول:</div>
+                <div id="rooms-list-container" class="flex-1 overflow-y-auto px-2 pb-2 space-y-1"></div>
+            </aside>
+
+            <!-- منطقة الرسائل والكتابة -->
+            <main id="center-chat">
+                <div id="stories-bar" class="bg-slate-900/80 border-b border-slate-800 px-3 py-1.5 flex items-center gap-2 overflow-x-auto shrink-0"></div>
+                <div id="envelopes-bar" class="hidden bg-slate-900/70 border-b border-slate-800 px-3 py-1 flex items-center gap-2 overflow-x-auto shrink-0"></div>
+                <div id="voice-mics-bar" class="bg-slate-900/50 border-b border-slate-800 px-3 py-1.5 flex items-center gap-2 overflow-x-auto shrink-0"></div>
+
+                <!-- مكان عرض الرسائل -->
+                <div id="messages-container" class="space-y-2"></div>
+
+                <div id="composer-context-bar" class="hidden bg-slate-900 border-t border-slate-800 px-3 py-1 text-xs"></div>
+                <div id="chat-controls-bar" class="bg-slate-900/90 border-t border-slate-800 px-3 py-1 flex items-center gap-1.5 overflow-x-auto text-xs"></div>
+
+                <!-- مكان الكتابة -->
+                <form id="chat-form" onsubmit="sendRoomMessage(event); return false;">
+                    <button type="button" onclick="RoomsChatModule?.toggleEmojiDrawer?.()" title="إيموجي وملصقات" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center justify-center">
+                        <i class="fa-regular fa-face-smile text-base"></i>
+                    </button>
+                    <button type="button" id="voice-note-btn" onclick="VoiceMicsModule?.toggleVoiceNoteRecording?.()" title="تسجيل رسالة صوتية" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 flex items-center justify-center">
+                        <i class="fa-solid fa-microphone text-sm"></i>
+                    </button>
+                    <label class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 flex items-center justify-center cursor-pointer" title="إرسال صورة">
+                        <i class="fa-regular fa-image text-base"></i>
+                        <input type="file" id="ephemeral-image-input" accept="image/*" class="hidden" onchange="if(typeof handleImageUploadInput==='function') handleImageUploadInput(this); else MediaEphemeralModule?.handleImageSelect?.(event)">
+                    </label>
+                    <button type="button" onclick="GamesEnvelopesModule?.openGamesHubModal?.() || document.getElementById('games-hub-modal')?.classList.remove('hidden')" title="الألعاب والظروف" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-400 flex items-center justify-center">
+                        <i class="fa-solid fa-gift text-sm"></i>
+                    </button>
+                    <input type="text" id="chat-msg-input" autocomplete="off" placeholder="اكتب هنا...">
+                    <button type="submit" id="send-msg-btn" title="إرسال" class="px-4 h-9 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                        <span>إرسال</span>
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </main>
+
+            <!-- قسم الحائط -->
+            <section id="center-wall" class="hidden flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950">
+                <form onsubmit="if (typeof submitWallPost === 'function') submitWallPost(event); return false;" class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-2 max-w-xl mx-auto">
+                    <textarea id="wall-post-input" rows="2" placeholder="اكتب منشوراً على الحائط..." class="w-full bg-slate-800 rounded-xl p-2.5 text-sm text-white"></textarea>
+                    <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">نشر</button>
+                </form>
+                <div id="wall-feed-container" class="max-w-xl mx-auto space-y-3"></div>
+            </section>
+
+            <!-- قسم المتجر -->
+            <section id="center-shop" class="hidden flex-1 overflow-y-auto p-4 bg-slate-950">
+                <div id="shop-items-grid" class="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </section>
+
+            <!-- قائمة الأعضاء -->
+            <aside id="users-aside" class="bg-slate-900 border-r border-slate-800">
+                <div class="p-2.5 border-b border-slate-800 flex items-center justify-between text-xs font-bold gap-1">
+                    <span>المتواجدون الآن</span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="total-online-badge" class="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">0</span>
+                        <button type="button" id="toggle-users-aside-btn" onclick="toggleAsidePanel('users')" title="طي / فتح قائمة الأعضاء" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white text-[11px]">طي</button>
+                    </div>
+                </div>
+                <div class="p-2 border-b border-slate-800">
+                    <input type="text" id="search-users-input" onkeyup="if (typeof renderOnlineUsersList === 'function') renderOnlineUsersList()" placeholder="بحث بالاسم..." class="w-full bg-slate-800 rounded-lg px-3 py-1.5 text-xs text-white">
+                </div>
+                <div id="online-users-list" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- نافذة عرض الصور المؤقتة (مطلوبة لـ main-engine.js) -->
+    <div id="ephemeral-viewer-modal" class="modal-box hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-4 text-center space-y-3">
+            <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-amber-400">🖼️ صورة مؤقتة</span>
+                <button type="button" onclick="if(typeof window.ccHideEphemeralViewer==='function') window.ccHideEphemeralViewer(); else { document.getElementById('ephemeral-viewer-modal').classList.add('hidden'); document.getElementById('ephemeral-img-tag').src=''; }" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <img id="ephemeral-img-tag" src="" alt="صورة مؤقتة" class="max-h-80 mx-auto rounded-2xl border border-slate-800">
+        </div>
+    </div>
+
+    
+
+    <div id="mpc-legacy-compat-ids" class="hidden" aria-hidden="true">
+      
+    </div>
+
+    <script id="elite-core-ui-bridge">
+    (function () {
+      const KEY_ROOMS = "mpc_aside_rooms_collapsed";
+      const KEY_USERS = "mpc_aside_users_collapsed";
+
+      function getPanels() {
+        return {
+          rooms: document.getElementById("rooms-aside") || document.getElementById("cc-old-rooms-col"),
+          users: document.getElementById("cc-right-users-col") || document.getElementById("users-aside")
+        };
+      }
+
+      function syncExpandBar() {
+        const { rooms, users } = getPanels();
+        const bar = document.getElementById("mpc-aside-expand-bar");
+        const rBtn = document.getElementById("reopen-rooms-aside-btn");
+        const uBtn = document.getElementById("reopen-users-aside-btn");
+        if (!bar) return;
+
+        const rCol = !!(rooms && (rooms.classList.contains("mpc-aside-collapsed") || rooms.classList.contains("collapsed") || getComputedStyle(rooms).display === "none"));
+        const uCol = !!(users && (users.classList.contains("mpc-aside-collapsed") || users.classList.contains("collapsed") || getComputedStyle(users).display === "none"));
+
+        if (rBtn) rBtn.classList.toggle("hidden", !rCol);
+        if (uBtn) uBtn.classList.toggle("hidden", !uCol);
+        bar.classList.toggle("is-visible", rCol || uCol);
+        window.dispatchEvent(new Event("resize"));
+      }
+
+      window.toggleAsidePanel = function (panel, forceState) {
+        const { rooms, users } = getPanels();
+        const el = panel === "rooms" ? rooms : users;
+        const btn = document.getElementById(panel === "rooms" ? "toggle-rooms-aside-btn" : "toggle-users-aside-btn");
+        if (!el) return;
+
+        const currentlyCollapsed = el.classList.contains("mpc-aside-collapsed") || el.classList.contains("collapsed") || getComputedStyle(el).display === "none";
+        const next = typeof forceState === "boolean" ? forceState : !currentlyCollapsed;
+
+        el.classList.toggle("mpc-aside-collapsed", next);
+        el.classList.toggle("collapsed", next);
+        if (next) {
+          el.style.setProperty("display", "none", "important");
+        } else {
+          el.style.setProperty("display", "flex", "important");
+        }
+        if (btn) btn.textContent = next ? "فتح" : "طي";
+        localStorage.setItem(panel === "rooms" ? KEY_ROOMS : KEY_USERS, next ? "1" : "0");
+        syncExpandBar();
+      };
+
+      window.switchMainTab = function (tab) {
+        if (tab === "games") {
+          if (window.GamesEnvelopesModule?.openGamesHubModal) return window.GamesEnvelopesModule.openGamesHubModal();
+          document.getElementById("games-hub-modal")?.classList.remove("hidden");
+          return;
+        }
+        const sections = { chat: "center-chat", wall: "center-wall", shop: "center-shop" };
+        Object.entries(sections).forEach(([key, id]) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", key !== tab);
+          const btn = document.getElementById("tab-btn-" + key);
+          if (btn) {
+            btn.classList.toggle("bg-blue-600", key === tab);
+            btn.classList.toggle("text-white", key === tab);
+            btn.classList.toggle("text-slate-300", key !== tab);
+          }
+        });
+      };
+
+      window.toggleTopRichDropdown = function (e) {
+        if (window.UIOrganizerModule && typeof window.UIOrganizerModule.toggleRichDropdown === "function") {
+          return window.UIOrganizerModule.toggleRichDropdown(e);
+        }
+        document.getElementById("cc-top-rich-dropdown-menu")?.classList.toggle("hidden");
+      };
+
+      window.sendRoomMessage = async function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const input = document.getElementById("chat-msg-input");
+        if (!input) return;
+        const text = input.value.trim();
+        if (!text) return;
+
+        if (window.RoomsChatModule && typeof window.RoomsChatModule.sendMessage === "function") {
+          await window.RoomsChatModule.sendMessage(text);
+          input.value = "";
+          return;
+        }
+        if (typeof window.handleSendMessage === "function") {
+          return window.handleSendMessage(e);
+        }
+
+        const roomId = window.currentRoom || window.currentRoomId || "general";
+        const u = window.currentUser || { uid: "guest", name: "عضو", rank: "member" };
+        const ref = window.__ccRef ? window.__ccRef(`rooms/${roomId}/messages`) : (window.firebase?.database?.().ref(`rooms/${roomId}/messages`));
+        if (ref) {
+          await ref.push({
+            uid: u.uid,
+            name: u.name || "عضو",
+            rank: u.rank || "member",
+            avatarUrl: u.avatarUrl || "",
+            text,
+            timestamp: window.firebase?.database?.ServerValue?.TIMESTAMP || Date.now()
+          });
+          input.value = "";
+        }
+      };
+
+      function restorePanels() {
+        if (localStorage.getItem(KEY_ROOMS) === "1") window.toggleAsidePanel("rooms", true);
+        if (localStorage.getItem(KEY_USERS) === "1") window.toggleAsidePanel("users", true);
+        syncExpandBar();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", restorePanels, { once: true });
+      } else {
+        restorePanels();
+      }
+      setTimeout(restorePanels, 1150);
+    })();
+    </script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="config/firebase-config.js"></script>
+    <script src="core/constants.js"></script>
+    <script src="core/updater-engine.js"></script>
+    <script src="core/export-logs.js"></script>
+    <script src="ranks/01-guest.js"></script>
+    <script src="ranks/02-member.js"></script>
+    <script src="ranks/03-vip-silver.js"></script>
+    <script src="ranks/04-vip-gold.js"></script>
+    <script src="ranks/05-vip-royal.js"></script>
+    <script src="ranks/06-mod.js"></script>
+    <script src="ranks/07-smart-admin.js"></script>
+    <script src="ranks/08-admin.js"></script>
+    <script src="ranks/09-super-admin.js"></script>
+    <script src="ranks/10-co-owner.js"></script>
+    <script src="ranks/11-owner.js"></script>
+    <script src="ranks/12-honor-owner.js"></script>
+    <script src="ranks/13-founder.js"></script>
+    <script src="ranks/ranks-registry.js"></script>
+    <script src="modules/01-auth-security.js"></script>
+    <script src="modules/02-rooms-chat.js"></script>
+    <script src="modules/03-whisper-reports.js"></script>
+    <script src="modules/04-media-ephemeral.js?v=1796916597503"></script>
+    <script src="modules/05-voice-mics.js"></script>
+    <script src="modules/06-private-chat.js"></script>
+    <script src="modules/07-friends-ignore.js"></script>
+    <script src="modules/08-profile-system.js"></script>
+    <script src="modules/17-advanced-profile-engine.js"></script>
+    <script src="modules/09-stories-wall.js"></script>
+    <script src="modules/10-levels-xp.js"></script>
+    <script src="modules/11-ruby-palette.js"></script>
+    <script src="modules/12-vip-timer.js"></script>
+    <script src="modules/13-shop-inventory.js"></script>
+    <script src="modules/14-games-envelopes.js"></script>
+    <script src="modules/15-welcome-bots.js"></script>
+    <script src="modules/16-acp-archive-logs.js"></script>
+    <script src="ui/themes-manager.js"></script>
+    <script src="ui/shortcuts-modal.js"></script>
+    <script src="core/main-engine.js?v=1796916597503"></script>
+    <script id="elite-msg-autoscroll">
+      (function () {
+        function bindAutoScroll() {
+          const box = document.getElementById("messages-container");
+          if (!box || box.dataset.ccScrollBound) return;
+          box.dataset.ccScrollBound = "1";
+          const obs = new MutationObserver(() => {
+            requestAnimationFrame(() => {
+              box.scrollTop = box.scrollHeight;
+            });
+          });
+          obs.observe(box, { childList: true, subtree: true });
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", bindAutoScroll, { once: true });
+        } else {
+          bindAutoScroll();
+        }
+      })();
+</script>
+    <script src="modules/18-ui-organizer.js"></script>
+    <script src="modules/19-cody-modals-suite.js"></script>
+    <script src="modules/20-room-radio.js"></script>
+    <script src="modules/21-vip-auction.js"></script>
+    <script src="modules/22-quiz-bot.js"></script>
+    <script src="modules/23-vip-entrance-fx.js"></script>
+    <script src="modules/24-voice-mics-pro.js"></script>
+    <script src="modules/25-live-notifications-wall.js"></script>
+    <script src="modules/26-complete-ui-bridge.js"></script>
+    <script src="modules/27-admin-special-upgrades.js"></script>
+    <script src="modules/28-ai-blueprint-exporter.js"></script>
+
+<script id="cc-founder-only-acp-guard">
+(function enforceFounderOnlyAcp() {
+  function isCurrentUserFounder() {
+    const authUser = (typeof firebase !== "undefined" && typeof firebase.auth === "function" && firebase.auth().currentUser)
+      ? firebase.auth().currentUser
+      : null;
+    const cand = window.currentUserProfile || window.currentUser || {};
+    const rank = String(cand.rank || "").toLowerCase();
+    const uid = String(cand.uid || (authUser && authUser.uid) || "");
+    const founderUid = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.FOUNDER_UID)
+      ? String(APP_CONFIG.FOUNDER_UID)
+      : "gveONO4LahXiInaCgPio48GFenX2";
+    return rank === "founder" || Boolean(cand.isDeveloper) || (uid !== "" && uid === founderUid);
+  }
+
+  function syncAcpVisibility() {
+    const allowed = isCurrentUserFounder();
+    const navBtn = document.getElementById("acp-nav-btn");
+    if (navBtn) {
+      navBtn.classList.toggle("hidden", !allowed);
+      navBtn.style.display = allowed ? "" : "none";
+    }
+    if (!allowed) {
+      document.getElementById("acp-modal")?.classList.add("hidden");
+      document.getElementById("cc-full-acp-overlay")?.remove();
+      document.getElementById("cc-direct-member-admin-overlay")?.remove();
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const target = e.target.closest("#acp-nav-btn, [onclick*='acp-modal'], [onclick*='openFullAdminControlPanel'], [onclick*='openAcpModal']");
+    if (!target) return;
+    if (!isCurrentUserFounder()) {
+      e.preventDefault();
+      e.stopPropagation();
+      syncAcpVisibility();
+      if (typeof window.showToast === "function") {
+        window.showToast("⛔ لوحة الإدارة متاحة لمطور الموقع فقط.");
+      }
+    }
+  }, true);
+
+  setInterval(syncAcpVisibility, 1200);
+  document.addEventListener("DOMContentLoaded", syncAcpVisibility);
+})();
+</script>
+
+    <script src="modules/29-integrity-and-relations-patch.js"></script>
+    <script src="modules/30-smart-mentions-and-bot-engine.js"></script>
+    <script src="modules/31-auth-profiles-ranks-guard.js"></script>
+    <script src="modules/32-rooms-live-chat-guard.js"></script>
+    <script src="modules/33-online-presence-guard.js"></script>
+    <script src="modules/34-smart-mentions-guard.js"></script>
+    <script src="modules/35-smart-bot-engine-guard.js"></script>
+    <script src="modules/36-welcome-bots-guard.js"></script>
+    <script src="modules/37-private-chat-guard.js"></script>
+    <script src="modules/38-media-audio-guard.js"></script>
+    <script src="modules/39-notifications-toast-guard.js"></script>
+    <script src="modules/40-admin-acp-logs-guard.js"></script>
+    <script src="modules/41-rtdb-security-guard.js"></script>
+    <script src="modules/42-ui-stability-guard.js"></script>
+    <script src="modules/43-room-games-guard.js"></script>
+    <script src="modules/44-gifts-reactions-guard.js"></script>
+    <script src="modules/45-points-levels-guard.js"></script>
+    <script src="modules/46-search-filter-guard.js"></script>
+    <script src="modules/47-keyboard-shortcuts-guard.js"></script>
+    <script src="modules/48-report-exporter-guard.js"></script>
+    <script src="modules/49-mood-status-guard.js"></script>
+    <script src="modules/50-settings-backup-guard.js"></script>
+    <script src="modules/51-member-cards-guard.js"></script>
+    <script src="modules/52-room-polls-guard.js"></script>
+    <script src="modules/53-pinned-announcements-guard.js"></script>
+    <script src="modules/54-activity-feed-guard.js"></script>
+    <script src="modules/55-quick-replies-guard.js"></script>
+    <script src="modules/56-saved-messages-guard.js"></script>
+    <script src="modules/57-mention-alerts-guard.js"></script>
+    <script src="modules/58-ignore-privacy-guard.js"></script>
+    <script src="modules/59-session-health-guard.js"></script>
+    <script src="modules/60-user-control-hub-guard.js"></script>
+  <script src="modules/61-chat-mini-games-guard.js"></script>
+  <script src="modules/62-close-x-guard.js"></script>
+  <script src="modules/63-chat-layout-guard.js"></script>
+    <script src="assets/js/theme-switcher.js" defer></script>
+</body>
+</html>
