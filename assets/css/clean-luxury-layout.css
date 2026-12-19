@@ -588,3 +588,19 @@ header {
     .ec-theme-switcher .ec-theme-btn { padding: 6px; }
     #cc-bottom-dock .cc-dock-btn { min-width: 48px; font-size: 9px; padding: 4px 4px; }
 }
+
+/* === إخفاء بانر الراديو المزعج افتراضياً وتنظيف أزرار الإغلاق المتكررة === */
+#room-radio-bar,
+#radio-bar,
+.cc-radio-banner,
+[id*="radio-banner"],
+[class*="radio-banner"] {
+    display: none !important;
+}
+
+/* لو فتحه المستخدم يدوياً من القائمة أو المودال */
+#room-radio-bar.is-open,
+#radio-bar.is-open,
+.cc-radio-banner.is-open {
+    display: flex !important;
+}
