@@ -1,63 +1,102 @@
-/* === تنسيق CodyChat Clean العربي RTL المتوازن 100% === */
+/* === تنسيق CodyChat Clean العربي RTL المتوازن 100% — نسخة محسّنة === */
 :root {
-    --cc-header-bg: var(--bg-surface-solid, #546e86);
+    --cc-header-bg: var(--bg-surface-solid, #3b556e);
     --cc-body-bg: var(--bg-app, #eef3f8);
-    --cc-panel-bg: var(--bg-surface, rgba(255, 255, 255, 0.88));
-    --cc-border: var(--border-subtle, rgba(15, 23, 42, 0.1));
+    --cc-panel-bg: var(--bg-surface, rgba(255, 255, 255, 0.9));
+    --cc-elevated-bg: var(--bg-elevated, var(--bg-surface-solid, #ffffff));
+    --cc-input-bg: var(--bg-input, #f8fafc);
+    --cc-border: var(--border-subtle, rgba(15, 23, 42, 0.12));
+    --cc-border-strong: var(--border-strong, rgba(15, 23, 42, 0.22));
     --cc-text: var(--text-main, #0f172a);
     --cc-muted: var(--text-muted, #64748b);
     --cc-blue: var(--accent, #2563eb);
     --cc-orange: var(--warning, #d97706);
     --cc-green: var(--success, #16a34a);
+    --cc-dock-h: 48px;
+    --cc-header-h: 56px;
 }
+
+:root[data-theme="sleek-dark"],
+body[data-theme="sleek-dark"] { color-scheme: dark; }
+
+:root[data-theme="soft-glass"],
+:root[data-theme="warm-gold"],
+body[data-theme="soft-glass"],
+body[data-theme="warm-gold"] { color-scheme: light; }
+
+*, *::before, *::after { box-sizing: border-box; }
 
 html, body {
     direction: rtl !important;
-    font-family: 'Cairo', 'Tajawal', sans-serif !important;
+    font-family: 'Cairo', 'Tajawal', system-ui, sans-serif !important;
     background: var(--cc-body-bg) !important;
     color: var(--cc-text) !important;
     overflow-x: hidden !important;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 
-/* 1. شاشة الدخول والهبوط */
+:is(button, a, input, select, textarea, [role="button"]):focus-visible {
+    outline: 2px solid var(--cc-blue) !important;
+    outline-offset: 2px;
+}
+
+#messages-container::-webkit-scrollbar,
+#cc-right-users-col::-webkit-scrollbar,
+#cc-top-circles-bar::-webkit-scrollbar { width: 6px; height: 6px; }
+
+#messages-container::-webkit-scrollbar-thumb,
+#cc-right-users-col::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.35);
+    border-radius: 999px;
+}
+
+#messages-container::-webkit-scrollbar-track,
+#cc-right-users-col::-webkit-scrollbar-track { background: transparent; }
+
 #login-screen {
-    min-height: 100vh;
-    background: linear-gradient(135deg, #4b6cb7 0%, #6b7aa1 50%, #8e7f7f 100%) !important;
+    min-height: 100dvh;
+    background:
+        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.28), transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.22), transparent 48%),
+        linear-gradient(135deg, #1e3a5f 0%, #334e68 52%, #486581 100%) !important;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 24px 16px;
 }
 
 #login-screen.hidden,
-#login-screen[style*="none"] {
-    display: none !important;
-}
+#login-screen[style*="none"] { display: none !important; }
 
 .cc-landing-header {
     text-align: center;
     color: #ffffff;
     max-width: 680px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
 }
 
 .cc-auth-card {
-    background: var(--bg-surface-solid, #ffffff) !important;
-    color: var(--cc-text, #0f172a) !important;
+    background: var(--cc-elevated-bg) !important;
+    color: var(--cc-text) !important;
     width: 100%;
     max-width: 430px;
-    border-radius: 20px !important;
-    padding: 24px 22px !important;
+    border-radius: 22px !important;
+    padding: 26px 22px !important;
     border: 1px solid var(--cc-border) !important;
-    box-shadow: var(--shadow-lg, 0 12px 35px rgba(0, 0, 0, 0.18)) !important;
+    box-shadow: var(--shadow-lg, 0 18px 45px rgba(2, 6, 23, 0.28)) !important;
     text-align: center;
 }
 
 .cc-auth-tabs {
     display: flex;
-    background: #f1f5f9;
-    border-radius: 12px;
+    background: var(--cc-input-bg);
+    border: 1px solid var(--cc-border);
+    border-radius: 13px;
     padding: 4px;
     margin: 14px 0;
     gap: 4px;
@@ -65,109 +104,131 @@ html, body {
 
 .cc-auth-tab {
     flex: 1;
-    padding: 8px 6px;
+    padding: 8px 8px;
     border: none;
     border-radius: 10px;
     background: transparent;
-    color: #475569;
+    color: var(--cc-muted);
     font-weight: 700;
     font-size: 13px;
     cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
 }
+
+.cc-auth-tab:hover { color: var(--cc-text); }
 
 .cc-auth-tab.active {
     background: var(--cc-blue) !important;
     color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
 }
 
 .cc-input {
     width: 100%;
-    padding: 10px 14px;
-    border: 1px solid var(--border-strong, #cbd5e1);
+    padding: 11px 14px;
+    border: 1px solid var(--cc-border-strong);
     border-radius: 12px;
-    background: var(--bg-input, #f8fafc);
-    color: var(--cc-text, #0f172a);
+    background: var(--cc-input-bg);
+    color: var(--cc-text);
     font-size: 13px;
-    margin-bottom: 9px;
+    margin-bottom: 10px;
     text-align: right;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cc-input:focus {
+    border-color: var(--cc-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.cc-btn-primary,
+.cc-btn-orange {
+    border: none;
+    border-radius: 12px;
+    color: #ffffff !important;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.18s ease, box-shadow 0.18s ease;
 }
 
 .cc-btn-primary {
     width: 100%;
-    padding: 11px;
-    border: none;
-    border-radius: 12px;
-    background: var(--cc-blue) !important;
-    color: #ffffff !important;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, var(--cc-blue), #1d4ed8) !important;
     font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
 }
 
 .cc-btn-orange {
     flex: 1;
-    padding: 10px;
-    border: none;
-    border-radius: 12px;
-    background: var(--cc-orange) !important;
-    color: #ffffff !important;
+    padding: 10px 12px;
+    background: linear-gradient(135deg, var(--cc-orange), #b45309) !important;
     font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
 }
+
+.cc-btn-primary:hover,
+.cc-btn-orange:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+.cc-btn-primary:active,
+.cc-btn-orange:active { transform: translateY(0); }
 
 .cc-rooms-preview {
     width: 100%;
     max-width: 560px;
-    background: rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 16px;
-    padding: 14px;
+    background: rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 18px;
+    padding: 14px 16px;
     margin-top: 16px;
     color: #ffffff;
 }
 
-/* 2. الشريط العلوي الموحد */
 header {
     background: var(--cc-header-bg) !important;
     color: #ffffff !important;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.15) !important;
-    box-shadow: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 2px 12px rgba(2, 6, 23, 0.14) !important;
+    backdrop-filter: blur(10px);
 }
 
-/* 3. إصلاح تداخل الحائط والمتجر مع الشات */
 #center-wall.hidden,
 #center-shop.hidden,
-#center-chat.hidden {
-    display: none !important;
-}
+#center-chat.hidden { display: none !important; }
 
-/* 4. الترتيب العربي الصحيح: قائمة الأعضاء يمين (280px) والشات يسار بعرض كامل */
+#cc-old-rooms-col { display: none !important; }
+
 #cc-main-grid {
     display: flex !important;
     flex-direction: row !important;
+    direction: rtl !important;
     width: 100% !important;
-    height: calc(100vh - 104px) !important;
+    height: calc(100dvh - var(--cc-header-h) - var(--cc-dock-h)) !important;
     overflow: hidden !important;
 }
 
 #cc-right-users-col {
     order: 1 !important;
-    width: 280px !important;
-    min-width: 280px !important;
+    flex: 0 0 272px !important;
+    width: 272px !important;
+    min-width: 272px !important;
+    max-width: 272px !important;
     background: var(--cc-panel-bg) !important;
+    backdrop-filter: blur(10px);
     border-left: 1px solid var(--cc-border) !important;
+    border-right: none !important;
     overflow-y: auto !important;
     display: flex !important;
     flex-direction: column !important;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
-#cc-right-users-col.collapsed {
-    display: none !important;
-}
+#cc-right-users-col.collapsed { display: none !important; }
 
-#center-chat, #center-wall, #center-shop {
+#center-chat,
+#center-wall,
+#center-shop {
     order: 2 !important;
     flex: 1 1 auto !important;
     width: auto !important;
@@ -175,39 +236,23 @@ header {
     display: flex !important;
     flex-direction: column !important;
     background: var(--cc-body-bg) !important;
-    padding-bottom: 48px !important;
+    overflow: hidden !important;
 }
 
-/* إخفاء عمود الغرف الجانبي القديم لأنه أصبح في نافذة الغرف بالأسفل */
-#cc-old-rooms-col {
-    display: none !important;
+#center-chat {
+    height: 100% !important;
+    max-height: 100% !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
 }
 
-/* تنسيق الرسائل الهادئ */
-#messages-container {
-    flex: 1 !important;
-    overflow-y: auto !important;
-    padding: 12px 16px !important;
-    background: var(--cc-body-bg) !important;
-}
-
-#messages-container > div {
-    background: var(--cc-panel-bg) !important;
-    color: var(--cc-text) !important;
-    border: 1px solid var(--cc-border) !important;
-    border-radius: 12px !important;
-    padding: 8px 12px !important;
-    margin-bottom: 8px !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
-}
-
-/* شريط الأيقونات الدائرية العلوي (الأثرياء • VIP) */
 #cc-top-circles-bar {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 12px;
+    padding: 7px 14px;
     background: var(--cc-panel-bg);
+    backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--cc-border);
     overflow-x: auto;
     flex-shrink: 0;
@@ -217,67 +262,151 @@ header {
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 56px;
+    min-width: 58px;
     cursor: pointer;
+    transition: transform 0.16s ease;
 }
 
+.cc-circle-badge-item:hover { transform: translateY(-2px); }
+
 .cc-circle-ring {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     padding: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.16);
 }
 
-.cc-circle-ring.rich { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
-.cc-circle-ring.vip { background: linear-gradient(135deg, #3b99d8, #8b5cf6); }
+.cc-circle-ring.rich { background: linear-gradient(135deg, #f59e0b, #fde047); }
+.cc-circle-ring.vip  { background: linear-gradient(135deg, #38bdf8, #8b5cf6); }
 
 .cc-circle-ring img {
     width: 100%;
     height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid var(--cc-panel-bg);
+    border: 2px solid var(--cc-elevated-bg);
 }
 
 .cc-circle-tag {
     position: absolute;
     bottom: -3px;
-    background: #1e293b;
-    color: #fff;
+    background: var(--cc-elevated-bg);
+    color: var(--cc-text);
+    border: 1px solid var(--cc-border);
     font-size: 8px;
     font-weight: 800;
-    padding: 1px 5px;
-    border-radius: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
 }
 
 .cc-circle-name {
     font-size: 10px;
     font-weight: 700;
-    margin-top: 3px;
-    max-width: 58px;
+    color: var(--cc-text);
+    margin-top: 4px;
+    max-width: 60px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-/* شريط التنقل السفلي الواحد الموحد */
+#voice-mics-bar.collapsed { display: none !important; }
+
+#voice-mics-bar,
+#stories-bar,
+#envelopes-bar {
+    width: 100% !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 14px !important;
+    background: var(--cc-panel-bg) !important;
+    border-bottom: 1px solid var(--cc-border) !important;
+}
+
+#messages-container {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 12px 16px 14px !important;
+    background: var(--cc-body-bg) !important;
+}
+
+#messages-container > div {
+    background: var(--cc-panel-bg) !important;
+    color: var(--cc-text) !important;
+    border: 1px solid var(--cc-border) !important;
+    border-radius: 14px !important;
+    padding: 9px 13px !important;
+    margin-bottom: 8px !important;
+    box-shadow: 0 2px 6px rgba(2, 6, 23, 0.05) !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+#messages-container > div:hover { border-color: var(--cc-border-strong) !important; }
+
+#center-chat form,
+#chat-form,
+.chat-input-area,
+#chat-controls-bar,
+#center-chat > div:has(#chat-msg-input) {
+    background: var(--cc-elevated-bg) !important;
+    border-top: 1px solid var(--cc-border) !important;
+    color: var(--cc-text) !important;
+    margin-bottom: 0 !important;
+    padding: 8px 12px !important;
+    flex-shrink: 0 !important;
+}
+
+#center-chat select,
+#center-chat > div:has(#chat-msg-input) select,
+#center-chat > div:has(#chat-msg-input) label,
+#center-chat > div:has(#chat-msg-input) span {
+    color: var(--cc-text) !important;
+    font-weight: 700 !important;
+}
+
+#center-chat select,
+#chat-msg-input {
+    background-color: var(--cc-input-bg) !important;
+    color: var(--cc-text) !important;
+    border: 1px solid var(--cc-border-strong) !important;
+    border-radius: 11px !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+#chat-msg-input:focus {
+    border-color: var(--cc-blue) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
+}
+
+#chat-msg-input::placeholder { color: var(--cc-muted) !important; }
+
+#center-chat > div:empty,
+#center-chat > footer:empty { display: none !important; }
+
 #cc-bottom-dock {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 46px;
+    height: var(--cc-dock-h);
     background: var(--cc-header-bg);
+    backdrop-filter: blur(12px);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: space-around;
     z-index: 950;
     border-top: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 -4px 16px rgba(2, 6, 23, 0.14);
 }
 
 .cc-dock-btn {
@@ -290,67 +419,14 @@ header {
     font-size: 10px;
     font-weight: 700;
     cursor: pointer;
-    padding: 3px 8px;
-    border-radius: 8px;
+    padding: 4px 10px;
+    border-radius: 9px;
+    transition: background-color 0.16s ease, transform 0.14s ease;
 }
 
-.cc-dock-btn:hover { background: rgba(255, 255, 255, 0.15); }
-.cc-dock-btn.settings-highlight { background: var(--cc-green); padding: 4px 10px; }
+.cc-dock-btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+.cc-dock-btn.settings-highlight { background: var(--cc-green); padding: 5px 12px; }
 
-@media (max-width: 768px) {
-    #cc-right-users-col {
-        position: fixed;
-        top: 56px;
-        right: 0;
-        bottom: 46px;
-        z-index: 920;
-        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
-    }
-}
-
-/* === إصلاح موضع المايكات والقصص وتوسيع الشات بالكامل === */
-#voice-mics-bar.collapsed {
-    display: none !important;
-}
-
-#voice-mics-bar, #stories-bar, #envelopes-bar {
-    width: 100% !important;
-    flex-shrink: 0 !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 6px !important;
-    padding: 6px 12px !important;
-    background: var(--cc-panel-bg) !important;
-    border-bottom: 1px solid var(--cc-border) !important;
-}
-
-#cc-main-grid {
-    display: flex !important;
-    flex-direction: row !important;
-    width: 100% !important;
-    height: calc(100vh - 102px) !important;
-    overflow: hidden !important;
-}
-
-#cc-right-users-col {
-    width: 270px !important;
-    min-width: 270px !important;
-    max-width: 270px !important;
-    flex-shrink: 0 !important;
-    border-left: 1px solid var(--cc-border) !important;
-    background: var(--cc-panel-bg) !important;
-}
-
-#center-chat {
-    flex: 1 1 0% !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-}
-
-/* === تأثير الهدية العملاقة بملء الشاشة في المنتصف === */
 #cc-gift-fullscreen-overlay {
     position: fixed;
     inset: 0;
@@ -407,86 +483,23 @@ header {
     100% { opacity: 0; }
 }
 
-/* === تحسين منطقة إدخال النص وإزالة الفراغ السفلي === */
-#center-chat {
-  display: flex !important;
-  flex-direction: column !important;
-  height: calc(100vh - 96px) !important;
-  max-height: calc(100vh - 96px) !important;
-  padding-bottom: 0 !important;
-  margin-bottom: 0 !important;
-  overflow: hidden !important;
+@media (max-width: 768px) {
+    #cc-right-users-col {
+        position: fixed;
+        top: var(--cc-header-h);
+        right: 0;
+        bottom: var(--cc-dock-h);
+        height: auto !important;
+        max-height: none !important;
+        z-index: 920;
+        box-shadow: -8px 0 28px rgba(2, 6, 23, 0.28);
+    }
 }
 
-#messages-container {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  padding-bottom: 10px !important;
-}
-
-#center-chat form,
-#chat-form,
-.chat-input-area,
-#chat-controls-bar,
-#center-chat > div:has(#chat-msg-input) {
-  background: var(--bg-elevated, var(--cc-panel-bg)) !important;
-  border-top: 1px solid var(--cc-border) !important;
-  color: var(--cc-text) !important;
-  margin-bottom: 0 !important;
-  padding: 8px 12px !important;
-  flex-shrink: 0 !important;
-}
-
-#center-chat select,
-#center-chat > div:has(#chat-msg-input) select,
-#center-chat > div:has(#chat-msg-input) label,
-#center-chat > div:has(#chat-msg-input) span {
-  color: var(--cc-text) !important;
-  font-weight: 700 !important;
-}
-
-#center-chat select,
-#chat-msg-input {
-  background-color: var(--bg-input, var(--bg-surface-solid)) !important;
-  color: var(--cc-text) !important;
-  border: 1px solid var(--border-strong, var(--cc-border)) !important;
-  border-radius: 10px !important;
-}
-
-#chat-msg-input::placeholder {
-  color: var(--cc-muted) !important;
-}
-
-/* إخفاء أي حاوية فارغة أسفل شريط الإدخال */
-#center-chat > div:empty,
-#center-chat > footer:empty {
-  display: none !important;
-}
-
-/* === تثبيت قائمة الأعضاء المتواجدين على اليمين (RTL عربي أصيل) === */
-html, body {
-  direction: rtl !important;
-}
-
-#cc-main-grid {
-  display: flex !important;
-  flex-direction: row !important;
-  direction: rtl !important;
-  width: 100% !important;
-}
-
-#cc-right-users-col {
-  order: 1 !important;
-  flex: 0 0 270px !important;
-  width: 270px !important;
-  max-width: 270px !important;
-  border-left: 1px solid rgba(148, 163, 184, 0.25) !important;
-  border-right: none !important;
-}
-
-#center-chat {
-  order: 2 !important;
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
